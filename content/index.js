@@ -85,6 +85,7 @@ import d20261127aitoys from './2026-11-27-ny-ai-toy-ban.sql';
 import d20261128mitscitech from './2026-11-28-mit-science-tech.sql';
 import d20261128bill21 from './2026-11-28-quebec-bill-21.sql';
 import d20261128 from './2026-11-28.sql';
+import d20261129 from './2026-11-29.sql';
 
 export const CONTENT_PACKAGES = [
   ['2026-10-17', d20261017],
@@ -170,4 +171,5 @@ export const CONTENT_PACKAGES = [
   ['2026-11-28-mit-science-tech', d20261128mitscitech],
   ['2026-11-28-quebec-bill-21', d20261128bill21],
   ['2026-11-28', d20261128],
+  ['2026-11-29', d20261129],
 ];
