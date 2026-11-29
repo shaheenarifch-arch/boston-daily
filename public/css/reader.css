@@ -1215,3 +1215,25 @@ button[aria-busy="true"] { opacity: .7; cursor: progress; }
 .fd-rail .fd-cta { display: block; margin: 0; padding: .5rem; text-align: center; background: #9b2c48; }
 .fd-more { white-space: nowrap; font: 600 .8rem/1.35 var(--sans); color: var(--navy); }
 .fd-rail .pf-note { margin: 0; font-size: .72rem; line-height: 1.35; }
+
+/* Shop Amazon: four Amazon best sellers above the Paid Advertising bar on the front page (Associates tag get786-20). */
+.az-picks { margin: 1.5rem 0 1.25rem; padding: 1rem 1rem .9rem; border-radius: 16px; background: linear-gradient(135deg, #eef3f9 0%, #fbeceb 100%); border: 1px solid var(--rule); }
+.az-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: .85rem; flex-wrap: wrap; }
+.az-kicker { display: flex; align-items: center; gap: .5rem; margin: 0 0 .3rem; font: 700 .72rem/1 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--brick); }
+.az-ad { padding: .22rem .45rem; border-radius: 3px; background: var(--navy); color: #fff; font: 700 .58rem/1 var(--sans); letter-spacing: .1em; }
+.az-title { margin: 0; font: 700 1.5rem/1.15 var(--serif); color: var(--navy); }
+.az-all { font: 600 .88rem/1 var(--sans); color: var(--link); white-space: nowrap; }
+.az-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .9rem; }
+.az-card { display: flex; flex-direction: column; background: #fff; border-radius: 12px; overflow: hidden; text-decoration: none; color: var(--ink); box-shadow: 0 3px 10px rgba(16,37,66,.10); transition: transform .25s ease, box-shadow .25s ease; }
+.az-card:hover, .az-card:focus-visible { transform: translateY(-4px); box-shadow: 0 12px 26px rgba(16,37,66,.18); }
+.az-frame { position: relative; display: block; height: 200px; background: #fff; }
+.az-frame img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: contain; padding: .6rem; box-sizing: border-box; }
+.az-badge { position: absolute; top: .5rem; left: .5rem; z-index: 1; padding: .25rem .5rem; border-radius: 999px; background: var(--brick); color: #fff; font: 700 .6rem/1 var(--sans); letter-spacing: .05em; text-transform: uppercase; box-shadow: 0 2px 6px rgba(0,0,0,.15); }
+.az-name { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: .6rem .75rem 0; font: 700 .9rem/1.3 var(--sans); min-height: 2.6em; }
+.az-blurb { margin: .3rem .75rem 0; font: 400 .8rem/1.35 var(--sans); color: var(--granite); }
+.az-cta { margin: auto .75rem .8rem; padding-top: .6rem; font: 700 .8rem/1 var(--sans); color: var(--navy); }
+.az-card:hover .az-cta { color: var(--brick); }
+.az-note { margin: .7rem 0 0; font: italic 400 .76rem/1.4 var(--sans); color: var(--granite); }
+.az-note a { color: var(--link); font-style: normal; font-weight: 600; }
+@media (max-width: 900px) { .az-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .az-frame { height: 150px; } .az-title { font-size: 1.25rem; } .az-grid { gap: .6rem; } }

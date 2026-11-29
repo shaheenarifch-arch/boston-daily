@@ -9,6 +9,7 @@ import { adPartnerProductIds } from '../ads.js';
 import { travelDesk, travelDeskProducts } from '../travel-desk.js';
 import { SECTION_PICKS, sectionPicks, sectionPicksProducts } from '../section-picks.js';
 import { flowerCarousel, flowerDeliveryRailAd } from './flower-carousel.js';
+import { amazonPicks } from './amazon-picks.js';
 import { printfulCard, printfulRailAd } from './printful.js';
 import { PACKAGES, policyProblems, adFrom, smartMessage, normalizeWebsite } from '../advertise.js';
 import { layout, loadChrome, latestUpdateAt } from './layout.js';
@@ -300,6 +301,7 @@ export async function homePage(env, editionDate = null) {
     <div class="fg-b">${colB}</div>
     <aside class="fg-c">${colC}</aside>
   </section>
+  ${amazonPicks()}
   ${paidAdvertising(`${extras ? `<section class="front-extras" aria-label="From our partners">${extras}</section>` : ''}${mainCommercial}${premiumPicked}`, { variant: 'wide' })}
   ${sectionRows}
   ${selection.length ? `<section class="section-row selection">
