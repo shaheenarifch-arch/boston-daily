@@ -88,6 +88,7 @@ import d20261128 from './2026-11-28.sql';
 import d20261129pigkidney from './2026-11-29-pig-kidney-follow.sql';
 import d20261129 from './2026-11-29.sql';
 import d20261130 from './2026-11-30.sql';
+import d20261201 from './2026-12-01.sql';
 
 export const CONTENT_PACKAGES = [
   ['2026-10-17', d20261017],
@@ -176,4 +177,5 @@ export const CONTENT_PACKAGES = [
   ['2026-11-29-pig-kidney-follow', d20261129pigkidney],
   ['2026-11-29', d20261129],
   ['2026-11-30', d20261130],
+  ['2026-12-01', d20261201],
 ];
