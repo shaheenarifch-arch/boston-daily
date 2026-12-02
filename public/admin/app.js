@@ -165,7 +165,7 @@ async function renderLive() {
       <span class="stage-n">${o.newsroom[s] || 0}</span><span class="stage-l">${esc(STAGE_LABEL[s])}</span></a>`;
   const ed = o.edition;
   view.innerHTML = `
-    <header class="view-head"><div><h1>GetServices.ai newsroom live</h1><p class="sub">Operational status for ${esc(o.today)}. Refreshes every 30 seconds.</p></div>
+    <header class="view-head"><div><h1>GetServices.ai newsroom live</h1><p class="sub">Operational status for ${esc(o.today)}. Refreshes every 5 minutes while this tab is open.</p></div>
       <a class="btn btn-primary" href="#/new">New story</a></header>
     ${vs ? `<section class="panel"><h2 class="panel-title">Readers</h2>
       <div class="grid-3">
@@ -226,8 +226,14 @@ async function renderLive() {
     try { await api('POST', '/editions/build', {}); toast('Edition built.'); renderLive(); } catch (err) { toast(err.message, 'err'); }
   });
   clearTimeout(renderLive._t);
-  renderLive._t = setTimeout(() => { if (location.hash === '' || location.hash.startsWith('#/live')) renderLive().catch(() => {}); }, 30000);
+  // Refresh every 5 minutes, and only while the tab is visible, so a background tab
+  // does not keep calling the admin APIs (this was ~5,000 requests a day at 30 seconds).
+  renderLive._t = setTimeout(() => { if (!document.hidden && (location.hash === '' || location.hash.startsWith('#/live'))) renderLive().catch(() => {}); }, 300000);
 }
+// Coming back to the tab refreshes the live view straight away.
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && (location.hash === '' || location.hash.startsWith('#/live')) && !$('#app').hidden) renderLive().catch(() => {});
+});
 
 // ── Queue ──
 async function renderQueue() {
