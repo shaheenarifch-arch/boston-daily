@@ -7,7 +7,7 @@ import { esc } from '../util.js';
 
 // Amazon Associates tracking ID: if a Love and Care listing is ever unavailable and the reader
 // buys something else on Amazon, the visit still earns an affiliate commission.
-export const AMAZON_TAG = 'get786-20';
+export const AMAZON_TAG = 'bostondailyus-20';
 export const LOVE_CARE_STORE = `https://www.amazon.com/s?me=A1VAJOPX9UVY80&tag=${AMAZON_TAG}`;
 
 export const LOVE_CARE_HOLIDAY = [
