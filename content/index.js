@@ -87,6 +87,7 @@ import d20261128bill21 from './2026-11-28-quebec-bill-21.sql';
 import d20261128 from './2026-11-28.sql';
 import d20261129pigkidney from './2026-11-29-pig-kidney-follow.sql';
 import d20261129 from './2026-11-29.sql';
+import d20261130 from './2026-11-30.sql';
 import d20261201 from './2026-12-01.sql';
 import d20261202 from './2026-12-02.sql';
 import d20261204 from './2026-12-04.sql';
@@ -177,6 +178,7 @@ export const CONTENT_PACKAGES = [
   ['2026-11-28', d20261128],
   ['2026-11-29-pig-kidney-follow', d20261129pigkidney],
   ['2026-11-29', d20261129],
+  ['2026-11-30', d20261130],
   ['2026-12-01', d20261201],
   ['2026-12-02', d20261202],
   ['2026-12-04', d20261204],
