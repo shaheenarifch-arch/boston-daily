@@ -91,6 +91,7 @@ import d20261130 from './2026-11-30.sql';
 import d20261201 from './2026-12-01.sql';
 import d20261202 from './2026-12-02.sql';
 import d20261204 from './2026-12-04.sql';
+import d20261205 from './2026-12-05.sql';
 
 export const CONTENT_PACKAGES = [
   ['2026-10-17', d20261017],
@@ -182,4 +183,5 @@ export const CONTENT_PACKAGES = [
   ['2026-12-01', d20261201],
   ['2026-12-02', d20261202],
   ['2026-12-04', d20261204],
+  ['2026-12-05', d20261205],
 ];
