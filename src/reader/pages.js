@@ -599,8 +599,6 @@ export async function shopPage(env, url) {
       <nav class="chips" aria-label="Filter by section"><a href="/shop"${!section && !merchant ? ' aria-current="page"' : ''}>All</a>${commerceSections.map((s) => `<a href="/shop?section=${esc(s.slug)}"${section === s.slug ? ' aria-current="page"' : ''}>${esc(s.name)}</a>`).join('')}</nav>
     </div>
     ${products.length ? `<ul class="product-grid product-grid-wide">${products.map(productCard).join('')}</ul>` : emptyState('No partner products in this view yet.')}
-    ${merchants.filter((m) => m.display_name_allowed).length ? `<section class="merchants"><h2 class="row-title">Shop by partner</h2>
-      <ul class="merchant-list">${merchants.filter((m) => m.display_name_allowed).map((m) => `<li><a href="/shop?merchant=${esc(m.id)}">${esc(m.name)}</a> <span class="muted">${m.n}</span></li>`).join('')}</ul></section>` : ''}
     <p class="cta-line"><a href="mailto:${esc(SITE(env).email)}?subject=${encodeURIComponent('[PARTNER] Feature our products')}">Feature your products on Boston Daily</a></p>`;
   return html(layout(env, chrome, { title: 'Special Picks', description: 'Special Picks from Boston Daily: products from our affiliate partners across home, style, outdoor, tech and more, clearly labeled as affiliate links.', canonical: '/shop', active: 'shop', body }));
 }
