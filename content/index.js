@@ -90,9 +90,13 @@ import d20261129 from './2026-11-29.sql';
 import d20261130 from './2026-11-30.sql';
 import d20261201 from './2026-12-01.sql';
 import d20261202 from './2026-12-02.sql';
+import d20261203 from './2026-12-03.sql';
 import d20261204 from './2026-12-04.sql';
 import d20261205 from './2026-12-05.sql';
+import d20261206 from './2026-12-06.sql';
 import d20261207 from './2026-12-07.sql';
+import d20261208 from './2026-12-08.sql';
+import d20261208ukpasses from './2026-12-08-uk-passes-region.sql';
 import d20261209 from './2026-12-09.sql';
 
 export const CONTENT_PACKAGES = [
@@ -184,8 +188,12 @@ export const CONTENT_PACKAGES = [
   ['2026-11-30', d20261130],
   ['2026-12-01', d20261201],
   ['2026-12-02', d20261202],
+  ['2026-12-03', d20261203],
   ['2026-12-04', d20261204],
   ['2026-12-05', d20261205],
+  ['2026-12-06', d20261206],
   ['2026-12-07', d20261207],
+  ['2026-12-08', d20261208],
+  ['2026-12-08-uk-passes-region', d20261208ukpasses],
   ['2026-12-09', d20261209],
 ];
