@@ -13,10 +13,14 @@ export async function buildEdition(db, env, { date, actor = 'system:edition-buil
   if (edition && !rebuild) return { edition, created: false };
 
   const since = new Date(Date.now() - 36 * 3600 * 1000).toISOString();
+  // Local-first (Dec 8, 2026): the home page is the Boston/Massachusetts front page, so Local
+  // stories (the 'local' section and its sub-sections) lead the edition, then everything else.
   const { results: fresh } = await db.prepare(
-    `SELECT id, type, priority, is_lead_candidate, published_at FROM stories
-     WHERE lane = 'newsroom' AND status IN ${PUBLIC} AND published_at >= ?
-     ORDER BY is_lead_candidate DESC, priority DESC, published_at DESC LIMIT 60`,
+    `SELECT s.id, s.type, s.priority, s.is_lead_candidate, s.published_at,
+       CASE WHEN s.section_slug = 'local' OR sec.parent_slug = 'local' THEN 1 ELSE 0 END AS is_local
+     FROM stories s LEFT JOIN sections sec ON sec.slug = s.section_slug
+     WHERE s.lane = 'newsroom' AND s.status IN ${PUBLIC} AND s.published_at >= ?
+     ORDER BY is_local DESC, s.is_lead_candidate DESC, s.priority DESC, s.published_at DESC LIMIT 60`,
   ).bind(since).all();
 
   const weekAgo = new Date(Date.now() - 7 * 86400 * 1000).toISOString();
