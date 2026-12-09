@@ -535,7 +535,7 @@ export function cornerApp() {
           <button type="button" class="sc-cancel" id="sc-cancel">Cancel</button>
         </div>
         <details class="sc-rules"><summary>Podium rules (there are only four)</summary>
-          <p>Say anything: anger, swearing, harsh criticism of ICE, police, politicians or this newspaper are all welcome. Four things are taken down:</p>
+          <p>Say anything: anger, swearing, harsh criticism of ICE, police, politicians or Boston Daily itself are all welcome. Four things are taken down:</p>
           <ol><li><strong>Threats of violence</strong> or calls for others to commit violence.</li><li><strong>Doxxing:</strong> anyone’s home address, phone number, email or ID numbers.</li><li><strong>Spam</strong> and scams.</li><li><strong>Illegal content.</strong></li></ol>
           <p>Posts are public and stay up. You can delete your own post from this browser. Speakers stay anonymous: we never show your IP address. <a href="/privacy" target="_blank">Privacy</a> · <a href="/terms" target="_blank">Terms</a> · <a href="#sc-rights-title">Know your rights</a></p>
         </details>
