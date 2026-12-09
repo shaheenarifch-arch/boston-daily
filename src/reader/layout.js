@@ -46,12 +46,15 @@ export function layout(env, chrome, { title, description = '', canonical = '', b
   const niche = chrome.sections.filter((s) => s.in_nav && s.kind === 'niche');
   const suffixed = title ? `${title} | ${site.name}` : '';
   // Keep titles within ~60 characters: long headlines drop the brand suffix.
-  const fullTitle = title ? (suffixed.length <= 60 ? suffixed : title) : `${site.name}: Boston News, Politics, Sports & Business`;
+  const fullTitle = title ? (suffixed.length <= 60 ? suffixed : title) : `${site.name}: Boston & Massachusetts News Today`;
   // Meta descriptions are capped at 160 characters on a word boundary.
   const metaDesc = description.length > 160 ? `${description.slice(0, 157).replace(/\s+\S*$/, '')}…` : description;
   const editionLine = chrome.edition && chrome.edition.edition_date === today
     ? `Edition ${chrome.edition.edition_number}` : 'Past editions';
-  const navLink = (s) => `<a href="/section/${esc(s.slug)}"${active === s.slug ? ' aria-current="page"' : ''}>${esc(s.name)}</a>`;
+  // Local is the home page (Dec 8, 2026): its menu link opens the front page and is highlighted there.
+  const navLink = (s) => s.slug === 'local'
+    ? `<a href="/"${active === 'home' || active === 'local' ? ' aria-current="page"' : ''}>${esc(s.name)}</a>`
+    : `<a href="/section/${esc(s.slug)}"${active === s.slug ? ' aria-current="page"' : ''}>${esc(s.name)}</a>`;
   const canon = canonical && site.url ? `${site.url}${canonical}` : '';
 
   return `<!doctype html>
@@ -76,7 +79,7 @@ ${(() => { const ogImage = image || `${site.url || ''}/og-default.png`; return `
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,650;1,6..72,400&amp;family=Public+Sans:wght@400;500;600&amp;display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,650;1,6..72,400&amp;family=Public+Sans:wght@400;500;600&amp;display=swap"></noscript>
-<link rel="stylesheet" href="/css/reader.css?v=22">
+<link rel="stylesheet" href="/css/reader.css?v=23">
 ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>` : ''}
 ${drive ? TRAVELPAYOUTS_DRIVE : ''}
 </head>

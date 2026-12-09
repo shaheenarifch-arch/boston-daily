@@ -35,6 +35,12 @@ function commercialBudget(contentBlocks, modules, min = 1) {
   return modules.filter(Boolean).slice(0, allowed);
 }
 
+/** True for the Local section and its sub-sections (Boston Events, MA Laws Explained, Boston How-To, Neighborhoods). */
+function isLocalSlug(chrome, slug) {
+  if (slug === 'local') return true;
+  return chrome.sections.some((s) => s.slug === slug && s.parent_slug === 'local');
+}
+
 function sectionTree(chrome, slug) {
   const section = chrome.sections.find((s) => s.slug === slug);
   if (!section) return null;
@@ -164,12 +170,14 @@ export async function homePage(env, editionDate = null) {
   // Hydrate section names for edition items.
   const nameOf = Object.fromEntries(chrome.sections.map((s) => [s.slug, s.name]));
   const items = (data?.items || []).map((s) => ({ ...s, section_name: nameOf[s.section_slug] }));
+  // The home page is the Boston/Massachusetts front page (Dec 8, 2026): Local stories come first.
+  const isLocal = (s) => isLocalSlug(chrome, s.section_slug);
   if (!editionDate) {
     const placed = new Set(items.map((i) => i.id));
-    // Newest first, but a flagged lead candidate or higher-priority story leads.
+    // Local first; then newest first, but a flagged lead candidate or higher-priority story leads.
     const extra = pool.filter((s) => !placed.has(s.id))
       // Newest day's stories first among equals (by when the story was written, so a bulk approval doesn't reorder the front page).
-      .sort((a, b) => (b.is_lead_candidate - a.is_lead_candidate) || (b.created_at ? localDate(new Date(b.created_at), site.tz) : '').localeCompare(a.created_at ? localDate(new Date(a.created_at), site.tz) : '') || (b.priority - a.priority) || String(b.published_at).localeCompare(String(a.published_at)));
+      .sort((a, b) => (isLocal(b) - isLocal(a)) || (b.is_lead_candidate - a.is_lead_candidate) ||(b.created_at ? localDate(new Date(b.created_at), site.tz) : '').localeCompare(a.created_at ? localDate(new Date(a.created_at), site.tz) : '') || (b.priority - a.priority) || String(b.published_at).localeCompare(String(a.published_at)));
     if (!items.some((i) => i.slot === 'lead') && extra.length) items.unshift({ ...extra.shift(), slot: 'lead' });
     while (items.filter((i) => i.slot === 'top').length < 10 && extra.length) items.push({ ...extra.shift(), slot: 'top' });
     // Everything else published fills the section rows below the fold (until an edition curates them).
@@ -195,7 +203,11 @@ export async function homePage(env, editionDate = null) {
   const heading = editionDate
     ? `<div class="edition-head"><h1 class="edition-title">Edition ${esc(edition.edition_number)}</h1>
        <p class="edition-sub">${esc(formatDateLong(edition.edition_date, site.tz))}. <a href="/">Go to today’s front page</a></p></div>`
-    : `<h1 class="sr">${esc(site.name)}: today’s edition</h1>`;
+    : `<h1 class="sr">Boston news today: local Boston and Massachusetts news from ${esc(site.name)}</h1>
+       <nav class="local-strip" aria-label="Boston and Massachusetts">
+         <span class="local-strip-label">Boston &amp; Massachusetts</span>
+         <div class="chips">${chrome.sections.filter((x) => x.parent_slug === 'local').map((x) => `<a href="/section/${esc(x.slug)}">${esc(x.name)}</a>`).join('')}<a href="/section/local">All Local news</a></div>
+       </nav>`;
 
   const newsSections = chrome.sections.filter((x) => x.in_nav && x.kind === 'news');
   const nicheSections = chrome.sections.filter((x) => x.in_nav && x.kind === 'niche');
@@ -279,7 +291,10 @@ export async function homePage(env, editionDate = null) {
   const extras = railCommercial.trim();
 
   // Sections with 3+ stories get a full row; thinner sections share one multi-column block so no row is half empty.
-  const entries = [...bySection.entries()];
+  // Local stories (from any Local sub-section) form the first row.
+  const localRow = [];
+  for (const [slug, list] of [...bySection.entries()]) if (isLocalSlug(chrome, slug)) { localRow.push(...list); bySection.delete(slug); }
+  const entries = [...(localRow.length ? [['local', localRow]] : []), ...bySection.entries()];
   const nameOfSection = (slug) => chrome.sections.find((x) => x.slug === slug)?.name || slug;
   const fullRows = entries.filter(([, list]) => list.length >= 3).map(([slug, list]) => `<section class="section-row">
       <h2 class="row-title"><a href="/section/${esc(slug)}">${esc(nameOfSection(slug))}</a></h2>
@@ -320,12 +335,13 @@ export async function homePage(env, editionDate = null) {
   return html(layout(env, chrome, { drive: true,
     title: editionDate ? `Edition ${edition.edition_number}, ${formatDateLong(edition.edition_date, site.tz)}` : '',
     description: editionDate ? 'Boston Daily: a fresh edition every morning, with stories updated through the day.'
-      : 'Boston and national news every morning: US politics and elections, Massachusetts, Patriots and Celtics, business and tech, updated all day. Free to read.',
+      : 'Local Boston and Massachusetts news every morning: the State House, City Hall, the MBTA, events and new MA laws, plus US politics and Boston sports. Free.',
     canonical: editionDate ? `/edition/${editionDate}` : '/',
     active: editionDate ? '' : 'home',
     body,
     jsonLd: { '@context': 'https://schema.org', '@graph': [
-      { '@type': 'NewsMediaOrganization', '@id': site.url ? `${site.url}/#org` : undefined, name: site.name, url: site.url || undefined, logo: site.url ? `${site.url}/og-default.png` : undefined, publishingPrinciples: site.url ? `${site.url}/standards` : undefined, correctionsPolicy: site.url ? `${site.url}/standards#corrections` : undefined },
+      { '@type': 'NewsMediaOrganization', '@id': site.url ? `${site.url}/#org` : undefined, name: site.name, url: site.url || undefined, logo: site.url ? `${site.url}/og-default.png` : undefined, publishingPrinciples: site.url ? `${site.url}/standards` : undefined, correctionsPolicy: site.url ? `${site.url}/standards#corrections` : undefined,
+        areaServed: [{ '@type': 'City', name: 'Boston', containedInPlace: { '@type': 'State', name: 'Massachusetts' } }, { '@type': 'State', name: 'Massachusetts' }] },
       { '@type': 'WebSite', name: site.name, url: site.url || undefined, publisher: site.url ? { '@id': `${site.url}/#org` } : undefined,
         potentialAction: site.url ? { '@type': 'SearchAction', target: `${site.url}/search?q={search_term_string}`, 'query-input': 'required name=search_term_string' } : undefined },
     ] },
@@ -1182,7 +1198,7 @@ export async function llmsTxt(env) {
   const line = (t) => String(t || '').replace(/\s+/g, ' ').trim();
   const txt = `# ${site.name}
 
-> Daily news publication for Boston, Massachusetts and the nation: news, politics, sports, business, technology and local guides, with a new edition every morning. ${line(site.tagline)}. Editors review stories before publication, and updates and corrections are labeled on every story.
+> Local news for Boston and Massachusetts first (the State House, City Hall, the MBTA, neighborhoods, events and new state laws explained), plus national news, politics, sports, business and technology, with a new edition every morning. ${line(site.tagline)}. Editors review stories before publication, and updates and corrections are labeled on every story.
 
 ## Key pages
 - [Front page](${base}/): today's edition
@@ -1196,6 +1212,9 @@ export async function llmsTxt(env) {
 
 ## Sections
 ${chrome.sections.filter((s) => s.in_nav).map((s) => `- [${line(s.name)}](${base}/section/${s.slug})`).join('\n')}
+
+## Boston and Massachusetts guides
+${chrome.sections.filter((s) => s.parent_slug === 'local').map((s) => `- [${line(s.name)}](${base}/section/${s.slug})`).join('\n')}
 
 ## Latest stories
 ${results.map((s) => `- [${line(s.headline)}](${base}/story/${s.slug})${s.dek ? `: ${line(s.dek)}` : ''}`).join('\n')}
