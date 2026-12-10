@@ -100,6 +100,7 @@ import d20261208ukpasses from './2026-12-08-uk-passes-region.sql';
 import d20261208guestbio from './2026-12-08-guest-bio-fix.sql';
 import d20261209 from './2026-12-09.sql';
 import d20261210 from './2026-12-10.sql';
+import d20261211violencebill from './2026-12-11-health-worker-violence-bill.sql';
 
 export const CONTENT_PACKAGES = [
   ['2026-10-17', d20261017],
@@ -200,4 +201,5 @@ export const CONTENT_PACKAGES = [
   ['2026-12-08-guest-bio-fix', d20261208guestbio],
   ['2026-12-09', d20261209],
   ['2026-12-10', d20261210],
+  ['2026-12-11-health-worker-violence-bill', d20261211violencebill],
 ];
