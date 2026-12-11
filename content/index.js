@@ -102,6 +102,7 @@ import d20261209 from './2026-12-09.sql';
 import d20261210 from './2026-12-10.sql';
 import d20261210localguides from './2026-12-10-local-guides.sql';
 import d20261211violencebill from './2026-12-11-health-worker-violence-bill.sql';
+import d20261211 from './2026-12-11.sql';
 
 export const CONTENT_PACKAGES = [
   ['2026-10-17', d20261017],
@@ -204,4 +205,5 @@ export const CONTENT_PACKAGES = [
   ['2026-12-10', d20261210],
   ['2026-12-10-local-guides', d20261210localguides],
   ['2026-12-11-health-worker-violence-bill', d20261211violencebill],
+  ['2026-12-11', d20261211],
 ];
