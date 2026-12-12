@@ -112,6 +112,7 @@ import d20261212milfordrmvreviewer from './2026-12-12-milford-rmv-reviewer.sql';
 import d20261212milfordrmvlead from './2026-12-12-milford-rmv-lead.sql';
 import d20261212milfordrmvreviews from './2026-12-12-milford-rmv-reviews.sql';
 import d20261212milfordrmvcomplaints from './2026-12-12-milford-rmv-complaints.sql';
+import d20261212milfordrmvreviewlinks from './2026-12-12-milford-rmv-review-links.sql';
 
 export const CONTENT_PACKAGES = [
   ['2026-10-17', d20261017],
@@ -224,4 +225,5 @@ export const CONTENT_PACKAGES = [
   ['2026-12-12-milford-rmv-lead', d20261212milfordrmvlead],
   ['2026-12-12-milford-rmv-reviews', d20261212milfordrmvreviews],
   ['2026-12-12-milford-rmv-complaints', d20261212milfordrmvcomplaints],
+  ['2026-12-12-milford-rmv-review-links', d20261212milfordrmvreviewlinks],
 ];
