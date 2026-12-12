@@ -54,11 +54,28 @@ As of Dec. 12, 2026, the Milford RMV Service Center had 72 one- and two-star rat
 - Every bad joke about the RMV applies here, with very long minimum waits (3 years ago).
 - Customers were made to wait outside in freezing cold while the lobby stood empty (5 years ago).
 - Counter staff chatted among themselves while the line waited (5 years ago).
+- Outside the low ratings: a three-star review titled "A hint of discrimination!" says a counter clerk asked a non-white customer, a US citizen applying for a license, for a visa and then a green card before accepting his US passport (9 years ago).
 
 ### The building (3 reviews)
 
 - Parking at the new location is worse than at the old one (a year ago); the lot is always full (9 years ago).
 - No working photocopier, so customers were sent elsewhere to make copies (6 years ago).
+
+### Read them yourself
+
+Eleven of the reviews above, as they appear on Google Maps:
+
+- [Failed twice by the same examiner](https://www.google.com/maps/reviews/@42.1266457,-71.5164156,969m/data=!3m1!1e3!4m6!14m5!1m4!2m3!1sCi9DQUlRQUNvZENodHljRjlvT21ZemNqSklPR1V6TUdwdFEzQmtOblptYjNWamFGRRAB!2m1!1s0x0:0x2369572cc3035dbe) (3 months ago)
+- [An examiner yelled at a teen driver](https://www.google.com/maps/reviews/@42.1266457,-71.5164156,969m/data=!3m1!1e3!4m6!14m5!1m4!2m3!1sCi9DQUlRQUNvZENodHljRjlvT2prMlRIWkdiblZHU2pkUGJucFNORlpMYUZJMlRuYxAB!2m1!1s0x0:0x2369572cc3035dbe) (a month ago)
+- [Failed twice in Milford, passed elsewhere](https://www.google.com/maps/reviews/@42.1266457,-71.5164156,969m/data=!3m1!1e3!4m6!14m5!1m4!2m3!1sCi9DQUlRQUNvZENodHljRjlvT2xCa04xUnJaMlEwUkhoSmVta3hSVU5zU1dOQ2NtYxAB!2m1!1s0x0:0x2369572cc3035dbe) (5 months ago)
+- [Applicants of color failed more readily](https://maps.app.goo.gl/23zA8N6uG9RmPFnJA) (a year ago)
+- [An examiner bordering on abusive](https://www.google.com/maps/reviews/@42.1266457,-71.5164156,969m/data=!3m1!1e3!4m6!14m5!1m4!2m3!1sChdDSUhNMG9nS0VJQ0FnSURVMElXYjJRRRAB!2m1!1s0x0:0x2369572cc3035dbe) (7 years ago)
+- [A daughter''s permit and road test delays](https://www.google.com/maps/reviews/@42.1266457,-71.5164156,969m/data=!3m1!1e3!4m6!14m5!1m4!2m3!1sCi9DQUlRQUNvZENodHljRjlvT2tseVkwbEtYemRaTmpGR2JWOXNjREY1WVhsb1dHYxAB!2m1!1s0x0:0x2369572cc3035dbe) (6 days ago)
+- [Refused while the next customer was served](https://www.google.com/maps/reviews/@42.1266457,-71.5164156,969m/data=!3m1!1e3!4m6!14m5!1m4!2m3!1sCi9DQUlRQUNvZENodHljRjlvT2s5bVkwNHRhMnhRYjNjeE1HRnFNbmxPZFRjMlNsRRAB!2m1!1s0x0:0x2369572cc3035dbe) (a year ago)
+- [Not allowed to explain a hold error](https://www.google.com/maps/reviews/@42.1266457,-71.5164156,969m/data=!3m1!1e3!4m6!14m5!1m4!2m3!1sCi9DQUlRQUNvZENodHljRjlvT25wS01ISnJOVTQyVFRRd2NIVk5abFJRUzBaRGVXYxAB!2m1!1s0x0:0x2369572cc3035dbe) (7 months ago)
+- [The whole line sent home for lunch](https://www.google.com/maps/reviews/@42.1266457,-71.5164156,969m/data=!3m1!1e3!4m6!14m5!1m4!2m3!1sCi9DQUlRQUNvZENodHljRjlvT2kxdlEzbHpSMk5ZTmsxT1NrcG1aR2xDWlVzd0xXYxAB!2m1!1s0x0:0x2369572cc3035dbe) (9 months ago)
+- [Four trips to register one car](https://www.google.com/maps/reviews/@42.1266457,-71.5164156,969m/data=!3m1!1e3!4m6!14m5!1m4!2m3!1sChdDSUhNMG9nS0VJQ0FnTUNnMmZibmtBRRAB!2m1!1s0x0:0x2369572cc3035dbe) (a year ago)
+- ["A hint of discrimination!" (three stars)](https://maps.app.goo.gl/pC1ig2nquZge6MDc7) (9 years ago)
 
 ### Fair notes
 
