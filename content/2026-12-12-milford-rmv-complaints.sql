@@ -54,6 +54,7 @@ As of Dec. 12, 2026, the Milford RMV Service Center had 72 one- and two-star rat
 - Every bad joke about the RMV applies here, with very long minimum waits (3 years ago).
 - Customers were made to wait outside in freezing cold while the lobby stood empty (5 years ago).
 - Counter staff chatted among themselves while the line waited (5 years ago).
+- Outside the low ratings: a three-star review titled "A hint of discrimination!" says a counter clerk asked a non-white customer, a US citizen applying for a license, for a visa and then a green card before accepting his US passport (9 years ago).
 
 ### The building (3 reviews)
 
