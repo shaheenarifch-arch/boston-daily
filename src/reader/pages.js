@@ -9,6 +9,7 @@ import { adPartnerProductIds } from '../ads.js';
 import { travelDesk, travelDeskProducts } from '../travel-desk.js';
 import { SECTION_PICKS, sectionPicks, sectionPicksProducts } from '../section-picks.js';
 import { flowerCarousel, flowerDeliveryRailAd } from './flower-carousel.js';
+import { getServicesRailAd } from './getservices-rail-ad.js';
 import { amazonPicks } from './amazon-picks.js';
 import { printfulCard, printfulRailAd } from './printful.js';
 import { PACKAGES, policyProblems, adFrom, smartMessage, normalizeWebsite } from '../advertise.js';
@@ -285,7 +286,8 @@ export async function homePage(env, editionDate = null) {
       ${railMostRead.length ? `<section class="rail-block"><h2 class="col-label">Most read</h2>
         <ol class="most-read">${railMostRead.map((s) => `<li><a href="/story/${esc(s.slug)}">${esc(s.headline)}</a></li>`).join('')}</ol></section>` : ''}
       ${subscribeBox({ compact: true })}
-      ${editionDate ? '' : flowerDeliveryRailAd('front-page')}`;
+      ${editionDate ? '' : flowerDeliveryRailAd('front-page')}
+      ${editionDate ? '' : getServicesRailAd('front-page')}`;
   // Partner and ad modules sit in a packed band under the front grid, so the rail never runs far
   // past the lead and Top stories columns and leaves blank space beside it.
   const extras = railCommercial.trim();
