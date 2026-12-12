@@ -8,7 +8,7 @@
 -- photo of the Milford center was found on Commons; the family will not return to Milford, so this file photo stays.
 -- RMV address (138 South Main Street) from the RMV's June 2025 relocation press release.
 
-INSERT OR IGNORE INTO stories (id, slug, lane, type, section_slug, status, sensitive, headline, dek, body, byline, hero_image_url, hero_image_credit, hero_image_rights, source_system, source_ref, priority, is_lead_candidate, created_by, created_at, updated_at) VALUES ('bd-20261212-op-milford-rmv-road-tests', 'milford-rmv-two-road-tests-two-rejections-no-one-to-help', 'newsroom', 'opinion', 'columns', 'EDITORIAL_REVIEW', 1, 'Two Road Tests, Two Rejections, and No One to Help at the Milford RMV', 'A family new to Massachusetts paid for two road tests and a rental car, asked three times for an interpreter, and left embarrassed in front of a full waiting room. Has the RMV treated you this way?', 'When my child Ishaal was ready for a road test, I thought the hard part was over. Ishaal had practiced and was ready. All we had to do was show up at the [Milford RMV Service Center](https://www.google.com/maps/search/?api=1&query=Milford+RMV+Service+Center+138+South+Main+Street+Milford+MA) on South Main Street and follow the rules. We tried hard to follow them. What we didn''t expect was how hard it would be to find out what the rules were.
+INSERT OR IGNORE INTO stories (id, slug, lane, type, section_slug, status, sensitive, headline, dek, body, byline, hero_image_url, hero_image_credit, hero_image_rights, source_system, source_ref, priority, is_lead_candidate, created_by, created_at, updated_at) VALUES ('bd-20261212-op-milford-rmv-road-tests', 'milford-rmv-two-road-tests-two-rejections-no-one-to-help', 'newsroom', 'opinion', 'columns', 'EDITORIAL_REVIEW', 1, 'Two Road Tests, Two Rejections, and No One to Help at the Milford RMV', 'A family new to Massachusetts paid for two road tests and a rental car, asked three times for an interpreter, and left embarrassed in front of a full waiting room. Has the RMV treated you this way?', 'When my child was ready for a road test, I thought the hard part was over. My child had practiced and was ready. All we had to do was show up at the [Milford RMV Service Center](https://www.google.com/maps/search/?api=1&query=Milford+RMV+Service+Center+138+South+Main+Street+Milford+MA) on South Main Street and follow the rules. We tried hard to follow them. What we didn''t expect was how hard it would be to find out what the rules were.
 
 We moved to Massachusetts two years ago. We have no relatives here and no old friends to call when we need a favor. We think of the Commonwealth as our family. So when we walked into the Milford RMV, we expected what people expect from a public office: answers, patience and a little help.
 
@@ -24,7 +24,7 @@ On December 11, we came back with the rented car. This time a second examiner, w
 
 I didn''t fully understand why, and I wanted to get it right before we spent more money and time. I asked Mr. Y three times for an interpreter, or just for someone to explain what we needed. He said he had no time. He said there was no interpreter. He told us to "just reschedule."
 
-He said all of this loudly, in a waiting area with about fifty people in it. Ishaal stood next to me while strangers turned to look. My child had come in hoping to earn a license and walked out embarrassed in public. As a parent, that was the hardest part of the day.
+He said all of this loudly, in a waiting area with about fifty people in it. My child stood next to me while strangers turned to look, having come in hoping to earn a license and now walking out embarrassed in public. As a parent, that was the hardest part of the day. The failed appointments also cost my child time at school.
 
 ## Looking for someone who could help
 
@@ -51,7 +51,7 @@ I understand that during a road test, the examiner is in charge, and that''s how
 
 We pay our taxes here, and those taxes pay the salaries of the people behind those counters. We aren''t asking for special treatment. We''re asking for a clear answer, a little patience, and to be treated with respect, especially in front of our children.
 
-Ishaal will take that road test again, but not in Milford. We''ll go somewhere else and hope to be treated with the respect every family deserves. No family should have to drive to another town just to be listened to.
+My child will take that road test again, but not in Milford. We''ll go somewhere else and hope to be treated with the respect every family deserves. No family should have to drive to another town just to be listened to.
 
 ## Has this happened to you?
 
