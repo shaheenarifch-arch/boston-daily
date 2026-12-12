@@ -5,7 +5,7 @@
 -- Examiners are unnamed and described only by conduct; no physical descriptions. sensitive=1 keeps commerce off and needs a human.
 -- Hero image: a real photo new to the site (checked against content/, seed/, src/, public/). Licence checked on the Commons file
 -- page on 2026-12-12: own work by 4300streetcar, CC BY 4.0. It shows the Attleboro branch, captioned as a file photo. No licensed
--- photo of the Milford center was found on Commons; swap in the editor's own Milford photo when he takes one.
+-- photo of the Milford center was found on Commons; the family will not return to Milford, so this file photo stays.
 -- RMV address (138 South Main Street) from the RMV's June 2025 relocation press release.
 
 INSERT OR IGNORE INTO stories (id, slug, lane, type, section_slug, status, sensitive, headline, dek, body, byline, hero_image_url, hero_image_credit, hero_image_rights, source_system, source_ref, priority, is_lead_candidate, created_by, created_at, updated_at) VALUES ('bd-20261212-op-milford-rmv-road-tests', 'milford-rmv-two-road-tests-two-rejections-no-one-to-help', 'newsroom', 'opinion', 'columns', 'EDITORIAL_REVIEW', 1, 'Two Road Tests, Two Rejections, and No One to Help at the Milford RMV', 'A family new to Massachusetts paid for two road tests and a rental car, asked three times for an interpreter, and left embarrassed in front of a full waiting room. Has the RMV treated you this way?', 'When my child Ishaal was ready for a road test, I thought the hard part was over. Ishaal had practiced and was ready. All we had to do was show up at the [Milford RMV Service Center](https://www.google.com/maps/search/?api=1&query=Milford+RMV+Service+Center+138+South+Main+Street+Milford+MA) on South Main Street and follow the rules. We tried hard to follow them. What we didn''t expect was how hard it would be to find out what the rules were.
@@ -51,7 +51,7 @@ I understand that during a road test, the examiner is in charge, and that''s how
 
 We pay our taxes here, and those taxes pay the salaries of the people behind those counters. We aren''t asking for special treatment. We''re asking for a clear answer, a little patience, and to be treated with respect, especially in front of our children.
 
-Ishaal will take that road test again. I hope the next time we walk into the Milford RMV, someone will listen.
+Ishaal will take that road test again, but not in Milford. We''ll go somewhere else and hope to be treated with the respect every family deserves. No family should have to drive to another town just to be listened to.
 
 ## Has this happened to you?
 
