@@ -8,5 +8,60 @@ A comment here is a start, but an official complaint is what gets counted. If it
 - **The RMV itself.** Use the [RMV Customer Contact Us form](https://www.mass.gov/forms/rmv-customer-contact-us) and ask for your complaint to go to the RMV Ombudsman, the office that acts as a neutral go-between for the public.
 - **MassDOT''s Office of Diversity and Civil Rights**, if you were refused language help or believe you were treated differently because of your race, color or national origin. Email MassDOT.CivilRights@state.ma.us or call 857-368-8580. Complaints should be filed within 180 days. The [Title VI rights page](https://www.mass.gov/service-details/title-vi-rights-and-protections) explains the process and has the complaint form.') WHERE slug = 'milford-rmv-two-road-tests-two-rejections-no-one-to-help' AND body NOT LIKE '%MassDOT.CivilRights@state.ma.us%';
 
--- Editor's request (2026-12-12): add a newcomer senior's review (paraphrased, no name) to the "We aren't the only ones" section.
-UPDATE stories SET body = REPLACE(body, 'staff still asked for documents that did not match the law (a year ago).', 'staff still asked for documents that did not match the law (a year ago). A senior who had just moved from Rhode Island booked a 1:20 p.m. appointment, was still there at 4:30, left without getting the transaction done and had to come back another day (two months ago).') WHERE slug = 'milford-rmv-two-road-tests-two-rejections-no-one-to-help' AND body NOT LIKE '%just moved from Rhode Island%';
+-- Editor's request (2026-12-12): put every Milford RMV complaint on one page. Paraphrased from all 43 written 1- and 2-star Google reviews
+-- (collected 2026-12-12, sorted lowest first); no reviewer names, no staff descriptions, at most one short quote. Inserted before the call for comments.
+UPDATE stories SET body = REPLACE(body, '## Has this happened to you?', '## Every complaint, in one place
+
+As of Dec. 12, 2026, the Milford RMV Service Center had 72 one- and two-star ratings on Google, 43 of them with a written review. Here is what those reviewers reported, grouped by problem and summarised in our own words. We leave out reviewers'' names and any description of individual staff. The originals are on the center''s [Google Maps listing](https://www.google.com/maps/search/?api=1&query=Massachusetts+Registry+of+Motor+Vehicles+138+South+Main+Street+Milford+MA).
+
+### Road tests (6 reviews)
+
+- Failed twice by the same examiner, who cut maneuvers short and marked errors the driver says did not happen; she says other young women had the same experience (3 months ago).
+- An examiner yelled at a teen driver before leaving the parking lot and kept belittling her until she failed; the reviewer says nothing has changed in six years (a month ago).
+- Failed twice at Milford, then passed easily at another center; the reviewer suspects applicants without a driving school are treated harder (5 months ago).
+- Failed because the sponsor touched a seatbelt that was already on; the reviewer felt applicants of color are failed more readily, and passed at Braintree (a year ago).
+- A parent''s daughter had to retake a permit test over a camera fault, then saw her scheduled road test pushed back weeks (6 days ago).
+- An examiner was "very rude, bordering on abusive" (7 years ago).
+
+### Paperwork runarounds and shifting rules (8 reviews)
+
+- An out-of-state buyer gathered every document asked for over two days, then was told it could not be done (3 weeks ago).
+- A customer with documents proving a system hold was an error was not allowed to explain or see another staff member (7 months ago).
+- Turned away for a REAL ID despite bringing a bank statement as proof of address (3 weeks ago).
+- Refused service at the window while the customer next to them got the same transaction done minutes later (a year ago).
+- Four trips to register one car, each time told about a different missing form (a year ago).
+- Out-of-state license and registration transfers ran into problems no one explained (4 years ago).
+- Bring three forms of whatever you think you need, because staff will want more (8 years ago).
+- Staff do not give you the information you need, then send you back through the line (10 years ago).
+
+### Appointments that don''t save time (15 reviews)
+
+- Appointment slots open once a week, so a simple title and registration took a week to book (3 months ago).
+- After an hour in line with paperwork done, everyone was told at 11 a.m. to reschedule because staff were breaking for lunch (9 months ago).
+- The first appointment to apply for a learner''s permit was more than a month away (a year ago).
+- Told to come back the next day with only five people in the building; another branch helped the same day (a year ago).
+- Customers in line for plates were turned away mid-afternoon (a year ago), and others at 5:45 p.m. (a year ago).
+- A senior who had just moved from Rhode Island waited from a 1:20 p.m. appointment to 4:30 and had to come back (2 months ago).
+- Told to check in 15 minutes early, then made to wait until the exact appointment time for a ticket and another 30 to 60 minutes after that (4 months ago).
+- Two days in a row, one employee at check-in created a bottleneck (a year ago).
+- An appointment to change an address still meant a long wait (a year ago).
+- Appointments make no difference because the center is always backed up (4 years ago).
+- Three visits, two hours each time (7 years ago); 2.5 hours for new plates (4 years ago); a whole day for a new car registration (9 years ago); 1.5 hours for a walk-in (4 years ago).
+
+### How customers were treated (9 reviews)
+
+- Staff described as rude, unprofessional, unhelpful or inflexible in several reviews (4 to 7 months ago, and a year ago).
+- Every bad joke about the RMV applies here, with very long minimum waits (3 years ago).
+- Customers were made to wait outside in freezing cold while the lobby stood empty (5 years ago).
+- Counter staff chatted among themselves while the line waited (5 years ago).
+
+### The building (3 reviews)
+
+- Parking at the new location is worse than at the old one (a year ago); the lot is always full (9 years ago).
+- No working photocopier, so customers were sent elsewhere to make copies (6 years ago).
+
+### Fair notes
+
+Not every low rating blames the staff. Several of these same reviewers thanked a security guard or one helpful employee, and one wrote that the employees were nice but the whole system is underfunded and overworked.
+
+## Has this happened to you?') WHERE slug = 'milford-rmv-two-road-tests-two-rejections-no-one-to-help' AND body NOT LIKE '%## Every complaint, in one place%';
