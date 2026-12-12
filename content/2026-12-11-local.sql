@@ -1,0 +1,76 @@
+-- Local sub-section drafts for 2026-12-11 (Friday): Boston Events (daily) and Boston How-To (Tuesday/Friday rotation).
+-- Loaded once into EDITORIAL_REVIEW; nothing publishes without the editor's approval.
+-- Facts restated in Boston Daily's own words with attribution. No product images or ads are added by this package.
+-- Photos: each file name was checked against every file in content/, seed/, src/ and public/; none was used before. Commons file pages could not be opened from the newsroom sandbox on this run, so the URLs are original-file URLs built from file names found in Commons search results (MD5 path). The editor must confirm each loads and check its author and licence on the file page before approval.
+
+INSERT OR IGNORE INTO stories (id, slug, lane, type, section_slug, status, sensitive, headline, dek, body, byline, hero_image_url, hero_image_credit, hero_image_rights, source_system, source_ref, priority, is_lead_candidate, created_by, created_at, updated_at) VALUES ('bd-20261211-boston-events-dec-11-17', 'boston-events-december-11-17-2026-tree-for-boston-north-end-christmas-parade-celtics-bruins', 'newsroom', 'feature', 'boston-events', 'EDITORIAL_REVIEW', 0, 'What''s on in Boston, Friday, Dec. 11 to Thursday, Dec. 17: Santa by helicopter, a free church concert and three home games', 'The North End Christmas Parade, the Old South Ringers, Nova Scotia''s tree on Boston Common, and the Celtics and Bruins at TD Garden.', 'Santa lands in the North End, Nova Scotia''s gift tree gets its programs on Boston Common, and the Celtics and Bruins play three home games between Friday, Dec. 11 and Thursday, Dec. 17. Listings were compiled from the City of Boston, Meet Boston, Boston.com, Axios Boston and the teams'' published schedules. Times and prices can change, so check with each organizer before you go.
+
+## New on the calendar
+
+- **North End Christmas Parade**, Christopher Columbus Park, Sunday, Dec. 13. Meet Boston lists the 54th annual parade and says Santa arrives by helicopter at 12:30 p.m.
+- **Old South Ringers'' Christmas Concert**, Old South Church, 645 Boylston St., Sunday, Dec. 13, at 4:30 p.m. (doors at 4 p.m.). Free, Boston.com reported; it is the group''s 16th annual concert.
+- **A Tree for Boston**, at the Boston Common Christmas tree, 140 Tremont St., Friday, Dec. 11 and Thursday, Dec. 17, from 12:30 to 1:30 p.m. The City lists the programs, run by the Boston Park Rangers, around the tree that Nova Scotia gives Boston each year.
+- **Boston Youth Symphony Orchestras holiday concert**, Tsai Performance Center, 685 Commonwealth Ave., Saturday, Dec. 12, at 5 p.m. Listed among Boston.com''s free December picks; check with the organizer about seating.
+
+## Holiday and seasonal
+
+- **Holiday market at Faneuil Hall Marketplace**, Friday, Dec. 11 to Sunday, Dec. 13, according to Meet Boston.
+- **The Holiday Market at Snowport**, Seaport. General admission is free, and Friday hours are 11 a.m. to 9 p.m., Axios Boston reported.
+- **Boston Holiday Drone Show** on Boston Common, Saturday, Dec. 12, part of a Saturday series, Meet Boston said. Check the organizer for show times.
+- **Historic Holiday Stroll** from the Boston Common Visitor Information Center, Friday, Dec. 11 and Saturday, Dec. 12. The Freedom Trail Foundation runs these tours on Fridays and Saturdays, Meet Boston said. Tickets are required.
+- **Frostival Lodge** in Copley Square, open through Friday, Jan. 22, 2027, Boston.com reported. Free.
+
+## Family
+
+- **Family Holiday Party at Boston Public Market**, Sunday, Dec. 13, 10 a.m. to 2 p.m., according to Meet Boston.
+
+## Tickets required
+
+- **Kiss 108 Jingle Ball**, TD Garden, Sunday, Dec. 13.
+- **Celtics vs. Washington**, TD Garden, Monday, Dec. 14, at 7:30 p.m., and again on Wednesday, Dec. 16, at 7 p.m., according to the schedule the team released in August, as reported by Boston.com.
+- **Bruins vs. Florida Panthers**, TD Garden, Tuesday, Dec. 15, according to NBC Boston''s schedule guide. Check the team for the puck-drop time.
+
+Game times were set in the summer and can move for television, so confirm with the Celtics and Bruins before buying.', 'Boston Daily Staff', 'https://upload.wikimedia.org/wikipedia/commons/c/c6/2010_Boston_Halifax_Christmas_tree_on_Boston_Common_USA_5273771973.jpg', 'The Nova Scotia Christmas tree on Boston Common in 2010 (file photo). Via Wikimedia Commons (File:2010_Boston_Halifax_Christmas_tree_on_Boston_Common_USA_5273771973.jpg). Author and licence to be confirmed by the editor on the file page; Commons could not be opened from the newsroom sandbox on this run.', 'licensed', 'newsroom', 'content/2026-12-11-local.sql', 7, 0, 'newsroom-assistant', '2026-12-11T10:45:00.000Z', '2026-12-11T10:45:00.000Z');
+INSERT OR IGNORE INTO story_sources (id, story_id, title, url, publisher, channel, rights_type, verified, public, retrieved_at, notes, added_by, created_at) VALUES ('bd-20261211-boston-events-dec-11-17-src1', 'bd-20261211-boston-events-dec-11-17', 'Events In Boston This Weekend | December 11-13, 2026', 'https://www.meetboston.com/blog/post/this-weekend/', 'Meet Boston', 'web', 'ATTRIBUTED_REPORT', 1, 1, '2026-12-11T10:45:00.000Z', 'Opened and read on 2026-12-11 (published Dec. 7, 2026). Source for the North End parade and helicopter time, Faneuil Hall market, drone show date, Historic Holiday Stroll and Boston Public Market family party.', 'newsroom-assistant', '2026-12-11T10:45:00.000Z');
+INSERT OR IGNORE INTO story_sources (id, story_id, title, url, publisher, channel, rights_type, verified, public, retrieved_at, notes, added_by, created_at) VALUES ('bd-20261211-boston-events-dec-11-17-src2', 'bd-20261211-boston-events-dec-11-17', 'A Tree For Boston (Dec. 11 and Dec. 17 listings)', 'https://www.boston.gov/node/16689201', 'City of Boston', 'web', 'PRIMARY_SOURCE', 1, 1, '2026-12-11T10:45:00.000Z', 'Opened and read on 2026-12-11 (last updated Dec. 3, 2026). Dec. 11 listing; the Dec. 17 listing is https://www.boston.gov/node/16689211. 12:30-1:30 p.m., 140 Tremont St., Boston Park Rangers.', 'newsroom-assistant', '2026-12-11T10:45:00.000Z');
+INSERT OR IGNORE INTO story_sources (id, story_id, title, url, publisher, channel, rights_type, verified, public, retrieved_at, notes, added_by, created_at) VALUES ('bd-20261211-boston-events-dec-11-17-src3', 'bd-20261211-boston-events-dec-11-17', '10 free things to do in Boston in December', 'https://www.boston.com/things-to-do/events/10-free-things-to-do-in-boston-in-december-4/', 'Boston.com', 'web', 'ATTRIBUTED_REPORT', 1, 1, '2026-12-11T10:45:00.000Z', 'Opened and read on 2026-12-11 (updated Nov. 30, 2026). Source for the Old South Ringers concert, the BYSO concert and the Frostival Lodge dates.', 'newsroom-assistant', '2026-12-11T10:45:00.000Z');
+INSERT OR IGNORE INTO story_sources (id, story_id, title, url, publisher, channel, rights_type, verified, public, retrieved_at, notes, added_by, created_at) VALUES ('bd-20261211-boston-events-dec-11-17-src4', 'bd-20261211-boston-events-dec-11-17', 'Things to do in Boston this week (Mike Deehan)', 'https://www.axios.com/local/boston/2026/12/07/boston-events-guide-december-7-11-2026', 'Axios Boston', 'web', 'ATTRIBUTED_REPORT', 1, 1, '2026-12-11T10:45:00.000Z', 'Opened and read on 2026-12-11 (published Dec. 7, 2026). Source for Snowport free admission and Friday hours.', 'newsroom-assistant', '2026-12-11T10:45:00.000Z');
+INSERT OR IGNORE INTO story_sources (id, story_id, title, url, publisher, channel, rights_type, verified, public, retrieved_at, notes, added_by, created_at) VALUES ('bd-20261211-boston-events-dec-11-17-src5', 'bd-20261211-boston-events-dec-11-17', 'Celtics release 2026-27 schedule (Conor Ryan)', 'https://www.boston.com/sports/boston-celtics/2026/08/13/boston-celtics-2026-27-schedule-nba-basketball-jaylen-brown-sixers/', 'Boston.com', 'web', 'ATTRIBUTED_REPORT', 1, 1, '2026-12-11T10:45:00.000Z', 'Opened and read on 2026-12-11 (published Aug. 13, 2026). Source for the Dec. 14 (7:30 p.m.) and Dec. 16 (7 p.m.) home games vs. Washington.', 'newsroom-assistant', '2026-12-11T10:45:00.000Z');
+INSERT OR IGNORE INTO story_sources (id, story_id, title, url, publisher, channel, rights_type, verified, public, retrieved_at, notes, added_by, created_at) VALUES ('bd-20261211-boston-events-dec-11-17-src6', 'bd-20261211-boston-events-dec-11-17', '2026-27 Bruins schedule: Key dates, opponents, takeaways (Nick Goss)', 'https://www.nbcboston.com/news/local/bruins-2026-27-schedule-dates-opponents-times/3981992/', 'NBC Boston', 'web', 'ATTRIBUTED_REPORT', 1, 1, '2026-12-11T10:45:00.000Z', 'Opened and read on 2026-12-11 (published July 16, 2026). Source for the Tuesday, Dec. 15 home game vs. Florida; no time given.', 'newsroom-assistant', '2026-12-11T10:45:00.000Z');
+INSERT OR IGNORE INTO story_events (id, story_id, from_status, to_status, actor, note, created_at) VALUES ('bd-20261211-boston-events-dec-11-17-ev1', 'bd-20261211-boston-events-dec-11-17', NULL, 'EDITORIAL_REVIEW', 'newsroom-assistant', 'Drafted from attributed reporting and City of Boston primary sources; awaiting editor approval', '2026-12-11T10:45:00.000Z');
+
+INSERT OR IGNORE INTO stories (id, slug, lane, type, section_slug, status, sensitive, headline, dek, body, byline, hero_image_url, hero_image_credit, hero_image_rights, source_system, source_ref, priority, is_lead_candidate, created_by, created_at, updated_at) VALUES ('bd-20261211-howto-holiday-trash-tree-pickup', 'boston-how-to-christmas-tree-pickup-holiday-trash-schedule-2026-2027', 'newsroom', 'feature', 'boston-how-to', 'EDITORIAL_REVIEW', 0, 'Boston How-To: Christmas tree pickup and the holiday trash schedule', 'Trees go out on your trash day in the two weeks after Christmas, with no lights, ornaments or plastic bags. Pickups run late in some neighborhoods in both holiday weeks.', 'Christmas Day falls on Friday, Dec. 25, 2026, and New Year''s Day on Friday, Jan. 1, 2027. Both holidays change City services, and the two weeks after Christmas are when the City picks up trees. Everything below comes from the City of Boston''s own pages, so check Boston.gov for changes.
+
+## Christmas tree pickup
+
+- **When:** on your regular trash day during the **two weeks after Christmas**, the City says. If your street has two trash days a week, the tree goes out on the first one.
+- **Your dates:** look up your address in the free Trash Day app or on the City''s trash and recycling page. The City says the app shows your tree collection dates.
+- **Set-out time:** put the tree at the curb by **6 a.m.** on collection day.
+- **Prepare it:** take off all lights and ornaments, and do not put the tree in a plastic bag. A tree with lights or ornaments, or in a bag, will not be collected.
+- **Yard waste:** the City does not pick up other yard waste during those two weeks.
+
+## Holiday weeks and trash day
+
+The City says trash and recycling pickups are delayed in some neighborhoods during the weeks of Christmas and New Year''s Day. It does not list which days move, so check your own schedule in the Trash Day app, which also sends reminders and alerts when a schedule changes.
+
+The usual rules still apply: put trash and recycling out after 5 p.m. the night before and by 6 a.m. on pickup day. Flatten cardboard boxes from gifts and put them in the blue recycling cart.
+
+## Missed a pickup?
+
+Before you report a missed pickup, check whether your week is a holiday week, the City advises. Missed pickups can only be reported by phone: call **311** or **617-635-4500**, any time.
+
+## What else changes on Friday, Dec. 25 and Friday, Jan. 1
+
+On both holidays, the City''s holiday list says:
+
+- City offices and Boston Public Library branches are closed.
+- Parking meters are free, with no time limit.
+- Daytime street cleaning is canceled, but overnight street cleaning runs on its normal schedule, so watch the signs on your street.
+
+## Getting rid of the rest
+
+Holiday leftovers like paint, chemicals and electronics do not go in the trash. The City takes them at its Zero Waste Days; check the dates on Boston.gov before you go, and note that materials are not accepted before 8:30 a.m.', 'Boston Daily Staff', 'https://upload.wikimedia.org/wikipedia/commons/b/b5/Discarded_Christmas_trees_Stuyvesant_Town,_New_York.jpg', 'Discarded Christmas trees awaiting collection in Stuyvesant Town, New York (file photo, not Boston). Via Wikimedia Commons (File:Discarded_Christmas_trees_Stuyvesant_Town,_New_York.jpg). Author and licence to be confirmed by the editor on the file page; Commons could not be opened from the newsroom sandbox on this run.', 'licensed', 'newsroom', 'content/2026-12-11-local.sql', 7, 0, 'newsroom-assistant', '2026-12-11T10:45:00.000Z', '2026-12-11T10:45:00.000Z');
+INSERT OR IGNORE INTO story_sources (id, story_id, title, url, publisher, channel, rights_type, verified, public, retrieved_at, notes, added_by, created_at) VALUES ('bd-20261211-howto-holiday-trash-tree-pickup-src1', 'bd-20261211-howto-holiday-trash-tree-pickup', 'Leaf and Yard Waste', 'https://www.boston.gov/trash-and-recycling/leaf-and-yard-waste', 'City of Boston', 'web', 'PRIMARY_SOURCE', 1, 1, '2026-12-11T10:45:00.000Z', 'Opened and read on 2026-12-11 (last updated Dec. 2, 2026). Source for the two-week tree pickup, first-trash-day rule, 6 a.m. set-out, lights/ornaments/plastic bag rule and the pause on other yard waste. The older yard waste page (https://www.boston.gov/node/38556) names the Trash and Recycling Day app for tree dates.', 'newsroom-assistant', '2026-12-11T10:45:00.000Z');
+INSERT OR IGNORE INTO story_sources (id, story_id, title, url, publisher, channel, rights_type, verified, public, retrieved_at, notes, added_by, created_at) VALUES ('bd-20261211-howto-holiday-trash-tree-pickup-src2', 'bd-20261211-howto-holiday-trash-tree-pickup', 'Trash and Recycling', 'https://www.boston.gov/trash-and-recycling', 'City of Boston', 'web', 'PRIMARY_SOURCE', 1, 1, '2026-12-11T10:45:00.000Z', 'Opened and read on 2026-12-11 (last updated Dec. 1, 2026). Source for the holiday-week delay note, Trash Day app, set-out times, flattened cardboard, phone-only missed-pickup reports, 311/617-635-4500 and the Zero Waste Day 8:30 a.m. rule.', 'newsroom-assistant', '2026-12-11T10:45:00.000Z');
+INSERT OR IGNORE INTO story_sources (id, story_id, title, url, publisher, channel, rights_type, verified, public, retrieved_at, notes, added_by, created_at) VALUES ('bd-20261211-howto-holiday-trash-tree-pickup-src3', 'bd-20261211-howto-holiday-trash-tree-pickup', 'City of Boston Holidays', 'https://www.boston.gov/departments/311/city-boston-holidays', 'City of Boston', 'web', 'PRIMARY_SOURCE', 1, 1, '2026-12-11T10:45:00.000Z', 'Opened and read on 2026-12-11 (last updated Dec. 3, 2026). Source for the Dec. 25 and Jan. 1 entries: delayed pickups in some neighborhoods, closures, free meters, daytime street cleaning canceled and overnight cleaning on schedule.', 'newsroom-assistant', '2026-12-11T10:45:00.000Z');
+INSERT OR IGNORE INTO story_events (id, story_id, from_status, to_status, actor, note, created_at) VALUES ('bd-20261211-howto-holiday-trash-tree-pickup-ev1', 'bd-20261211-howto-holiday-trash-tree-pickup', NULL, 'EDITORIAL_REVIEW', 'newsroom-assistant', 'Drafted from City of Boston primary sources; awaiting editor approval', '2026-12-11T10:45:00.000Z');
