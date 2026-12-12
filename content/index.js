@@ -113,6 +113,7 @@ import d20261212milfordrmvlead from './2026-12-12-milford-rmv-lead.sql';
 import d20261212milfordrmvreviews from './2026-12-12-milford-rmv-reviews.sql';
 import d20261212milfordrmvcomplaints from './2026-12-12-milford-rmv-complaints.sql';
 import d20261212milfordrmvreviewlinks from './2026-12-12-milford-rmv-review-links.sql';
+import d20261212islamophobia from './2026-12-12-islamophobia-lead.sql';
 
 export const CONTENT_PACKAGES = [
   ['2026-10-17', d20261017],
@@ -226,4 +227,5 @@ export const CONTENT_PACKAGES = [
   ['2026-12-12-milford-rmv-reviews', d20261212milfordrmvreviews],
   ['2026-12-12-milford-rmv-complaints', d20261212milfordrmvcomplaints],
   ['2026-12-12-milford-rmv-review-links', d20261212milfordrmvreviewlinks],
+  ['2026-12-12-islamophobia-lead', d20261212islamophobia],
 ];
