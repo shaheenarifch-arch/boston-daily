@@ -21,6 +21,7 @@ import m0014 from '../migrations/0014_local_section.sql';
 import m0015 from '../migrations/0015_speakers_corner.sql';
 import m0016 from '../migrations/0016_corner_events.sql';
 import m0017 from '../migrations/0017_local_home.sql';
+import m0018 from '../migrations/0018_district_towns.sql';
 import seedSql from '../seed/seed.sql';
 import { CONTENT_PACKAGES } from '../content/index.js';
 
@@ -41,6 +42,7 @@ const MIGRATIONS = [
   ['0015_speakers_corner.sql', m0015],
   ['0016_corner_events.sql', m0016],
   ['0017_local_home.sql', m0017],
+  ['0018_district_towns.sql', m0018],
 ];
 
 let ready = null;

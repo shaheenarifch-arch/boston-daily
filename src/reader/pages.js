@@ -49,6 +49,16 @@ function sectionTree(chrome, slug) {
   return { ...section, parent };
 }
 
+// District town pages (Hopkinton, Holliston, Sherborn, Millis): a note under the page title.
+// The editor lives in Hopkinton, so every town page says so (conflict-of-interest disclosure).
+const EDITOR_DISCLOSURE = 'Boston Daily’s editor, Shaheen Arif, lives in Hopkinton. Town pages cover local government, schools and community news only; they do not cover elections or candidates.';
+export const TOWN_NOTES = {
+  hopkinton: `News from Hopkinton town government, schools and community. ${EDITOR_DISCLOSURE}`,
+  holliston: `News from Holliston town government, schools and community. ${EDITOR_DISCLOSURE}`,
+  sherborn: `News from Sherborn town government, schools and community. ${EDITOR_DISCLOSURE}`,
+  millis: `News from Millis town government, schools and community. ${EDITOR_DISCLOSURE}`,
+};
+
 // Product categories that belong with a news section (e.g. Lifestyle shows home, style, food and beauty picks).
 const RELATED_PRODUCT_SECTIONS = {
   lifestyle: ['lifestyle', 'home-living', 'fashion-style', 'food-culture', 'beauty-hair', 'garden', 'pets'],
@@ -429,7 +439,8 @@ export async function sectionPage(env, slug, ctx = null) {
       ${section.parent ? `<p class="crumb"><a href="/section/${esc(section.parent.slug)}">${esc(section.parent.name)}</a></p>` : ''}
       <h1>${esc(section.name)}</h1>
       ${slug === 'opinion' ? '<p class="page-sub">Speak freely at Boston Speakers’ Corner below: posts go up at once. Columns are reviewed by the editor before publication.</p>'
-        : section.always_human ? '<p class="page-sub">Every story in this section is reviewed and approved by a Boston Daily editor before publication.</p>' : ''}
+        : section.always_human ? '<p class="page-sub">Every story in this section is reviewed and approved by a Boston Daily editor before publication.</p>'
+        : TOWN_NOTES[slug] ? `<p class="page-sub">${esc(TOWN_NOTES[slug])}</p>` : ''}
       ${slug === 'opinion' ? FIRST_AMENDMENT_BANNER : ''}
       ${children.length ? `<nav class="chips" aria-label="${esc(section.name)} subsections">${children.map((c) => `<a href="/section/${esc(c.slug)}">${esc(c.name)}</a>`).join('')}</nav>` : ''}
     </div>

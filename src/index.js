@@ -161,6 +161,8 @@ const worker = {
       let m;
       if ((m = pathname.match(/^\/edition\/(\d{4}-\d{2}-\d{2})\/?$/))) return await homePage(env, m[1]);
       if ((m = pathname.match(/^\/section\/([a-z0-9-]+)\/?$/))) return await sectionPage(env, m[1], ctx);
+      // Short town addresses: bostondaily.us/hopkinton -> /section/hopkinton.
+      if ((m = pathname.match(/^\/(hopkinton|holliston|sherborn|millis)\/?$/))) return Response.redirect(`${url.origin}/section/${m[1]}`, 301);
       if ((m = pathname.match(/^\/story\/([a-z0-9-]+)\/?$/))) return await storyPage(env, m[1], ctx, url);
       if ((m = pathname.match(/^\/share\/([a-z0-9-]+)\/([a-z]+)$/))) return await shareRedirect(env, m[1], m[2], ctx);
       if (pathname === '/shop') return await shopPage(env, url);
