@@ -128,6 +128,9 @@ import d20261216 from './2026-12-16.sql';
 import d20261216local from './2026-12-16-local.sql';
 import d20261216towns from './2026-12-16-towns.sql';
 import d20261216townsrepeats from './2026-12-16-towns-repeats.sql';
+import d20261217 from './2026-12-17.sql';
+import d20261217local from './2026-12-17-local.sql';
+import d20261217towns from './2026-12-17-towns.sql';
 
 export const CONTENT_PACKAGES = [
   ['2026-10-17', d20261017],
@@ -256,4 +259,7 @@ export const CONTENT_PACKAGES = [
   ['2026-12-16-local', d20261216local],
   ['2026-12-16-towns', d20261216towns],
   ['2026-12-16-towns-repeats', d20261216townsrepeats],
+  ['2026-12-17', d20261217],
+  ['2026-12-17-local', d20261217local],
+  ['2026-12-17-towns', d20261217towns],
 ];
