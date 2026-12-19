@@ -152,6 +152,13 @@ async function courseOfTheDay(db, tz) {
 
 // ───────────────────────────── Home / edition ─────────────────────────────
 
+// Sister-site box shown above I Am Jane Doe TV (same link as the footer's Sister site entry).
+const JANE_DOE_SISTER_SITE = `<aside class="sister-site-box" aria-label="Sister site">
+      <p class="sister-site-label">Sister site</p>
+      <p><a href="https://daughterdadsunite.org/?utm_source=bostondaily&amp;utm_medium=sister_site&amp;utm_campaign=jane_doe_page" target="_blank" rel="noopener" title="Daughter-Dads Unite: dads standing up for our daughters, starting with I Am Jane Doe">Daughter-Dads Unite</a>
+      <small>Dads standing up for our daughters: I Am Jane Doe news, rallies and where to help.</small></p>
+    </aside>`;
+
 export async function homePage(env, editionDate = null) {
   const db = env.DB;
   const site = SITE(env);
@@ -384,7 +391,7 @@ export async function editionsArchive(env) {
 
 // ───────────────────────────── Section ─────────────────────────────
 
-export async function sectionPage(env, slug, ctx = null) {
+export async function sectionPage(env, slug, ctx = null, reqUrl = null) {
   const db = env.DB;
   const site = SITE(env);
   const chrome = await loadChrome(env);
@@ -448,6 +455,7 @@ export async function sectionPage(env, slug, ctx = null) {
       ${children.length ? `<nav class="chips" aria-label="${esc(section.name)} subsections">${children.map((c) => `<a href="/section/${esc(c.slug)}">${esc(c.name)}</a>`).join('')}</nav>` : ''}
     </div>
     ${slug === 'opinion' ? cornerHero() : ''}
+    ${slug === 'i-am-jane-doe' ? JANE_DOE_SISTER_SITE : ''}
     ${caseTv}
     <div class="columns">
       <div class="col-main">
@@ -467,7 +475,8 @@ export async function sectionPage(env, slug, ctx = null) {
         ${isNewsSection ? paidAdvertising(businessAffiliates + pickedMods.join('')) : businessAffiliates + railMods}
         ${!isNewsSection && showCommerce ? sidePanelProductAds(slug, adProducts) : ''}
       </aside>
-    </div>`;
+    </div>
+    ${PAGE_COMMENT_SLUGS.has(slug) ? pageShareBar(section, site) + pageCommentsBlock(slug, await pageComments(db, slug), reqUrl?.searchParams.get('comment'), site.tz) : ''}`;
   // A full description (the seed labels are short) and CollectionPage + breadcrumb schema.
   // The chrome's section list carries no description column, so read it here.
   const secDescription = section.description ?? (await db.prepare('SELECT description FROM sections WHERE slug = ?').bind(slug).first())?.description;
@@ -1191,6 +1200,60 @@ export async function shareRedirect(env, slug, network, ctx) {
   ctx?.waitUntil?.(env.DB.prepare('UPDATE stories SET share_count = share_count + 1 WHERE id = ?').bind(story.id).run().catch(() => {}));
   const base = (env.SITE_URL || '').replace(/\/$/, '');
   return new Response(null, { status: 302, headers: { location: make(`${base}/story/${story.slug}`, story.headline), 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
+}
+
+// ── Comments and sharing on section pages (I Am Jane Doe first). Pre-moderated like story comments. ──
+const PAGE_COMMENT_SLUGS = new Set(['i-am-jane-doe']);
+
+async function pageComments(db, slug) {
+  const { results } = await db.prepare("SELECT name, body, created_at FROM page_comments WHERE page_slug = ? AND status = 'approved' ORDER BY created_at ASC LIMIT 200").bind(slug).all();
+  return results;
+}
+
+function pageShareBar(section, site) {
+  const label = { x: 'X', facebook: 'Facebook', linkedin: 'LinkedIn', whatsapp: 'WhatsApp', email: 'Email' };
+  const url = `${(site.url || '').replace(/\/$/, '')}/section/${section.slug}`;
+  const title = `${section.name} | ${site.name}`;
+  return `<nav class="share page-share" aria-label="Share this page"><span class="share-label">Share this page</span>
+    ${Object.keys(SHARE_TARGETS).map((k) => `<a href="${esc(SHARE_TARGETS[k](url, title))}" rel="nofollow noopener" target="_blank">${label[k]}</a>`).join('')}
+  </nav>`;
+}
+
+function pageCommentsBlock(slug, comments, note, tz) {
+  const flash = note === 'sent' ? '<p class="flash flash-ok">Thanks. Your comment will appear once an editor approves it.</p>'
+    : note === 'error' ? '<p class="flash flash-err">Add your name and a comment of at least 10 characters.</p>'
+    : note === 'slow' ? '<p class="flash flash-err">You have posted several comments recently. Please try again in a few minutes.</p>' : '';
+  return `<section class="comments page-comments" id="comments" aria-labelledby="comments-h">
+    <h2 id="comments-h">Comments${comments.length ? ` (${comments.length})` : ''}</h2>
+    ${flash}
+    ${comments.length ? `<ol class="comment-list">${comments.map((c) => `<li><p class="comment-meta"><strong>${esc(c.name)}</strong> <span>${esc(formatDateTime(c.created_at, tz))}</span></p><p>${esc(c.body)}</p></li>`).join('')}</ol>`
+      : '<p class="muted">No comments yet. Share your support or your thoughts.</p>'}
+    <form class="comment-form" method="post" action="/section/${esc(slug)}/comment">
+      <label>Name<input name="name" required maxlength="60" autocomplete="name"></label>
+      <label>Comment<textarea name="body" required minlength="10" maxlength="1500" rows="4"></textarea></label>
+      <label class="hp" aria-hidden="true">Leave empty<input name="website" tabindex="-1" autocomplete="off"></label>
+      <p class="comment-rules">Comments are reviewed by an editor before they appear. Be civil, and do not name or identify any survivor. <a href="/standards">Our standards</a>. Need help now? Call RAINN at <a href="tel:+18006564673">800-656-4673</a>.</p>
+      <button class="button" type="submit">Post comment</button>
+    </form>
+  </section>`;
+}
+
+export async function submitPageComment(env, request, slug) {
+  if (!PAGE_COMMENT_SLUGS.has(slug)) return new Response('Not found', { status: 404 });
+  const back = (n) => Response.redirect(new URL(`/section/${slug}?comment=${n}#comments`, request.url), 303);
+  const form = await request.formData();
+  if (String(form.get('website') || '').trim()) return back('sent'); // honeypot
+  const name = String(form.get('name') || '').trim().slice(0, 60);
+  const body = String(form.get('body') || '').trim().slice(0, 1500);
+  if (!name || body.length < 10) return back('error');
+  const hash = await ipHash(request, env);
+  const since = new Date(Date.now() - 10 * 60000).toISOString();
+  const recent = await env.DB.prepare('SELECT (SELECT COUNT(*) FROM comments WHERE ip_hash = ?1 AND created_at >= ?2) + (SELECT COUNT(*) FROM page_comments WHERE ip_hash = ?1 AND created_at >= ?2) AS n')
+    .bind(hash, since).first();
+  if ((recent?.n || 0) >= 3) return back('slow');
+  await env.DB.prepare('INSERT INTO page_comments (id, page_slug, name, body, status, ip_hash, created_at) VALUES (?,?,?,?,?,?,?)')
+    .bind(uid(), slug, name, body, 'pending', hash, nowIso()).run();
+  return back('sent');
 }
 
 function faqFromBody(body) {

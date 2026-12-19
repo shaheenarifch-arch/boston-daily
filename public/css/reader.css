@@ -1257,3 +1257,12 @@ button[aria-busy="true"] { opacity: .7; cursor: progress; }
 .az-note a { color: var(--link); font-style: normal; font-weight: 600; }
 @media (max-width: 900px) { .az-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 480px) { .az-frame { height: 150px; } .az-title { font-size: 1.25rem; } .az-grid { gap: .6rem; } }
+
+/* I Am Jane Doe page: sister-site box above the case TV */
+.sister-site-box { margin: 1rem 0 1.25rem; padding: .75rem 1rem; border: 1px solid var(--rule); border-left: 4px solid var(--brick); background: var(--wash); border-radius: 4px; }
+.sister-site-box p { margin: 0; }
+.sister-site-label { font: 600 .72rem/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--brick); margin-bottom: .45rem !important; }
+.sister-site-box a { font: 600 1.05rem var(--sans); color: var(--harbor); }
+.sister-site-box small { display: block; font: 400 .88rem/1.45 var(--sans); color: var(--ink-soft); margin-top: .2rem; }
+/* I Am Jane Doe page: share bar and comments at the bottom */
+.page-share, .page-comments { max-width: 46rem; }
