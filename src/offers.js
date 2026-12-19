@@ -35,7 +35,7 @@ export const CATEGORY_TAGS = {
 };
 
 // Never targeted automatically, whatever their commerce setting (the brief's sensitive list).
-const SENSITIVE_SECTIONS = new Set(['us-politics', 'white-house', 'congress', 'courts', 'elections', 'states', 'policy', 'opinion', 'columns', 'crime', 'emergencies', 'obituaries']);
+const SENSITIVE_SECTIONS = new Set(['us-politics', 'white-house', 'congress', 'courts', 'elections', 'states', 'policy', 'opinion', 'columns', 'crime', 'emergencies', 'obituaries', 'i-am-jane-doe']);
 const UK_SECTIONS = new Set(['uk']);
 export const OFFER_LIMIT = 4; // desktop; CSS shows 3 on tablet and 2 on mobile
 
