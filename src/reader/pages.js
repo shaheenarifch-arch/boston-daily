@@ -152,10 +152,10 @@ async function courseOfTheDay(db, tz) {
 
 // ───────────────────────────── Home / edition ─────────────────────────────
 
-// Sister-site box shown above I Am Jane Doe TV (same link as the footer's Sister site entry).
-const JANE_DOE_SISTER_SITE = `<aside class="sister-site-box" aria-label="Sister site">
-      <p class="sister-site-label">Sister site</p>
-      <p><a href="https://daughterdadsunite.org/?utm_source=bostondaily&amp;utm_medium=sister_site&amp;utm_campaign=jane_doe_page" target="_blank" rel="noopener" title="Daughter-Dads Unite: dads standing up for our daughters, starting with I Am Jane Doe">Daughter-Dads Unite</a>
+// "Support the cause" box above I Am Jane Doe TV, linking to Daughter-Dads Unite.
+const JANE_DOE_CAUSE_BOX = `<aside class="cause-box" aria-label="Support the cause">
+      <p class="cause-label">Support the cause</p>
+      <p><a href="https://daughterdadsunite.org/?utm_source=bostondaily&amp;utm_medium=cause_box&amp;utm_campaign=jane_doe_page" target="_blank" rel="noopener" title="Daughter-Dads Unite: dads standing up for our daughters, starting with I Am Jane Doe">Daughter-Dads Unite</a>
       <small>Dads standing up for our daughters: I Am Jane Doe news, rallies and where to help.</small></p>
     </aside>`;
 
@@ -455,7 +455,7 @@ export async function sectionPage(env, slug, ctx = null, reqUrl = null) {
       ${children.length ? `<nav class="chips" aria-label="${esc(section.name)} subsections">${children.map((c) => `<a href="/section/${esc(c.slug)}">${esc(c.name)}</a>`).join('')}</nav>` : ''}
     </div>
     ${slug === 'opinion' ? cornerHero() : ''}
-    ${slug === 'i-am-jane-doe' ? JANE_DOE_SISTER_SITE : ''}
+    ${slug === 'i-am-jane-doe' ? JANE_DOE_CAUSE_BOX : ''}
     ${caseTv}
     <div class="columns">
       <div class="col-main">
@@ -497,7 +497,7 @@ export async function sectionPage(env, slug, ctx = null, reqUrl = null) {
     ],
   };
   // A section with no stories yet stays out of search until it has some.
-  return html(layout(env, chrome, { drive: showCommerce, title: section.name, description: sectionDesc, canonical: `/section/${slug}`, active: section.parent?.slug || slug, body, jsonLd, noindex: !news.length && !commercial.length }));
+  return html(layout(env, chrome, { drive: showCommerce, title: section.name, description: sectionDesc, canonical: `/section/${slug}`, active: section.parent?.slug || slug, body: slug === 'i-am-jane-doe' ? `<div class="theme-rose">${body}</div>` : body, jsonLd, noindex: !news.length && !commercial.length }));
 }
 
 // ───────────────────────────── Story ─────────────────────────────

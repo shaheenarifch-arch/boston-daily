@@ -131,8 +131,6 @@ ${drive ? loveCareCarousel() + CHAMBELLI_CAROUSEL + '<script src="/js/marquee.js
     <div>
       <p class="footer-h">News</p>
       ${news.slice(0, 8).map((s) => `<p><a href="/section/${esc(s.slug)}">${esc(s.name)}</a></p>`).join('')}
-      <p class="footer-h">Sister site</p>
-      <p><a href="https://daughterdadsunite.org/?utm_source=bostondaily&amp;utm_medium=sister_site&amp;utm_campaign=footer" target="_blank" rel="noopener" title="Daughter-Dads Unite: dads standing up for our daughters, starting with I Am Jane Doe">Daughter-Dads Unite</a><br><small>Dads standing up for our daughters: I Am Jane Doe news, rallies and where to help.</small></p>
     </div>
     <div>
       <p class="footer-h">Guides</p>
