@@ -1258,12 +1258,6 @@ button[aria-busy="true"] { opacity: .7; cursor: progress; }
 @media (max-width: 900px) { .az-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 480px) { .az-frame { height: 150px; } .az-title { font-size: 1.25rem; } .az-grid { gap: .6rem; } }
 
-/* I Am Jane Doe page: sister-site box above the case TV */
-.sister-site-box { margin: 1rem 0 1.25rem; padding: .75rem 1rem; border: 1px solid var(--rule); border-left: 4px solid var(--brick); background: var(--wash); border-radius: 4px; }
-.sister-site-box p { margin: 0; }
-.sister-site-label { font: 600 .72rem/1 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--brick); margin-bottom: .45rem !important; }
-.sister-site-box a { font: 600 1.05rem var(--sans); color: var(--harbor); }
-.sister-site-box small { display: block; font: 400 .88rem/1.45 var(--sans); color: var(--ink-soft); margin-top: .2rem; }
 /* I Am Jane Doe page: share bar and comments at the bottom */
 .page-share, .page-comments { max-width: 46rem; }
 
@@ -1290,9 +1284,6 @@ button[aria-busy="true"] { opacity: .7; cursor: progress; }
 .theme-rose .page-head h1::after { content: ''; display: block; width: 3.5rem; height: 3px; margin-top: .6rem; border-radius: 3px; background: linear-gradient(90deg, #d4648a, #e9a8c0); }
 .theme-rose .page-sub { color: var(--ink-soft); }
 .theme-rose .page-sub a { color: var(--link); }
-.theme-rose .sister-site-box { background: #fff; border-color: var(--rule); border-left-color: #d4648a; border-radius: 12px; box-shadow: 0 8px 22px -18px rgba(122, 46, 90, .6); }
-.theme-rose .sister-site-label { color: #b03a62; }
-.theme-rose .sister-site-box a { color: #7a2e5a; }
 .theme-rose .bdtv-onair { background: #d4648a; border-radius: 999px; }
 .theme-rose .bdtv-title { color: #7a2e5a; font-style: italic; }
 .theme-rose .casetv-pick { border-radius: 12px; }
