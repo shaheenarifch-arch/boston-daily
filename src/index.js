@@ -15,7 +15,7 @@ import { eventsList, eventCreate, eventEdit, eventDelete, eventGoing, eventRepor
 import { writeForUsPage, submitGuestPost, guestStatusPage, resubmitGuestPost, guestLiveSweep } from './guest-posts.js';
 import {
   homePage, editionsArchive, sectionPage, storyPage, shopPage, businessesPage, businessProfile, coursesPage,
-  advertisePage, submitInquiry, latestUpdate, submitComment, shareRedirect, standardsPage, editorPage, correctionsPage, privacyPage, termsPage, contactPage, searchPage, notFound, rssFeed, sitemap, outbound, llmsTxt,
+  advertisePage, submitInquiry, latestUpdate, submitComment, submitPageComment, shareRedirect, standardsPage, editorPage, correctionsPage, privacyPage, termsPage, contactPage, searchPage, notFound, rssFeed, sitemap, outbound, llmsTxt,
 } from './reader/pages.js';
 
 const GOOGLE_VERIFICATION = new Set(['/google3a5b0bc815cd2f55.html', '/google77d0e4245e3633a5.html']);
@@ -124,6 +124,7 @@ const worker = {
       if (pathname === '/api/unsubscribe' && method === 'GET') return await siteUnsubscribe(env, url);
       let cm;
       if ((cm = pathname.match(/^\/story\/([a-z0-9-]+)\/comment$/)) && method === 'POST') return await submitComment(env, request, cm[1]);
+      if ((cm = pathname.match(/^\/section\/([a-z0-9-]+)\/comment$/)) && method === 'POST') return await submitPageComment(env, request, cm[1]);
       // ── Boston Speakers' Corner (open podium on the 1st Amendment Page) ──
       if (pathname.startsWith('/api/corner/')) {
         let c;
@@ -160,7 +161,7 @@ const worker = {
       if (pathname === '/editions') return await editionsArchive(env);
       let m;
       if ((m = pathname.match(/^\/edition\/(\d{4}-\d{2}-\d{2})\/?$/))) return await homePage(env, m[1]);
-      if ((m = pathname.match(/^\/section\/([a-z0-9-]+)\/?$/))) return await sectionPage(env, m[1], ctx);
+      if ((m = pathname.match(/^\/section\/([a-z0-9-]+)\/?$/))) return await sectionPage(env, m[1], ctx, url);
       // Short town addresses: bostondaily.us/hopkinton -> /section/hopkinton.
       if ((m = pathname.match(/^\/(hopkinton|holliston|sherborn|millis)\/?$/))) return Response.redirect(`${url.origin}/section/${m[1]}`, 301);
       if ((m = pathname.match(/^\/story\/([a-z0-9-]+)\/?$/))) return await storyPage(env, m[1], ctx, url);

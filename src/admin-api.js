@@ -246,14 +246,21 @@ export async function handleAdmin(request, env, url, editor) {
     if (seg[0] === 'comments') {
       if (seg.length === 1 && method === 'GET') {
         const status = ['pending', 'approved', 'rejected'].includes(url.searchParams.get('status')) ? url.searchParams.get('status') : 'pending';
-        const { results } = await db.prepare(`SELECT c.id, c.name, c.body, c.status, c.created_at, c.moderated_by, s.headline, s.slug, s.id AS story_id
-          FROM comments c JOIN stories s ON s.id = c.story_id WHERE c.status = ? ORDER BY c.created_at DESC LIMIT 200`).bind(status).all();
+        // Story comments and section-page comments (e.g. I Am Jane Doe) share one queue; link says where each appears.
+        const { results } = await db.prepare(`SELECT * FROM (
+            SELECT c.id, c.name, c.body, c.status, c.created_at, c.moderated_by, s.headline, s.slug, s.id AS story_id, '/story/' || s.slug AS link
+              FROM comments c JOIN stories s ON s.id = c.story_id WHERE c.status = ?1
+            UNION ALL
+            SELECT p.id, p.name, p.body, p.status, p.created_at, p.moderated_by, COALESCE(sec.name, p.page_slug) || ' (page)', p.page_slug, NULL, '/section/' || p.page_slug
+              FROM page_comments p LEFT JOIN sections sec ON sec.slug = p.page_slug WHERE p.status = ?1
+          ) ORDER BY created_at DESC LIMIT 200`).bind(status).all();
         return json({ ok: true, comments: results });
       }
       if (seg[1] && method === 'PATCH') {
         const b = (await readJson(request)) || {};
         if (!['approved', 'rejected'].includes(b.status)) return errorJson('status must be approved or rejected');
         await db.prepare('UPDATE comments SET status = ?, moderated_by = ?, moderated_at = ? WHERE id = ?').bind(b.status, editor.name, nowIso(), seg[1]).run();
+        await db.prepare('UPDATE page_comments SET status = ?, moderated_by = ?, moderated_at = ? WHERE id = ?').bind(b.status, editor.name, nowIso(), seg[1]).run();
         return json({ ok: true });
       }
     }
@@ -319,7 +326,7 @@ async function overview(env) {
       (SELECT COALESCE(SUM(clicks),0) FROM businesses) AS business_clicks,
       (SELECT COUNT(*) FROM courses WHERE status = 'active') AS courses,
       (SELECT COUNT(*) FROM inquiries WHERE status = 'new') AS new_inquiries,
-      (SELECT COUNT(*) FROM comments WHERE status = 'pending') AS pending_comments,
+      (SELECT COUNT(*) FROM comments WHERE status = 'pending') + (SELECT COUNT(*) FROM page_comments WHERE status = 'pending') AS pending_comments,
       (SELECT COUNT(*) FROM guest_posts WHERE status = 'received') AS new_guest_posts,
       (SELECT COUNT(DISTINCT post_id) FROM corner_reports WHERE resolved = 0) + (SELECT COUNT(DISTINCT event_id) FROM corner_event_reports WHERE resolved = 0) AS corner_reports`).first();
   const today = localDate(new Date(), env.TIMEZONE);

@@ -24,6 +24,7 @@ import m0017 from '../migrations/0017_local_home.sql';
 import m0018 from '../migrations/0018_district_towns.sql';
 import m0019 from '../migrations/0019_jane_doe_section.sql';
 import m0020 from '../migrations/0020_case_videos.sql';
+import m0021 from '../migrations/0021_page_comments.sql';
 import seedSql from '../seed/seed.sql';
 import { CONTENT_PACKAGES } from '../content/index.js';
 
@@ -47,6 +48,7 @@ const MIGRATIONS = [
   ['0018_district_towns.sql', m0018],
   ['0019_jane_doe_section.sql', m0019],
   ['0020_case_videos.sql', m0020],
+  ['0021_page_comments.sql', m0021],
 ];
 
 let ready = null;

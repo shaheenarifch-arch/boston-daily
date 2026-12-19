@@ -652,7 +652,7 @@ async function renderComments() {
   view.innerHTML = `<header class="view-head"><div><h1>Reader comments</h1><p class="sub">Comments appear on the site only after an editor approves them.</p></div>
       <div class="actions">${tab('pending', 'Pending')}${tab('approved', 'Approved')}${tab('rejected', 'Rejected')}</div></header>
     <section class="panel">${comments.length ? `<div class="table-wrap"><table class="table"><thead><tr><th>Received</th><th>Story</th><th>Name</th><th>Comment</th><th></th></tr></thead><tbody>
-    ${comments.map((c) => `<tr><td class="nowrap">${esc(when(c.created_at))}</td><td><a href="/story/${esc(c.slug)}" target="_blank" rel="noopener">${esc(c.headline)}</a></td>
+    ${comments.map((c) => `<tr><td class="nowrap">${esc(when(c.created_at))}</td><td><a href="${esc(c.link || `/story/${c.slug}`)}" target="_blank" rel="noopener">${esc(c.headline)}</a></td>
       <td>${esc(c.name)}</td><td class="detail">${esc(c.body)}</td>
       <td class="nowrap">${c.status !== 'approved' ? `<button class="btn btn-primary" data-mod="approved" data-id="${esc(c.id)}">Approve</button>` : ''} ${c.status !== 'rejected' ? `<button class="btn btn-danger" data-mod="rejected" data-id="${esc(c.id)}">Reject</button>` : ''}</td></tr>`).join('')}
     </tbody></table></div>` : '<p class="sub">Nothing here.</p>'}</section>`;
