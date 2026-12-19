@@ -439,6 +439,7 @@ export async function sectionPage(env, slug, ctx = null) {
       ${section.parent ? `<p class="crumb"><a href="/section/${esc(section.parent.slug)}">${esc(section.parent.name)}</a></p>` : ''}
       <h1>${esc(section.name)}</h1>
       ${slug === 'opinion' ? '<p class="page-sub">Speak freely at Boston Speakers’ Corner below: posts go up at once. Columns are reviewed by the editor before publication.</p>'
+        : slug === 'i-am-jane-doe' ? '<p class="page-sub">Regular updates on the I Am Jane Doe case and future cases like it. Allegations are reported as claims, and survivors are never named. Need help now? Call RAINN’s 24/7 National Sexual Assault Hotline at <a href="tel:+18006564673">800-656-4673</a> or <a href="https://rainn.org/help-and-healing/hotline/" rel="noopener">chat online</a>.</p>'
         : section.always_human ? '<p class="page-sub">Every story in this section is reviewed and approved by a Boston Daily editor before publication.</p>'
         : TOWN_NOTES[slug] ? `<p class="page-sub">${esc(TOWN_NOTES[slug])}</p>` : ''}
       ${slug === 'opinion' ? FIRST_AMENDMENT_BANNER : ''}

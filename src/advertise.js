@@ -31,7 +31,7 @@ export const PACKAGES = [
 // ───────────────────────────── House policy ─────────────────────────────
 
 /** Sections that never carry ads, whatever an advertiser picks. */
-export const NO_AD_SECTIONS = ['us-politics', 'opinion'];
+export const NO_AD_SECTIONS = ['us-politics', 'opinion', 'i-am-jane-doe'];
 
 const BLOCKED = [
   ['Political advertising', /\b(vote (for|against|yes|no)|re-?elect|elect\s+\w+|ballot (question|measure)|political (party|campaign|action)|super ?pac|paid for by .{0,40}committee|candidate for)\b/i],
