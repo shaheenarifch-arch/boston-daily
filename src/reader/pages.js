@@ -2,6 +2,7 @@ import { pageContext, selectOffers, cachedCandidates, recordImpressions, recordC
 import { guestAuthorBox, writeForUsBox } from '../guest-posts.js';
 import { cornerHero, cornerApp, rightsCard, casesCard, eventsRail } from '../corner.js';
 import { tvModule } from './tv.js';
+import { caseVideos, caseTvModule } from './case-tv.js';
 import { esc, html, json, errorJson, formatDateLong, formatDateTime, relativeStamp, localDate, slugify, isHttpUrl, nowIso, uid, ipHash } from '../util.js';
 import { renderMarkdown, excerpt } from '../markdown.js';
 import { getEditionWithItems } from '../editions.js';
@@ -405,6 +406,7 @@ export async function sectionPage(env, slug, ctx = null) {
     showCommerce && COURSE_SECTIONS.includes(slug) ? coursesFor(db, slug, 3) : [],
   ]);
 
+  const caseTv = slug === 'i-am-jane-doe' ? caseTvModule(await caseVideos(db, slug), 'I Am Jane Doe TV') : '';
   const adProducts = showCommerce ? await adPartnerProducts(db, slug) : [];
   const travelDeskHtml = showCommerce && slug === 'travel' ? travelDesk(await travelDeskProducts(db)) : '';
   const picksHtml = showCommerce && SECTION_PICKS[slug] ? sectionPicks(slug, await sectionPicksProducts(db, slug)) : '';
@@ -446,6 +448,7 @@ export async function sectionPage(env, slug, ctx = null) {
       ${children.length ? `<nav class="chips" aria-label="${esc(section.name)} subsections">${children.map((c) => `<a href="/section/${esc(c.slug)}">${esc(c.name)}</a>`).join('')}</nav>` : ''}
     </div>
     ${slug === 'opinion' ? cornerHero() : ''}
+    ${caseTv}
     <div class="columns">
       <div class="col-main">
         ${slug === 'opinion' ? cornerApp() : ''}

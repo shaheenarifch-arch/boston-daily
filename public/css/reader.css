@@ -1142,6 +1142,13 @@ button[aria-busy="true"] { opacity: .7; cursor: progress; }
 .bdtv-ch[aria-pressed="true"] { background: var(--navy); border-color: var(--navy); color: #fff; }
 .bdtv-note { max-width: 960px; margin: .6rem auto 0; text-align: center; font: italic 400 .78rem/1.4 var(--sans); color: var(--granite); }
 .bdtv-note a { color: var(--link); font-style: normal; font-weight: 600; }
+.casetv-list { list-style: none; margin: .8rem auto 0; padding: 0; max-width: 960px; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .5rem; }
+.casetv-pick { appearance: none; width: 100%; text-align: left; border: 1px solid var(--rule); background: var(--paper); color: var(--ink); font: 400 .84rem/1.35 var(--sans); padding: .55rem .7rem; border-radius: 6px; cursor: pointer; }
+.casetv-pick:hover, .casetv-pick[aria-current="true"] { border-color: var(--navy); box-shadow: inset 3px 0 0 var(--navy); }
+.casetv-pick-title { display: block; font-weight: 600; color: var(--navy); }
+.casetv-pick-src { display: block; margin-top: .15rem; font-size: .76rem; color: var(--granite); }
+.casetv-note { max-width: 960px; margin: .6rem auto 0; text-align: center; font: italic 400 .78rem/1.4 var(--sans); color: var(--granite); }
+.casetv-note a { color: var(--link); font-style: normal; font-weight: 600; }
 /* TV in the lead-photo slot (front page column A) */
 .fg-a .bdtv { margin: 0 0 1rem; border-top: 0; padding-top: 0; }
 .fg-a .bdtv-head { margin-bottom: .5rem; }
