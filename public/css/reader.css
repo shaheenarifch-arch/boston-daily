@@ -1266,3 +1266,51 @@ button[aria-busy="true"] { opacity: .7; cursor: progress; }
 .sister-site-box small { display: block; font: 400 .88rem/1.45 var(--sans); color: var(--ink-soft); margin-top: .2rem; }
 /* I Am Jane Doe page: share bar and comments at the bottom */
 .page-share, .page-comments { max-width: 46rem; }
+
+/* I Am Jane Doe page: feminine rose, blush and plum theme (this page only; masthead, menu and footer unchanged).
+   Colours are re-set on the wrapper, so every module on the page picks them up. No yellow text. */
+.theme-rose {
+  --ink: #3a2233;
+  --ink-soft: #6b4a5e;
+  --granite: #8a6a7c;
+  --rule: #f0d6df;
+  --wash: #fdf2f5;
+  --brick: #b03a62;
+  --link: #a3335a;
+  --harbor: #7a2e5a;
+  --harbor-deep: #5e2146;
+  --navy: #5e2146;
+  --navy-deep: #4a1a38;
+  --common: #fbe7ee;
+  --common-ink: #7a2e5a;
+  color: var(--ink);
+}
+.theme-rose .page-head { position: relative; margin: 0 -16px; padding: 1.5rem 16px 1.25rem; background: linear-gradient(135deg, #fdf2f5 0%, #fbe4ec 55%, #f6dbe8 100%); border-bottom: 1px solid var(--rule); border-radius: 0 0 14px 14px; }
+.theme-rose .page-head h1 { color: #7a2e5a; font-style: italic; letter-spacing: 0; }
+.theme-rose .page-head h1::after { content: ''; display: block; width: 3.5rem; height: 3px; margin-top: .6rem; border-radius: 3px; background: linear-gradient(90deg, #d4648a, #e9a8c0); }
+.theme-rose .page-sub { color: var(--ink-soft); }
+.theme-rose .page-sub a { color: var(--link); }
+.theme-rose .sister-site-box { background: #fff; border-color: var(--rule); border-left-color: #d4648a; border-radius: 12px; box-shadow: 0 8px 22px -18px rgba(122, 46, 90, .6); }
+.theme-rose .sister-site-label { color: #b03a62; }
+.theme-rose .sister-site-box a { color: #7a2e5a; }
+.theme-rose .bdtv-onair { background: #d4648a; border-radius: 999px; }
+.theme-rose .bdtv-title { color: #7a2e5a; font-style: italic; }
+.theme-rose .casetv-pick { border-radius: 12px; }
+.theme-rose .casetv-pick:hover, .theme-rose .casetv-pick[aria-current="true"] { border-color: #d4648a; box-shadow: inset 3px 0 0 #d4648a; background: #fdf2f5; }
+.theme-rose .card-section { color: #b03a62; }
+.theme-rose .card-headline a { color: var(--ink); }
+.theme-rose .card-headline a:hover { color: #a3335a; }
+.theme-rose .card-figure img { border-radius: 14px; }
+.theme-rose .section-lead, .theme-rose .stream > .card { border-color: var(--rule); }
+.theme-rose .empty { background: #fdf2f5; border: 1px dashed #e9b9ca; border-radius: 14px; }
+.theme-rose .share { border-color: var(--rule); }
+.theme-rose .share a { border-color: #ecc3d2; color: #7a2e5a; background: #fff; }
+.theme-rose .share a:hover { background: #fbe4ec; border-color: #d4648a; }
+.theme-rose .comments h2 { color: #7a2e5a; font-style: italic; }
+.theme-rose .comment-list li { border-color: var(--rule); }
+.theme-rose .comment-form { background: #fdf2f5; border: 1px solid var(--rule); border-radius: 14px; }
+.theme-rose .comment-form input, .theme-rose .comment-form textarea { border-color: #e7c3d1; border-radius: 10px; }
+.theme-rose .comment-form input:focus, .theme-rose .comment-form textarea:focus { outline: 2px solid #e9a8c0; outline-offset: 1px; border-color: #d4648a; }
+.theme-rose .button { background: #b03a62; border-radius: 999px; padding: .75rem 1.3rem; }
+.theme-rose .button:hover { background: #7a2e5a; }
+.theme-rose .flash-ok { background: #fbe7ee; color: #7a2e5a; }

@@ -497,7 +497,7 @@ export async function sectionPage(env, slug, ctx = null, reqUrl = null) {
     ],
   };
   // A section with no stories yet stays out of search until it has some.
-  return html(layout(env, chrome, { drive: showCommerce, title: section.name, description: sectionDesc, canonical: `/section/${slug}`, active: section.parent?.slug || slug, body, jsonLd, noindex: !news.length && !commercial.length }));
+  return html(layout(env, chrome, { drive: showCommerce, title: section.name, description: sectionDesc, canonical: `/section/${slug}`, active: section.parent?.slug || slug, body: slug === 'i-am-jane-doe' ? `<div class="theme-rose">${body}</div>` : body, jsonLd, noindex: !news.length && !commercial.length }));
 }
 
 // ───────────────────────────── Story ─────────────────────────────
