@@ -114,7 +114,7 @@ test('Love and Care carousel: one T-shirt, holiday gifts first, real Amazon phot
   assert.equal(new Set(LOVE_CARE_PRODUCTS.map((p) => p.asin)).size, LOVE_CARE_PRODUCTS.length);
   for (const p of LOVE_CARE_PRODUCTS) {
     assert.match(p.image, /^https:\/\/m\.media-amazon\.com\/images\/I\//);
-    assert.match(p.url, /^https:\/\/www\.amazon\.com\/dp\/B0[A-Z0-9]{8}\?tag=get786-20$/);
+    assert.match(p.url, /^https:\/\/www\.amazon\.com\/dp\/B0[A-Z0-9]{8}\?tag=bostondailyus-20$/);
   }
   assert.match(html, /data-marquee="left"/);
   assert.match(html, /Amazon Associate/);
