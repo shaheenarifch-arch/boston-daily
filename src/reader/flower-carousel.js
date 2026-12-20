@@ -57,7 +57,7 @@ export function flowerDeliveryRailAd(campaign = 'rail') {
   return `<div class="module fd-rail" aria-label="Sponsored: flower delivery from Flower of Heaven">
     <p class="fd-kicker">Sponsored · Flower of Heaven</p>
     <div class="fd-row">
-      <a class="fd-photo" href="${esc(roses)}" target="_blank" rel="sponsored noopener" tabindex="-1" aria-hidden="true"><img src="${esc(RED_ROSES.image)}" alt="" loading="lazy" decoding="async"></a>
+      <a class="fd-photo" href="${esc(roses)}" target="_blank" rel="sponsored noopener" tabindex="-1" aria-hidden="true"><img src="${esc(RED_ROSES.image)}" alt="${esc(RED_ROSES.name)} from Flower of Heaven" loading="lazy" decoding="async"></a>
       <div><p class="fd-title">Flower &amp; bouquet delivery across the US</p>
         <p class="fd-text">${esc(RED_ROSES.name.replace(/^The /, ''))}, ${esc(RED_ROSES.price)}. Hand-delivered by a local florist.</p></div>
     </div>
