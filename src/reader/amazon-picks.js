@@ -1,5 +1,5 @@
 // "Shop Amazon": four eye-catching Amazon best sellers on the front page, each link carrying the
-// publisher's Amazon Associates tracking ID (get786-20). Picked from Amazon's live Best Sellers
+// publisher's Amazon Associates tracking ID (bostondailyus-20). Picked from Amazon's live Best Sellers
 // list on Nov 29, 2026, and each listing checked in stock with a working Add to Cart that day.
 // Real Amazon product photos only. Prices are left off on purpose: they change on Amazon.
 // To swap a product: replace the ASIN (the 10-character code in the Amazon URL after /dp/) and the
