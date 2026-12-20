@@ -136,6 +136,9 @@ import d20261218local from './2026-12-18-local.sql';
 import d20261218towns from './2026-12-18-towns.sql';
 import d20261219 from './2026-12-19.sql';
 import d20261220bostonguide from './2026-12-20-greater-boston-guide.sql';
+import d20261220 from './2026-12-20.sql';
+import d20261220local from './2026-12-20-local.sql';
+import d20261220towns from './2026-12-20-towns.sql';
 import d20261219janedoe from './2026-12-19-jane-doe.sql';
 
 export const CONTENT_PACKAGES = [
@@ -274,4 +277,7 @@ export const CONTENT_PACKAGES = [
   ['2026-12-19', d20261219],
   ['2026-12-19-jane-doe', d20261219janedoe],
   ['2026-12-20-greater-boston-guide', d20261220bostonguide],
+  ['2026-12-20', d20261220],
+  ['2026-12-20-local', d20261220local],
+  ['2026-12-20-towns', d20261220towns],
 ];
