@@ -176,7 +176,9 @@ export function weeklyEmailHtml(site, content, sub, now = new Date()) {
   };
   const link = (s) => `${base}/story/${esc(s.slug)}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign=weekly`;
   const kicker = (t, color = '#a8432e') => `<div style="font:700 11px Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:${color};margin-bottom:6px">${esc(t)}</div>`;
-  const heading = (t) => `<tr><td style="padding:26px 0 6px;border-bottom:2px solid #1b2733">${kicker(t, '#1b2733')}</td></tr>`;
+  // Colour palette: Boston red, harbour teal, navy, warm paper. Each section gets its own bar colour.
+  const C = { red: '#c8102e', teal: '#00777a', navy: '#1d3557', paper: '#f4efe6', sky: '#e8f1f8', ink: '#1b2733' };
+  const heading = (t, bg) => `<tr><td style="padding:26px 0 0"><div style="background:${bg};color:#ffffff;font:700 12px Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:9px 12px">${esc(t)}</div></td></tr>`;
   const row = (s) => `<tr><td style="padding:14px 0;border-bottom:1px solid #dfe3e7"><table width="100%" cellpadding="0" cellspacing="0"><tr>
       <td valign="top" style="padding-right:14px">${kicker(s.section_name || '')}
         <a href="${link(s)}" style="font:700 18px/1.3 Georgia,serif;color:#1b2733;text-decoration:none">${esc(s.headline)}</a>
@@ -191,37 +193,45 @@ export function weeklyEmailHtml(site, content, sub, now = new Date()) {
     : 'Here are this week’s Boston and Massachusetts stories.';
 
   const parts = [];
-  parts.push(`<tr><td style="text-align:center;padding-bottom:14px;border-bottom:3px double #1b2733">
-      <div style="font:700 36px Georgia,serif;color:#1b2733">${esc(WEEKLY_NAME)}</div>
-      <div style="font:12px Arial,sans-serif;color:#6b7480;margin-top:4px">${esc(date)} · From ${esc(site.name)}</div></td></tr>`);
-  parts.push(`<tr><td style="padding:20px 0 6px;font:16px/1.55 Georgia,serif;color:#1b2733">${esc(note)}
-      <div style="font:italic 14px Georgia,serif;color:#4a5663;margin-top:8px">${esc(site.editorName)} | Editor, ${esc(site.name)}</div></td></tr>`);
+  parts.push(`<tr><td><table width="100%" cellpadding="0" cellspacing="0"><tr>
+      <td><div style="display:inline-block;background:${C.red};color:#ffffff;font:700 15px/1.1 Georgia,serif;padding:9px 12px">${esc(site.name)}</div></td>
+      <td align="right" style="font:700 13px Arial,sans-serif;color:${C.ink}">${esc(date)}</td></tr></table></td></tr>`);
+  parts.push(`<tr><td style="padding-top:14px"><div style="background:${C.paper};text-align:center;padding:22px 12px;border-bottom:4px solid ${C.red}">
+      <div style="font:700 34px Georgia,serif;color:${C.ink}">${esc(WEEKLY_NAME)}</div>
+      <div style="font:13px Arial,sans-serif;color:#4a5663;margin-top:6px">The week’s best Boston and Massachusetts stories, every Sunday</div></div></td></tr>`);
+  parts.push(`<tr><td style="padding:20px 0 6px"><table cellpadding="0" cellspacing="0"><tr>
+      <td width="56" valign="top"><img src="${esc(abs(base, '/img/shaheen-arif.jpg'))}" alt="${esc(site.editorName)}" width="48" height="48" style="display:block;width:48px;height:48px;border-radius:24px;object-fit:cover;border:0"></td>
+      <td valign="middle"><div style="font:700 14px Arial,sans-serif;color:${C.ink}">${esc(site.editorName)}</div><div style="font:13px Arial,sans-serif;color:${C.teal}">Editor, ${esc(site.name)}</div></td></tr></table>
+      <div style="font:16px/1.55 Georgia,serif;color:${C.ink};margin-top:12px">${esc(note)}</div></td></tr>`);
   if (lead) {
     const i = img(lead, 552, 0);
     parts.push(`<tr><td style="padding:18px 0 20px;border-bottom:1px solid #dfe3e7">
       ${i ? `<a href="${link(lead)}">${i}</a>${lead.hero_image_credit ? `<div style="font:11px Arial,sans-serif;color:#6b7480;margin-top:4px">${esc(lead.hero_image_credit)}</div>` : ''}` : ''}
-      <div style="margin-top:12px">${kicker(`Lead story · ${lead.section_name || 'Local'}`)}</div>
+      <div style="margin-top:12px">${kicker(`Lead story · ${lead.section_name || 'Local'}`, C.red)}</div>
       <a href="${link(lead)}" style="font:700 26px/1.25 Georgia,serif;color:#1b2733;text-decoration:none">${esc(lead.headline)}</a>
       ${lead.dek ? `<div style="font:16px/1.5 Georgia,serif;color:#4a5663;margin-top:8px">${esc(lead.dek)}</div>` : ''}
-      <div style="margin-top:12px"><a href="${link(lead)}" style="font:700 14px Arial,sans-serif;color:#1d4f73">Read the story →</a></div></td></tr>`);
+      <div style="margin-top:12px"><a href="${link(lead)}" style="display:inline-block;background:${C.red};color:#ffffff;font:700 14px Arial,sans-serif;text-decoration:none;padding:9px 16px">Read the story →</a></div></td></tr>`);
   }
-  if (events) { parts.push(heading('This week in Boston')); parts.push(row(events)); }
-  if (local.length) { parts.push(heading('Boston & Massachusetts')); local.forEach((s) => parts.push(row(s))); }
-  if (beyond.length) { parts.push(heading('Beyond Boston')); beyond.forEach((s) => parts.push(row(s))); }
+  if (events) { parts.push(heading('This week in Boston', C.teal)); parts.push(row(events)); }
+  if (local.length) { parts.push(heading('Boston & Massachusetts', C.red)); local.forEach((s) => parts.push(row(s))); }
+  if (beyond.length) { parts.push(heading('Beyond Boston', C.navy)); beyond.forEach((s) => parts.push(row(s))); }
   if (pick) {
-    parts.push(`<tr><td style="padding:22px 0 0"><table width="100%" cellpadding="0" cellspacing="0" style="background:#f6f4ef;border:1px solid #e4dfd3"><tr>
+    parts.push(`<tr><td style="padding:22px 0 0"><table width="100%" cellpadding="0" cellspacing="0" style="background:${C.paper};border-left:4px solid ${C.teal}"><tr>
       <td width="110" style="padding:12px"><a href="${esc(abs(base, pick.href))}"><img src="${esc(abs(base, pick.image))}" alt="${esc(pick.name)}" width="96" style="display:block;width:96px;height:auto;border:0"></a></td>
       <td style="padding:12px 12px 12px 0">${kicker('Special Pick · Sponsored', '#6b7480')}
         <a href="${esc(abs(base, pick.href))}" style="font:700 16px Georgia,serif;color:#1b2733;text-decoration:none">${esc(pick.name)}</a>
         ${pick.desc ? `<div style="font:13px/1.4 Arial,sans-serif;color:#4a5663;margin-top:4px">${esc(pick.desc)}</div>` : ''}
         <div style="font:11px Arial,sans-serif;color:#6b7480;margin-top:6px">Affiliate or sponsored link; we may earn a commission. <a href="${base}/standards" style="color:#1d4f73">How we label advertising</a></div></td></tr></table></td></tr>`);
   }
-  parts.push(`<tr><td style="padding:22px 0 0"><table width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #dfe3e7"><tr><td style="padding:14px">
-      ${kicker('Your voice', '#1d4f73')}
+  parts.push(`<tr><td style="padding:22px 0 0"><table width="100%" cellpadding="0" cellspacing="0" style="background:${C.sky};border-left:4px solid ${C.navy}"><tr><td style="padding:14px">
+      ${kicker('Your voice', C.navy)}
       <div style="font:15px/1.5 Georgia,serif;color:#1b2733">Have something to say? Post it on the <a href="${base}/section/opinion" style="color:#1d4f73;font-weight:700">1st Amendment Page</a>, or follow the <a href="${base}/section/i-am-jane-doe" style="color:#1d4f73;font-weight:700">I Am Jane Doe</a> coverage.</div>
     </td></tr></table></td></tr>`);
   const unsub = `${base}/unsubscribe?token=${encodeURIComponent(sub.token)}&list=weekly`;
-  parts.push(`<tr><td style="padding:24px 0 0;text-align:center"><a href="${base}/newsletters" style="display:inline-block;background:#1b2733;color:#ffffff;font:700 14px Arial,sans-serif;text-decoration:none;padding:11px 20px">Forwarded this? Subscribe free</a></td></tr>`);
+  parts.push(`<tr><td style="padding:24px 0 0"><div style="background:${C.navy};text-align:center;padding:24px 16px">
+      <div style="font:700 21px Georgia,serif;color:#ffffff">Forwarded this? Get The Boston Week free</div>
+      <div style="font:14px Arial,sans-serif;color:#d6e2ee;margin:6px 0 14px">Boston’s week in one email, every Sunday. Unsubscribe anytime.</div>
+      <a href="${base}/newsletters" style="display:inline-block;background:#ffffff;color:${C.navy};font:700 14px Arial,sans-serif;text-decoration:none;padding:10px 22px;border-radius:20px">Subscribe free</a></div></td></tr>`);
   parts.push(`<tr><td style="padding:20px 0 4px;text-align:center;font:14px/1.5 Georgia,serif;color:#4a5663">Got a Boston tip or a correction? Email <a href="mailto:${esc(site.editorEmail)}" style="color:#1d4f73">${esc(site.editorEmail)}</a>.</td></tr>`);
 
   // Dark footer, full width under the white body (like The Economist's).

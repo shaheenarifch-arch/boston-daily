@@ -48,7 +48,8 @@ test('email has editor note, lead photo, sections, community box, subscribe and 
   const w = { ...pickWeekly(ROWS), pick: { name: 'BusinessBuy', desc: 'x', image: 'https://businessbuy.site/a.webp', href: 'https://businessbuy.site/', cta: 'Visit' } };
   const m = weeklyEmailHtml(site, w, { token: 'tok', email: 'reader@example.com' }, new Date('2026-12-20T15:00:00Z'));
   assert.match(m.subject, /^The Boston Week: Boston How-To/);
-  assert.match(m.html, /Shaheen Arif \| Editor, Boston Daily/);
+  assert.match(m.html, /Shaheen Arif<\/div><div[^>]*>Editor, Boston Daily/);
+  assert.match(m.html, /\/img\/shaheen-arif\.jpg/);
   assert.match(m.html, /https:\/\/img\/heat\.jpg/);
   assert.equal(m.html.match(/https:\/\/img\/heat\.jpg/g).length, 1, 'photo used once');
   for (const h of ['This week in Boston', 'Boston &amp; Massachusetts', 'Beyond Boston', 'Special Pick', '/section/opinion', '/section/i-am-jane-doe', 'Subscribe free', 'list=weekly', 'Contact us', 'Privacy Policy', 'Read online', 'sent to reader@example.com', 'Copyright ©']) assert.ok(m.html.includes(h), h);
