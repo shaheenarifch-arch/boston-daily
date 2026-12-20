@@ -1,0 +1,58 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { pickWeekly, weeklyEmailHtml } from '../src/newsletter.js';
+
+// Shaped like the Dec 20, 2026 weekly that went out with four overlapping "What's on" guides.
+const s = (slug, headline, section_slug, parent_slug, extra = {}) => ({
+  slug, headline, section_slug, parent_slug, section_name: section_slug, dek: `${headline} dek`,
+  priority: 0, is_lead_candidate: 0, view_count: 0, published_at: '2026-12-15T10:00:00Z', ...extra,
+});
+const ROWS = [
+  s('heat', 'Boston How-To: Getting help with heating bills this winter', 'boston-how-to', 'local', { view_count: 90, hero_image_url: 'https://img/heat.jpg', hero_image_rights: 'licensed' }),
+  s('wo-14', 'What’s on in Boston, Monday, Dec. 14 to Sunday, Dec. 20', 'boston-events', 'local', { published_at: '2026-12-14T10:00:00Z', view_count: 80 }),
+  s('wo-17', 'What’s on in Boston, Thursday, Dec. 17 to Wednesday, Dec. 23', 'boston-events', 'local', { published_at: '2026-12-17T10:00:00Z', view_count: 70 }),
+  s('wo-13', 'What’s on in Boston, Sunday, Dec. 13 to Saturday, Dec. 19', 'boston-events', 'local', { published_at: '2026-12-13T10:00:00Z', view_count: 60 }),
+  s('wo-16', 'What’s on in Boston, Wednesday, Dec. 16 to Tuesday, Dec. 22', 'boston-events', 'local', { published_at: '2026-12-16T10:00:00Z', view_count: 50 }),
+  s('move-over', 'MA Laws Explained: The Move Over Law', 'ma-laws', 'local', { view_count: 40, hero_image_url: 'https://img/move.jpg', hero_image_rights: 'licensed' }),
+  s('move-over-2', 'MA Laws Explained: The Move Over Law!', 'ma-laws', 'local', { view_count: 1 }),
+  s('bills', 'Happy Hour, Duplexes and a Plastic Bag Ban', 'policy', 'us-politics', { view_count: 30 }),
+  s('armed', 'Armed Services Chairman says Trump should accept Iran limits', 'congress', 'us-politics', { view_count: 25 }),
+  s('headstart', 'Trump Administration drops Head Start class-size rules', 'policy', 'us-politics', { view_count: 20 }),
+  s('col', 'A column', 'columns', 'opinion', { view_count: 999 }),
+  s('jd', 'Jane Doe update', 'i-am-jane-doe', null, { view_count: 999 }),
+];
+
+test('only the newest What’s on guide is kept', () => {
+  const w = pickWeekly(ROWS);
+  assert.equal(w.events.slug, 'wo-17');
+  const all = [w.lead, ...w.local, ...w.beyond].map((x) => x.slug);
+  for (const old of ['wo-14', 'wo-13', 'wo-16']) assert.ok(!all.includes(old), old);
+});
+
+test('lead is the top local story with a photo; repeats dropped; national capped at 2', () => {
+  const w = pickWeekly(ROWS);
+  assert.equal(w.lead.slug, 'heat');
+  assert.deepEqual(w.local.map((x) => x.slug), ['move-over']);
+  assert.equal(w.beyond.length, 2);
+  assert.deepEqual(w.beyond.map((x) => x.slug), ['bills', 'armed']);
+});
+
+test('opinion and Jane Doe stories stay out of the story lists', () => {
+  const w = pickWeekly(ROWS);
+  const all = [w.lead, w.events, ...w.local, ...w.beyond].map((x) => x.slug);
+  assert.ok(!all.includes('col') && !all.includes('jd'));
+});
+
+test('email has editor note, lead photo, sections, community box, subscribe and unsubscribe', () => {
+  const site = { name: 'Boston Daily', url: 'https://bostondaily.us', tz: 'America/New_York', editorName: 'Shaheen Arif', editorEmail: 'editor@bostondaily.us', mailingAddress: '' };
+  const w = { ...pickWeekly(ROWS), pick: { name: 'BusinessBuy', desc: 'x', image: 'https://businessbuy.site/a.webp', href: 'https://businessbuy.site/', cta: 'Visit' } };
+  const m = weeklyEmailHtml(site, w, { token: 'tok', email: 'reader@example.com' }, new Date('2026-12-20T15:00:00Z'));
+  assert.match(m.subject, /^The Boston Week: Boston How-To/);
+  assert.match(m.html, /Shaheen Arif \| Editor, Boston Daily/);
+  assert.match(m.html, /https:\/\/img\/heat\.jpg/);
+  assert.equal(m.html.match(/https:\/\/img\/heat\.jpg/g).length, 1, 'photo used once');
+  for (const h of ['This week in Boston', 'Boston &amp; Massachusetts', 'Beyond Boston', 'Special Pick', '/section/opinion', '/section/i-am-jane-doe', 'Subscribe free', 'list=weekly', 'Contact us', 'Privacy Policy', 'Read online', 'sent to reader@example.com', 'Copyright ©']) assert.ok(m.html.includes(h), h);
+  for (const old of ['Dec. 14 to', 'Dec. 13 to', 'Dec. 16 to']) assert.ok(!m.html.includes(old), old);
+  assert.ok(m.html.includes('Dec. 17 to Wednesday'));
+  assert.ok(!/color:\s*#(ff0|ffff00|ffd|fc0|f5c)/i.test(m.html), 'no yellow text');
+});
