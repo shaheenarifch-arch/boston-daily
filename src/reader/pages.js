@@ -12,6 +12,7 @@ import { SECTION_PICKS, sectionPicks, sectionPicksProducts } from '../section-pi
 import { flowerCarousel, flowerDeliveryRailAd } from './flower-carousel.js';
 import { getServicesRailAd } from './getservices-rail-ad.js';
 import { amazonPicks } from './amazon-picks.js';
+import { publishedGuides, guidesBox, relatedGuides, relatedGuidesBox } from './guides.js';
 import { printfulCard, printfulRailAd } from './printful.js';
 import { PACKAGES, policyProblems, adFrom, smartMessage, normalizeWebsite } from '../advertise.js';
 import { layout, loadChrome, latestUpdateAt } from './layout.js';
@@ -336,6 +337,7 @@ export async function homePage(env, editionDate = null) {
     <div class="fg-b">${colB}</div>
     <aside class="fg-c">${colC}</aside>
   </section>
+  ${editionDate ? '' : guidesBox(await publishedGuides(db, localDate(new Date(), site.tz)))}
   ${amazonPicks()}
   ${paidAdvertising(`${extras ? `<section class="front-extras" aria-label="From our partners">${extras}</section>` : ''}${mainCommercial}${premiumPicked}`, { variant: 'wide' })}
   ${sectionRows}
@@ -476,6 +478,7 @@ export async function sectionPage(env, slug, ctx = null, reqUrl = null) {
         ${!isNewsSection && showCommerce ? sidePanelProductAds(slug, adProducts) : ''}
       </aside>
     </div>
+    ${slug === 'local' ? guidesBox(await publishedGuides(db, localDate(new Date(), site.tz))) : ''}
     ${PAGE_COMMENT_SLUGS.has(slug) ? pageShareBar(section, site) + pageCommentsBlock(slug, await pageComments(db, slug), reqUrl?.searchParams.get('comment'), site.tz) : ''}`;
   // A full description (the seed labels are short) and CollectionPage + breadcrumb schema.
   // The chrome's section list carries no description column, so read it here.
@@ -550,6 +553,9 @@ export async function storyPage(env, slug, ctx, reqUrl = null) {
     story.corrected_at ? `<span class="stamp-corrected">Corrected <time datetime="${esc(story.corrected_at)}">${esc(formatDateTime(story.corrected_at, site.tz))}</time></span>` : '',
   ].filter(Boolean).join('');
 
+  // Links to evergreen local guides; left off partner content and sensitive stories.
+  const guideLinks = commercial || story.sensitive ? '' : relatedGuidesBox(relatedGuides(await publishedGuides(db, localDate(new Date(), site.tz)), story));
+
   const body = `${offersHtml ? '<div class="story-with-offers">' : ''}<article class="story${commercial ? ' story-commercial' : ''}">
     <header class="story-head">
       <p class="story-kicker">
@@ -577,6 +583,7 @@ export async function storyPage(env, slug, ctx, reqUrl = null) {
     ${commentsBlock(story, comments, commentNote, site.tz)}
     <p class="story-standards"><a href="/standards">Our editorial standards</a>${commercial ? ' explain how partner content is labeled.' : '. Spotted an error? Email <a href="mailto:' + esc(site.editorEmail) + '?subject=' + encodeURIComponent('Correction request: ' + story.headline) + '">' + esc(site.editorEmail) + '</a>.'}</p>
   </article>${offersHtml ? `<div class="story-offers">${offersHtml}</div></div>` : ''}
+  ${guideLinks}
   ${related.length ? `<section class="section-row related"><h2 class="row-title">More in ${esc(section?.name || '')}</h2>
     <div class="row-cards">${related.map((s) => storyCard(s, { size: 'm', tz: site.tz, showSection: false })).join('')}</div></section>` : ''}
   ${partnerPicks(products, { title: 'Related special picks', more: `/shop?section=${encodeURIComponent(story.section_slug)}` })}
