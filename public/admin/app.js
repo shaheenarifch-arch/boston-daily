@@ -175,7 +175,6 @@ async function renderLive() {
         <div><p class="stat-n">${esc(vs.last7.visitors)}</p><p class="stat-l">Visitors, last 7 days</p><p class="stat-note">${esc(vs.last7.pageviews)} page views</p></div>
         <div><p class="stat-n">${esc(nl?.counts?.active || 0)}</p><p class="stat-l">Newsletter subscribers</p><p class="stat-note">Daily ${esc(nl?.counts?.daily || 0)} · Weekly ${esc(nl?.counts?.weekly || 0)}</p></div>
       </div>
-      ${vs.days.length ? `<div class="table-wrap"><table class="table"><thead><tr><th>Day</th><th>Unique visitors</th><th>Page views</th></tr></thead><tbody>${vs.days.slice(0, 14).map((d) => `<tr><td>${esc(d.day)}</td><td>${esc(d.visitors)}</td><td>${esc(d.pageviews)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="sub">No visits counted yet.</p>'}
       <p class="sub">Counted per day without cookies, only when a browser shows the page. The weekly figure adds up daily visitors, so someone who comes on 3 days counts 3 times. Days before this counter was updated in December 2026 include many bots.</p></section>` : ''}
     ${gscPanel(gsc)}
     ${nl ? `<section class="panel"><h2 class="panel-title">Newsletter subscribers</h2>
