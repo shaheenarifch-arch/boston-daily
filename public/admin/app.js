@@ -179,7 +179,10 @@ async function renderLive() {
     ${nl ? `<section class="panel"><h2 class="panel-title">Newsletter subscribers</h2>
       <p>Daily: <strong>${esc(nl.counts?.daily || 0)}</strong> · Weekly: <strong>${esc(nl.counts?.weekly || 0)}</strong> · Unsubscribed: ${esc(nl.counts?.unsubscribed || 0)}
       · <a href="#" id="nl-csv">Download CSV</a></p>
-      <p class="sub">${nl.email_configured ? 'Sending is on: daily after the morning edition, weekly on Sundays.' : 'Sending is off until RESEND_API_KEY and NEWSLETTER_FROM are set in Cloudflare. Sign-ups are being saved.'}</p></section>` : ''}
+      <p class="sub">${nl.email_configured ? 'Sending is on: daily after the morning edition, weekly on Sundays.' : 'Sending is off until RESEND_API_KEY and NEWSLETTER_FROM are set in Cloudflare. Sign-ups are being saved.'}</p>
+      ${nl.email_configured ? `<form id="nl-test" class="form"><label>Send a test of The Boston Week to<input type="email" name="to" required autocomplete="email" placeholder="you@example.com"></label>
+        <p class="sub">Sends one copy to this address only, marked [TEST]. Subscribers get nothing. Check your spam folder if it does not arrive in a few minutes.</p>
+        <button class="btn" type="submit">Send test</button></form>` : ''}</section>` : ''}
     ${ss ? `<section class="panel"><h2 class="panel-title">Website newsletter sign-ups</h2>
       ${ss.sites.length ? `<div class="table-wrap"><table class="table"><thead><tr><th>Site</th><th>Active</th><th>Unsubscribed</th><th>Latest</th><th></th></tr></thead><tbody>${ss.sites.map((r) => `<tr><td>${esc(r.site)}</td><td>${esc(r.active || 0)}</td><td>${esc(r.unsubscribed || 0)}</td><td>${esc((r.latest || '').slice(0, 10))}</td><td><a href="#" data-site-csv="${esc(r.site)}">CSV</a></td></tr>`).join('')}</tbody></table></div>
       <p><a href="#" data-site-csv="">Download all sites (CSV)</a></p>` : '<p class="sub">No sign-ups from your other websites yet.</p>'}</section>` : ''}
@@ -222,6 +225,16 @@ async function renderLive() {
             ${a.note ? `<span class="feed-note">${esc(a.note)}</span>` : ''}</span></li>`).join('') || '<li class="sub">No activity yet.</li>'}</ol>
       </section>
     </div>`;
+  $('#nl-test')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = e.target.querySelector('button');
+    btn.disabled = true;
+    try {
+      const r = await api('POST', '/newsletter/weekly-test', { to: e.target.to.value.trim() });
+      if (r.ok) toast(`Test sent to ${r.to}.`); else toast(r.error || 'The test was not sent.', 'err');
+    } catch (err) { toast(err.message, 'err'); }
+    btn.disabled = false;
+  });
   $('#build-now')?.addEventListener('click', async () => {
     try { await api('POST', '/editions/build', {}); toast('Edition built.'); renderLive(); } catch (err) { toast(err.message, 'err'); }
   });
