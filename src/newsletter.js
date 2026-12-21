@@ -7,6 +7,7 @@ import { esc, html, nowIso, uid, localDate, formatDateLong } from './util.js';
 import { layout, loadChrome } from './reader/layout.js';
 import { SITE } from './reader/components.js';
 import { SECTION_PICKS, sectionPicksProducts } from './section-picks.js';
+import { caseVideos } from './reader/case-tv.js';
 
 export const DAILY_NAME = 'Boston Daily';
 export const WEEKLY_NAME = 'The Boston Week';
@@ -99,10 +100,11 @@ function emailHtml(site, kind, stories, sub) {
 
 // ── The Boston Week (weekly) ──
 // One lead story, one "This week in Boston" guide, 4–5 Boston & MA stories, at most 2 from beyond Boston,
-// one Special Pick and one community box. Only stories published in the last 7 days; repeats and
+// one Special Pick, one video, up to 4 "Also popular" headlines and one community box. Only stories published in the last 7 days; repeats and
 // overlapping "What's on" guides are dropped. Pure selection below is unit-tested in test/newsletter.test.mjs.
 const WEEKLY_LOCAL_MAX = 5;
 const WEEKLY_BEYOND_MAX = 2;
+const WEEKLY_POPULAR_MAX = 4;
 const NOT_IN_WEEKLY = new Set(['opinion', 'i-am-jane-doe', 'uk']); // promoted in their own box, or not for US readers
 const EVENTS_RE = /^what[’']s on in boston/i;
 
@@ -112,7 +114,7 @@ const isLocal = (s) => s.section_slug === 'local' || s.parent_slug === 'local';
 const isEvents = (s) => s.section_slug === 'boston-events' || EVENTS_RE.test(s.headline || '');
 const hasImage = (s) => !!(s.hero_image_url && s.hero_image_rights);
 
-/** Picks the weekly line-up from last week's stories. Returns { lead, events, local, beyond }. */
+/** Picks the weekly line-up from last week's stories. Returns { lead, events, local, beyond, popular }. */
 export function pickWeekly(rows) {
   const seen = new Set();
   const pool = [];
@@ -127,10 +129,15 @@ export function pickWeekly(rows) {
   const events = pool.filter((s) => isLocal(s) && isEvents(s)).sort((a, b) => String(b.published_at).localeCompare(String(a.published_at)))[0] || null;
   const local = pool.filter((s) => isLocal(s) && !isEvents(s));
   const lead = local.find(hasImage) || local[0] || null;
+  const rows5 = local.filter((s) => s !== lead).slice(0, WEEKLY_LOCAL_MAX);
+  // Most-viewed local stories that are not already in this email, so nothing repeats.
+  const popular = local.filter((s) => s !== lead && !rows5.includes(s) && s.view_count > 0)
+    .sort((a, b) => b.view_count - a.view_count).slice(0, WEEKLY_POPULAR_MAX);
   return {
     lead,
     events,
-    local: local.filter((s) => s !== lead).slice(0, WEEKLY_LOCAL_MAX),
+    local: rows5,
+    popular: popular.length > 1 ? popular : [],
     beyond: pool.filter((s) => !isLocal(s)).slice(0, WEEKLY_BEYOND_MAX),
   };
 }
@@ -159,31 +166,48 @@ async function weeklyPick(db) {
 
 export async function weeklyContent(db) {
   const picked = pickWeekly(await weeklyStories(db));
-  return { ...picked, pick: await weeklyPick(db) };
+  return { ...picked, pick: await weeklyPick(db), video: await weeklyVideo(db) };
+}
+
+/**
+ * The newest curated clip from I Am Jane Doe TV (case_videos). Email apps cannot play video, so the
+ * email shows YouTube's still for the clip and links to the TV on our page. Returns null if there is none.
+ */
+export async function weeklyVideo(db, fetcher = fetch) {
+  const [v] = await caseVideos(db, 'i-am-jane-doe', 1);
+  if (!v) return null;
+  const still = (name) => `https://i.ytimg.com/vi/${encodeURIComponent(v.video_id)}/${name}.jpg`;
+  let image = still('mqdefault'); // 16:9 and always there, but small
+  try {
+    if ((await fetcher(still('maxresdefault'), { method: 'HEAD' })).ok) image = still('maxresdefault');
+  } catch (e) { console.error('weekly video still', e.message); }
+  return { title: v.title, channel: v.channel, image, href: '/section/i-am-jane-doe', label: 'I Am Jane Doe TV' };
 }
 
 const abs = (base, u) => (/^https?:\/\//i.test(u || '') ? u : `${base}${u && u.startsWith('/') ? '' : '/'}${u || ''}`);
 
 export function weeklyEmailHtml(site, content, sub, now = new Date()) {
   const base = site.url || 'https://bostondaily.us';
-  const { lead, events, local, beyond, pick } = content;
+  const { lead, events, local, beyond, pick, video, popular = [] } = content;
   const date = formatDateLong(now.toISOString(), site.tz);
   const usedImages = new Set();
-  const img = (s, w, h) => {
+  const img = (s, w, h, cls = '') => {
     if (!hasImage(s) || usedImages.has(s.hero_image_url)) return '';
     usedImages.add(s.hero_image_url);
-    return `<img src="${esc(abs(base, s.hero_image_url))}" alt="${esc(s.headline)}" width="${w}" ${h ? `height="${h}"` : ''} style="display:block;width:${w}px;max-width:100%;${h ? `height:${h}px;object-fit:cover;` : 'height:auto;'}border:0">`;
+    return `<img ${cls ? `class="${cls}" ` : ''}src="${esc(abs(base, s.hero_image_url))}" alt="${esc(s.headline)}" width="${w}" ${h ? `height="${h}"` : ''} style="display:block;width:${w}px;max-width:100%;${h ? `height:${h}px;object-fit:cover;` : 'height:auto;'}border:0">`;
   };
   const link = (s) => `${base}/story/${esc(s.slug)}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign=weekly`;
   const kicker = (t, color = '#a8432e') => `<div style="font:700 11px Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:${color};margin-bottom:6px">${esc(t)}</div>`;
-  // Colour palette: Boston red, harbour teal, navy, warm paper. Each section gets its own bar colour.
+  // Colour palette: Boston red, harbour teal, navy, warm paper.
   const C = { red: '#c8102e', teal: '#00777a', navy: '#1d3557', paper: '#f4efe6', sky: '#e8f1f8', ink: '#1b2733' };
-  const heading = (t, bg) => `<tr><td style="padding:26px 0 0"><div style="background:${bg};color:#ffffff;font:700 12px Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;padding:9px 12px">${esc(t)}</div></td></tr>`;
+  // Section heading: a thin dark rule with a bold label under it.
+  const heading = (t) => `<tr><td style="padding:28px 0 0"><div style="border-top:2px solid ${C.ink};padding-top:9px;font:700 16px Arial,sans-serif;color:${C.ink}">${esc(t)}</div></td></tr>`;
+  // Story row: photo on the left, then section label, headline and one-line summary.
   const row = (s) => `<tr><td style="padding:14px 0;border-bottom:1px solid #dfe3e7"><table width="100%" cellpadding="0" cellspacing="0"><tr>
-      <td valign="top" style="padding-right:14px">${kicker(s.section_name || '')}
+      ${(() => { const i = img(s, 200, 126, 'thumb'); return i ? `<td class="thumb-cell" width="200" valign="top" style="padding-right:16px"><a href="${link(s)}">${i}</a></td>` : ''; })()}
+      <td valign="top">${kicker(s.section_name || '', C.red)}
         <a href="${link(s)}" style="font:700 18px/1.3 Georgia,serif;color:#1b2733;text-decoration:none">${esc(s.headline)}</a>
-        ${s.dek ? `<div style="font:15px/1.45 Georgia,serif;color:#4a5663;margin-top:5px">${esc(s.dek)}</div>` : ''}</td>
-      ${(() => { const i = img(s, 120, 90); return i ? `<td width="120" valign="top"><a href="${link(s)}">${i}</a></td>` : ''; })()}</tr></table></td></tr>`;
+        ${s.dek ? `<div style="font:15px/1.45 Georgia,serif;color:#4a5663;margin-top:5px">${esc(s.dek)}</div>` : ''}</td></tr></table></td></tr>`;
 
   // "Boston How-To: Getting help…" reads badly in a sentence; drop a leading "Section name:" prefix.
   const short = (s) => { const h = String(s.headline || ''); const p = `${s.section_name || ''}:`; return p.length > 1 && h.startsWith(p) ? h.slice(p.length).trim() : h; };
@@ -203,6 +227,14 @@ export function weeklyEmailHtml(site, content, sub, now = new Date()) {
       <td width="56" valign="top"><img src="${esc(abs(base, '/img/shaheen-arif.jpg'))}" alt="${esc(site.editorName)}" width="48" height="48" style="display:block;width:48px;height:48px;border-radius:24px;object-fit:cover;border:0"></td>
       <td valign="middle"><div style="font:700 14px Arial,sans-serif;color:${C.ink}">${esc(site.editorName)}</div><div style="font:13px Arial,sans-serif;color:${C.teal}">Editor, ${esc(site.name)}</div></td></tr></table>
       <div style="font:16px/1.55 Georgia,serif;color:${C.ink};margin-top:12px">${esc(note)}</div></td></tr>`);
+  if (pick) {
+    parts.push(`<tr><td style="padding:16px 0 0"><table width="100%" cellpadding="0" cellspacing="0" style="background:${C.navy}"><tr>
+      <td width="110" valign="middle" style="padding:16px"><a href="${esc(abs(base, pick.href))}"><img src="${esc(abs(base, pick.image))}" alt="${esc(pick.name)}" width="110" style="display:block;width:110px;height:auto;border:0"></a></td>
+      <td valign="middle" style="padding:16px 16px 16px 0">${kicker('Special Pick · Sponsored', '#d6e2ee')}
+        <a href="${esc(abs(base, pick.href))}" style="font:700 19px/1.3 Georgia,serif;color:#ffffff;text-decoration:none">${esc(pick.name)}</a>
+        <div style="margin-top:12px"><a href="${esc(abs(base, pick.href))}" style="display:inline-block;background:#ffffff;color:${C.navy};font:700 13px Arial,sans-serif;text-decoration:none;padding:8px 18px;border-radius:20px">${esc(pick.cta || 'See offer')}</a></div></td></tr></table>
+      <div style="font:11px Arial,sans-serif;color:#6b7480;margin-top:6px">Affiliate or sponsored link; we may earn a commission. <a href="${base}/standards" style="color:#1d4f73">How we label advertising</a></div></td></tr>`);
+  }
   if (lead) {
     const i = img(lead, 552, 0);
     parts.push(`<tr><td style="padding:18px 0 20px;border-bottom:1px solid #dfe3e7">
@@ -212,16 +244,23 @@ export function weeklyEmailHtml(site, content, sub, now = new Date()) {
       ${lead.dek ? `<div style="font:16px/1.5 Georgia,serif;color:#4a5663;margin-top:8px">${esc(lead.dek)}</div>` : ''}
       <div style="margin-top:12px"><a href="${link(lead)}" style="display:inline-block;background:${C.red};color:#ffffff;font:700 14px Arial,sans-serif;text-decoration:none;padding:9px 16px">Read the story →</a></div></td></tr>`);
   }
-  if (events) { parts.push(heading('This week in Boston', C.teal)); parts.push(row(events)); }
-  if (local.length) { parts.push(heading('Boston & Massachusetts', C.red)); local.forEach((s) => parts.push(row(s))); }
-  if (beyond.length) { parts.push(heading('Beyond Boston', C.navy)); beyond.forEach((s) => parts.push(row(s))); }
-  if (pick) {
-    parts.push(`<tr><td style="padding:22px 0 0"><table width="100%" cellpadding="0" cellspacing="0" style="background:${C.paper};border-left:4px solid ${C.teal}"><tr>
-      <td width="110" style="padding:12px"><a href="${esc(abs(base, pick.href))}"><img src="${esc(abs(base, pick.image))}" alt="${esc(pick.name)}" width="96" style="display:block;width:96px;height:auto;border:0"></a></td>
-      <td style="padding:12px 12px 12px 0">${kicker('Special Pick · Sponsored', '#6b7480')}
-        <a href="${esc(abs(base, pick.href))}" style="font:700 16px Georgia,serif;color:#1b2733;text-decoration:none">${esc(pick.name)}</a>
-        ${pick.desc ? `<div style="font:13px/1.4 Arial,sans-serif;color:#4a5663;margin-top:4px">${esc(pick.desc)}</div>` : ''}
-        <div style="font:11px Arial,sans-serif;color:#6b7480;margin-top:6px">Affiliate or sponsored link; we may earn a commission. <a href="${base}/standards" style="color:#1d4f73">How we label advertising</a></div></td></tr></table></td></tr>`);
+  if (events) { parts.push(heading('This week in Boston')); parts.push(row(events)); }
+  if (local.length) { parts.push(heading('Boston & Massachusetts')); local.forEach((s) => parts.push(row(s))); }
+  if (beyond.length) { parts.push(heading('Beyond Boston')); beyond.forEach((s) => parts.push(row(s))); }
+  if (video) {
+    const vh = `${base}${video.href}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign=weekly_video`;
+    parts.push(heading('Video'));
+    parts.push(`<tr><td style="padding:12px 0 0"><a href="${vh}"><img src="${esc(video.image)}" alt="Video: ${esc(video.title)}" width="552" style="display:block;width:552px;max-width:100%;height:auto;border:0"></a>
+      <div style="margin-top:12px">${kicker(video.label, C.red)}</div>
+      <a href="${vh}" style="font:700 21px/1.3 Georgia,serif;color:#1b2733;text-decoration:none">${esc(video.title)}</a>
+      <div style="font:14px Arial,sans-serif;color:#4a5663;margin-top:6px">Report by ${esc(video.channel)}, on YouTube</div>
+      <div style="margin-top:12px"><a href="${vh}" style="display:inline-block;border:1px solid ${C.ink};border-radius:20px;color:${C.ink};font:700 14px Arial,sans-serif;text-decoration:none;padding:8px 18px">&#9654;&#xFE0E; Watch</a></div></td></tr>`);
+  }
+  if (popular.length) {
+    parts.push(heading('Also popular this week'));
+    popular.forEach((s, i) => parts.push(`<tr><td style="padding:12px 0;border-bottom:1px solid #dfe3e7"><table cellpadding="0" cellspacing="0"><tr>
+      <td width="26" valign="top" style="font:700 16px/1.35 Arial,sans-serif;color:${C.red}">${i + 1}</td>
+      <td valign="top"><a href="${link(s)}" style="font:16px/1.35 Georgia,serif;color:#1b2733;text-decoration:none">${esc(s.headline)}</a></td></tr></table></td></tr>`));
   }
   parts.push(`<tr><td style="padding:22px 0 0"><table width="100%" cellpadding="0" cellspacing="0" style="background:${C.sky};border-left:4px solid ${C.navy}"><tr><td style="padding:14px">
       ${kicker('Your voice', C.navy)}
@@ -237,7 +276,7 @@ export function weeklyEmailHtml(site, content, sub, now = new Date()) {
   // Dark footer, full width under the white body (like The Economist's).
   const fl = (href, text) => `<a href="${href}" style="color:#ffffff;text-decoration:underline">${text}</a>`;
   const rule = '<tr><td style="padding:0 24px"><div style="border-top:1px solid #3a4652;font-size:0;line-height:0">&nbsp;</div></td></tr>';
-  const footer = `<table width="600" cellpadding="0" cellspacing="0" style="background:#1b2733;max-width:600px">
+  const footer = `<table class="wrap" width="600" cellpadding="0" cellspacing="0" style="background:#1b2733;max-width:600px">
     <tr><td style="padding:24px 24px 18px;text-align:center">
       <div style="font:700 22px Georgia,serif;color:#ffffff">${esc(site.name)}</div>
       <div style="font:13px Arial,sans-serif;color:#c9d1d9;margin-top:4px">Boston and Massachusetts news, every morning and every Sunday</div>
@@ -254,8 +293,8 @@ export function weeklyEmailHtml(site, content, sub, now = new Date()) {
   </table>`;
 
   const subject = lead ? `${WEEKLY_NAME}: ${lead.headline}` : `${WEEKLY_NAME}: the week’s top stories`;
-  return { subject, unsub, html: `<!doctype html><html><body style="margin:0;background:#f3f5f6">
-    <table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center"><table width="600" cellpadding="0" cellspacing="0" style="background:#fff;padding:24px;max-width:600px">
+  return { subject, unsub, html: `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>@media (max-width:620px){.wrap{width:100%!important}.thumb-cell{width:120px!important}.thumb{width:120px!important;height:84px!important}}</style></head><body style="margin:0;background:#f3f5f6">
+    <table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center"><table class="wrap" width="600" cellpadding="0" cellspacing="0" style="background:#fff;padding:24px;max-width:600px">
     ${parts.join('\n')}
     </table>
     ${footer}

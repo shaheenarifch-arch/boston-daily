@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pickWeekly, weeklyEmailHtml } from '../src/newsletter.js';
+import { pickWeekly, weeklyEmailHtml, weeklyVideo } from '../src/newsletter.js';
 
 // Shaped like the Dec 20, 2026 weekly that went out with four overlapping "What's on" guides.
 const s = (slug, headline, section_slug, parent_slug, extra = {}) => ({
@@ -56,4 +56,25 @@ test('email has editor note, lead photo, sections, community box, subscribe and 
   for (const old of ['Dec. 14 to', 'Dec. 13 to', 'Dec. 16 to']) assert.ok(!m.html.includes(old), old);
   assert.ok(m.html.includes('Dec. 17 to Wednesday'));
   assert.ok(!/color:\s*#(ff0|ffff00|ffd|fc0|f5c)/i.test(m.html), 'no yellow text');
+});
+
+test('"Also popular" lists viewed local stories that are not already in the email', () => {
+  const more = Array.from({ length: 8 }, (_, i) => s(`x${i}`, `Local story number ${i}`, 'local', null, { priority: 9 - i, view_count: i }));
+  const w = pickWeekly([...ROWS, ...more]);
+  const shown = [w.lead, w.events, ...w.local, ...w.beyond].map((x) => x.slug);
+  assert.ok(w.popular.length >= 2 && w.popular.length <= 4);
+  for (const p of w.popular) { assert.ok(!shown.includes(p.slug), p.slug); assert.ok(p.view_count > 0); }
+});
+
+test('video block shows a still, names the channel and links to our page; no clip means no block', async () => {
+  const site = { name: 'Boston Daily', url: 'https://bostondaily.us', tz: 'America/New_York', editorName: 'Shaheen Arif', editorEmail: 'e@x.us' };
+  const db = (rows) => ({ prepare: () => ({ bind: () => ({ all: async () => ({ results: rows }) }) }) });
+  const clip = [{ video_id: 'abc123', title: 'A report', channel: 'NBC News' }];
+  assert.match((await weeklyVideo(db(clip), async () => ({ ok: true }))).image, /abc123\/maxresdefault\.jpg$/);
+  const video = await weeklyVideo(db(clip), async () => { throw new Error('offline'); });
+  assert.match(video.image, /abc123\/mqdefault\.jpg$/);
+  assert.equal(await weeklyVideo(db([])), null);
+  const m = weeklyEmailHtml(site, { ...pickWeekly(ROWS), video }, { token: 't' });
+  for (const h of ['>Video<', 'Report by NBC News', '/section/i-am-jane-doe?utm', ' Watch</a>']) assert.ok(m.html.includes(h), h);
+  assert.ok(!weeklyEmailHtml(site, pickWeekly(ROWS), { token: 't' }).html.includes('>Video<'));
 });
