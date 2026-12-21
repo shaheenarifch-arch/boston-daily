@@ -148,6 +148,9 @@ import d20261220saltpetals from './2026-12-20-salt-and-rose-petals.sql';
 import d20261220newjoiners from './2026-12-20-new-joiners.sql';
 import d20261220janedoehoodie from './2026-12-20-jane-doe-hoodie.sql';
 import d20261219janedoe from './2026-12-19-jane-doe.sql';
+import d20261221 from './2026-12-21.sql';
+import d20261221local from './2026-12-21-local.sql';
+import d20261221towns from './2026-12-21-towns.sql';
 
 export const CONTENT_PACKAGES = [
   ['2026-10-17', d20261017],
@@ -296,4 +299,7 @@ export const CONTENT_PACKAGES = [
   ['2026-12-20-new-joiners', d20261220newjoiners],
   ['2026-12-20-jane-doe-hoodie', d20261220janedoehoodie],
   ['2026-12-21-boston-living-guide', d20261221livingguide],
+  ['2026-12-21', d20261221],
+  ['2026-12-21-local', d20261221local],
+  ['2026-12-21-towns', d20261221towns],
 ];
