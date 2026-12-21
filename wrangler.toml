@@ -34,6 +34,8 @@ migrations_dir = "migrations"
 crons = ["*/5 * * * *", "50 9 * * *"]
 
 [vars]
+# Search Console property shown on the Live page (a URL property, not sc-domain:).
+GSC_SITE = "https://bostondaily.us/"
 SITE_NAME = "Boston Daily"
 SITE_TAGLINE = "A GetServices.ai publication"
 SITE_URL = "https://bostondaily.us"
@@ -59,5 +61,4 @@ AUTO_PUBLISH_COMMERCE = "true"
 #   RESEND_API_KEY — Resend API key for sending the daily and weekly newsletters (optional; sign-ups work without it)
 #   NEWSLETTER_FROM — sender, e.g. "Boston Daily <news@bostondaily.us>" (domain must be verified in Resend)
 #   GSC_SERVICE_ACCOUNT — Google service account JSON key with access to the Search Console property (optional)
-#   GSC_SITE — Search Console property, e.g. "sc-domain:bostondaily.us" (optional)
 #   ANTHROPIC_API_KEY — Claude API key for the Advertise form's AI auto-fill and ad copy (optional; without it, or if a call fails, the form uses built-in templates)

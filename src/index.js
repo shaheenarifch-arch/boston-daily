@@ -6,6 +6,7 @@ import { publishDueScheduled } from './lifecycle.js';
 import { buildEdition } from './editions.js';
 import { checkProductLinks, checkBusinessHealth, checkStoryImages, requeueStoryImageChecks } from './maintenance.js';
 import { ensureDatabase } from './bootstrap.js';
+import { verificationFile } from './gsc.js';
 import { recordVisit, isReaderClick, loginLocked, recordLoginFailure } from './analytics.js';
 import { subscribe, unsubscribe, newslettersPage, sendNewsletter } from './newsletter.js';
 import { autofillEndpoint, copyEndpoint, checkEndpoint } from './advertise.js';
@@ -84,6 +85,11 @@ const worker = {
 
     try {
       await ensureDatabase(env.DB);
+
+      // Ownership file for the Search Console service account (see connectSearchConsole).
+      if (/^\/google[a-z0-9]+\.html$/i.test(pathname) && pathname.slice(1) === await verificationFile(env.DB)) {
+        return new Response(`google-site-verification: ${pathname.slice(1)}`, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+      }
 
       // ── Newsroom API (human editors only) ──
       if (pathname.startsWith('/api/admin')) {
