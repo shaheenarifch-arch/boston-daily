@@ -132,8 +132,10 @@ document.addEventListener('click', async (e) => {
 function gscPanel(g) {
   if (!g) return '';
   const head = '<h2 class="panel-title">Google Search</h2>';
-  if (!g.configured) return `<section class="panel">${head}<p class="sub">Not connected yet. Add the GSC_SERVICE_ACCOUNT secret and GSC_SITE in Cloudflare (see README) to see clicks, impressions and top searches here.</p></section>`;
-  if (!g.ok) return `<section class="panel">${head}<p class="sub">Could not load Search Console: ${esc(g.error)}</p></section>`;
+  if (!g.configured) return `<section class="panel">${head}<p class="sub">Not connected yet. Create a JSON key for the <a href="https://console.cloud.google.com/iam-admin/serviceaccounts?project=bhaddru" target="_blank" rel="noopener">service account</a>, then save the whole file in <a href="https://dash.cloudflare.com/" target="_blank" rel="noopener">Cloudflare</a> (Workers, boston-daily, Settings, Variables and Secrets) as a secret named GSC_SERVICE_ACCOUNT. Then come back here and press Connect.</p></section>`;
+  if (!g.ok) return `<section class="panel">${head}<p class="sub">Could not load Search Console: ${esc(g.error)}</p>
+    <p class="sub">If this is the first time, press Connect. The service account proves it controls this site and becomes an owner of this Search Console property. <a href="https://support.google.com/webmasters/answer/7687615" target="_blank" rel="noopener">About owners and permissions</a></p>
+    <p><button class="btn" id="gsc-connect">Connect Google Search</button></p></section>`;
   const n = (v) => Number(v || 0).toLocaleString();
   const pct = (v) => `${(Number(v || 0) * 100).toFixed(1)}%`;
   const chg = (a, b) => (b ? ` <span class="sub">(${a >= b ? '+' : ''}${Math.round(((a - b) / b) * 100)}%)</span>` : '');
@@ -225,6 +227,15 @@ async function renderLive() {
             ${a.note ? `<span class="feed-note">${esc(a.note)}</span>` : ''}</span></li>`).join('') || '<li class="sub">No activity yet.</li>'}</ol>
       </section>
     </div>`;
+  $('#gsc-connect')?.addEventListener('click', async (e) => {
+    e.target.disabled = true;
+    try {
+      const r = await api('POST', '/search-console/connect', {});
+      if (r.ok) { toast('Google Search connected.'); renderLive(); return; }
+      toast(r.error, 'err');
+    } catch (err) { toast(err.message, 'err'); }
+    e.target.disabled = false;
+  });
   $('#nl-test')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const btn = e.target.querySelector('button');

@@ -90,9 +90,9 @@ The admin Live page shows unique visitors and page views (counted without cookie
 
 **Connect Google Search Console**
 
-1. In Google Cloud Console, create a project, enable the **Google Search Console API**, and create a **service account**. Create a JSON key for it and download the file.
-2. In Search Console (bostondaily.us property) go to **Settings → Users and permissions → Add user**, paste the service account's email (`...@...iam.gserviceaccount.com`) and give it **Restricted** access.
-3. In Cloudflare, add to the Worker: secret `GSC_SERVICE_ACCOUNT` = the whole JSON key file contents, and `GSC_SITE` = `sc-domain:bostondaily.us` for a Domain property (or `https://bostondaily.us/` for a URL-prefix property).
+1. In Google Cloud Console, enable the **Google Search Console API** and the **Google Site Verification API**, and create a **service account**. Create a JSON key for it and download the file.
+2. In Cloudflare, add the whole file as the Worker secret `GSC_SERVICE_ACCOUNT`. `GSC_SITE` is already set in `wrangler.toml`.
+3. On the Live page, press **Connect Google Search**. The service account verifies the site with an ownership file served by the Worker and becomes an owner of the property. This is used because Search Console's **Add user** form rejects new service accounts with "email not found".
 
 Reports are cached for 6 hours; use Refresh on the Live page to update sooner.
 

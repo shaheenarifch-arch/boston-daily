@@ -9,7 +9,7 @@ import {
 } from './lifecycle.js';
 import { buildEdition, curateEdition } from './editions.js';
 import { visitorStats } from './analytics.js';
-import { searchConsoleReport } from './gsc.js';
+import { searchConsoleReport, connectSearchConsole } from './gsc.js';
 import { checkProductLinks, checkBusinessHealth, checkStoryImages } from './maintenance.js';
 import { pageContext, selectOffers, cachedCandidates, clearOfferCache } from './offers.js';
 import { guestAdmin, guestLiveSweep } from './guest-posts.js';
@@ -41,6 +41,10 @@ export async function handleAdmin(request, env, url, editor) {
     if (path === '/search-console' && method === 'GET') {
       try { return json({ ok: true, ...(await searchConsoleReport(env, { refresh: url.searchParams.get('refresh') === '1' })) }); }
       catch (e) { return json({ ok: false, configured: true, error: e.message }); }
+    }
+    if (path === '/search-console/connect' && method === 'POST') {
+      try { return json({ ok: true, ...(await connectSearchConsole(env)) }); }
+      catch (e) { return json({ ok: false, error: e.message }); }
     }
     if (path === '/visitors' && method === 'GET') return json({ ok: true, ...(await visitorStats(db, env.TIMEZONE || 'America/New_York')) });
 
