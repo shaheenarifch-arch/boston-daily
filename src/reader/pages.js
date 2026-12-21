@@ -1123,8 +1123,8 @@ ${stories.map((s) => `<url><loc>${xmlEsc(base)}/story/${xmlEsc(s.slug)}</loc>${s
   return new Response(xml, { headers: { 'content-type': 'application/xml; charset=utf-8', 'cache-control': 'public, max-age=900' } });
 }
 
-/** Outbound click redirect for products (/go/p), businesses (/go/b) and courses (/go/c). */
-export async function outbound(env, kind, id, ctx, reqUrl = null) {
+/** Outbound click redirect for products (/go/p), businesses (/go/b) and courses (/go/c). Always redirects; adds to the click count only when `count` is true. */
+export async function outbound(env, kind, id, ctx, reqUrl = null, count = true) {
   const db = env.DB;
   let row = null;
   if (kind === 'p') row = await db.prepare("SELECT id, deep_link AS url FROM products WHERE id = ? AND status = 'active'").bind(id).first();
@@ -1132,9 +1132,9 @@ export async function outbound(env, kind, id, ctx, reqUrl = null) {
   if (kind === 'c') row = await db.prepare("SELECT id, url FROM courses WHERE slug = ? AND status = 'active'").bind(id).first();
   if (!row || !isHttpUrl(row.url)) return new Response('Link unavailable', { status: 404, headers: { 'content-type': 'text/plain' } });
   const table = { p: 'products', b: 'businesses', c: 'courses' }[kind];
-  ctx?.waitUntil?.(db.prepare(`UPDATE ${table} SET clicks = clicks + 1 WHERE id = ?`).bind(row.id).run().catch(() => {}));
+  if (count) ctx?.waitUntil?.(db.prepare(`UPDATE ${table} SET clicks = clicks + 1 WHERE id = ?`).bind(row.id).run().catch(() => {}));
   const po = kind === 'p' ? reqUrl?.searchParams.get('po') : null;
-  if (po) recordClick(db, row.id, po, ctx?.waitUntil?.bind(ctx));
+  if (po && count) recordClick(db, row.id, po, ctx?.waitUntil?.bind(ctx));
   return new Response(null, { status: 302, headers: { location: row.url, 'cache-control': 'no-store', 'x-robots-tag': 'noindex, nofollow', 'referrer-policy': 'no-referrer-when-downgrade' } });
 }
 

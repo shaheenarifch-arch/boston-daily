@@ -6,7 +6,7 @@ import { publishDueScheduled } from './lifecycle.js';
 import { buildEdition } from './editions.js';
 import { checkProductLinks, checkBusinessHealth, checkStoryImages, requeueStoryImageChecks } from './maintenance.js';
 import { ensureDatabase } from './bootstrap.js';
-import { trackVisit, loginLocked, recordLoginFailure } from './analytics.js';
+import { recordVisit, isReaderClick, loginLocked, recordLoginFailure } from './analytics.js';
 import { subscribe, unsubscribe, newslettersPage, sendNewsletter } from './newsletter.js';
 import { autofillEndpoint, copyEndpoint, checkEndpoint } from './advertise.js';
 import { siteSubscribe, siteUnsubscribe } from './site-subscribe.js';
@@ -63,7 +63,6 @@ const worker = {
         ctx.waitUntil(cache.put(key, stored).catch(() => {}));
       }
     }
-    trackVisit(request, response, env, ctx);
     return response;
   },
 
@@ -151,6 +150,7 @@ const worker = {
         }
         return errorJson('Not found', 404);
       }
+      if (pathname === '/api/visit' && method === 'POST') return recordVisit(request, env, ctx);
       if (pathname === '/api/health') return json({ ok: true, service: 'boston-daily' });
       if (pathname === '/api/updated' && method === 'GET') return await latestUpdate(env);
 
@@ -182,7 +182,7 @@ const worker = {
       if (pathname === '/terms') return await termsPage(env);
       if (pathname === '/contact') return await contactPage(env);
       if (pathname === '/search') return await searchPage(env, url);
-      if ((m = pathname.match(/^\/go\/([pbc])\/([A-Za-z0-9-]+)$/))) return await outbound(env, m[1], m[2], ctx, url);
+      if ((m = pathname.match(/^\/go\/([pbc])\/([A-Za-z0-9-]+)$/))) return await outbound(env, m[1], m[2], ctx, url, isReaderClick(request));
       // /favicon.ico is a real 16/32/48px icon in public/ (Google Search needs a raster icon, a multiple of 48px).
       // Help: https://developers.google.com/search/docs/appearance/favicon-in-search
     if (pathname === '/llms.txt') return await llmsTxt(env);

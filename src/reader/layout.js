@@ -251,6 +251,20 @@ ${drive ? loveCareCarousel() + CHAMBELLI_CAROUSEL + '<script src="/js/marquee.js
   history.replaceState(null, '', location.pathname + (p.toString() ? '?' + p : '') + location.hash);
 })();
 </script>
+<script>
+(() => {
+  // Counts this page view once it has been on screen for a second. No cookies; see /privacy.
+  if (navigator.webdriver || !navigator.sendBeacon) return;
+  let timer, sent = false;
+  const check = () => {
+    clearTimeout(timer);
+    if (!sent && document.visibilityState === 'visible' && !document.prerendering) timer = setTimeout(() => { sent = true; navigator.sendBeacon('/api/visit'); }, 1000);
+  };
+  document.addEventListener('visibilitychange', check);
+  document.addEventListener('prerenderingchange', check);
+  check();
+})();
+</script>
 </body>
 </html>`;
 }

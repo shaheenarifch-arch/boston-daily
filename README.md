@@ -86,7 +86,7 @@ Every Advertise link (masthead, footer, ad boxes, the Advertise page) opens a 5-
 
 ## Admin analytics
 
-The admin Live page shows unique visitors and page views (counted without cookies; bots excluded), newsletter subscribers, and Google Search Console data.
+The admin Live page shows unique visitors and page views (counted without cookies, and only when a browser shows the page: the footer script posts to `/api/visit`), newsletter subscribers, and Google Search Console data.
 
 **Connect Google Search Console**
 
