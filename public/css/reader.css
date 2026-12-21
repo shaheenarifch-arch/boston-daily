@@ -114,6 +114,15 @@ main.wrap { padding-top: 2rem; padding-bottom: 3.5rem; }
 .section-grid a { display: block; padding: .75rem .9rem; background: var(--wash); border-radius: 4px; color: var(--ink); text-decoration: none; font: 500 .88rem var(--sans); }
 .section-grid a:hover { background: var(--common); }
 
+/* ── Massachusetts guides (front page, Local page and the end of each story) ── */
+.guides-cols { display: grid; gap: 1.25rem 2rem; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); }
+.guides-group { margin: 0 0 .35rem; font: 600 .82rem var(--sans); color: var(--ink); }
+.guides-box ul { list-style: none; margin: 0; padding: 0; }
+.guides-box li { border-top: 1px solid var(--rule); }
+.guides-box li a { display: block; padding: .6rem 0; font: 500 .95rem/1.35 var(--sans); color: var(--ink); text-decoration: none; }
+.guides-box li a:hover { color: var(--link); text-decoration: underline; }
+.guides-list { display: grid; column-gap: 2rem; grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr)); }
+
 /* ── Front: lead + top stories ── */
 .front { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem; padding-bottom: 2rem; margin-bottom: 2rem; border-bottom: 1px solid var(--rule); }
 @media (min-width: 900px) { .front:has(.front-top) { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); } .front-top { border-left: 1px solid var(--rule); padding-left: 2rem; } }
