@@ -144,6 +144,7 @@ import d20261220removeblimburn from './2026-12-20-remove-blimburn.sql';
 import d20261220distacartamazon from './2026-12-20-distacart-to-amazon.sql';
 import d20261220sirenisphotos from './2026-12-20-sirenis-photos.sql';
 import d20261220saltpetals from './2026-12-20-salt-and-rose-petals.sql';
+import d20261220newjoiners from './2026-12-20-new-joiners.sql';
 import d20261219janedoe from './2026-12-19-jane-doe.sql';
 
 export const CONTENT_PACKAGES = [
@@ -290,4 +291,5 @@ export const CONTENT_PACKAGES = [
   ['2026-12-20-distacart-to-amazon', d20261220distacartamazon],
   ['2026-12-20-sirenis-photos', d20261220sirenisphotos],
   ['2026-12-20-salt-and-rose-petals', d20261220saltpetals],
+  ['2026-12-20-new-joiners', d20261220newjoiners],
 ];
