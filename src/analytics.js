@@ -1,7 +1,7 @@
 /**
  * Unique visitors and page views without cookies. A visitor is a salted SHA-256 of
  * day + IP + user agent, so nothing personal is stored and IDs change every day.
- * Bots, admin and API traffic are ignored.
+ * Only pages opened in a browser are counted (see recordVisit); bots and admin are ignored.
  */
 import { localDate } from './util.js';
 
@@ -12,24 +12,43 @@ async function sha(text) {
   return [...new Uint8Array(buf)].slice(0, 12).map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
-export function trackVisit(request, response, env, ctx) {
-  try {
-    if (request.method !== 'GET' || response.status !== 200) return;
-    const url = new URL(request.url);
-    if (url.pathname.startsWith('/admin') || url.pathname.startsWith('/api/') || url.pathname.startsWith('/go/')) return;
-    if (!(response.headers.get('content-type') || '').includes('text/html')) return;
-    const ua = request.headers.get('user-agent') || '';
-    if (!ua || BOT.test(ua)) return;
-    const ip = request.headers.get('cf-connecting-ip') || '';
-    const day = localDate(new Date(), env.TIMEZONE || 'America/New_York');
-    ctx.waitUntil((async () => {
-      const vid = await sha(`${day}|${ip}|${ua}|${env.INGEST_SECRET || 'boston-daily'}`);
-      await env.DB.batch([
-        env.DB.prepare('INSERT OR IGNORE INTO visits (day, vid) VALUES (?, ?)').bind(day, vid),
-        env.DB.prepare('INSERT INTO pageviews (day, n) VALUES (?, 1) ON CONFLICT(day) DO UPDATE SET n = n + 1').bind(day),
-      ]);
-    })().catch((e) => console.error('trackVisit', e)));
-  } catch (e) { console.error('trackVisit', e); }
+/** True when the user agent is missing or names itself as a bot or tool. */
+export function isBot(request) {
+  const ua = request.headers.get('user-agent') || '';
+  return !ua || BOT.test(ua);
+}
+
+/**
+ * POST /api/visit, sent by the small script in the page footer once a page is really on screen.
+ * Counting here instead of on every page request leaves out bots that fetch HTML but never run the page.
+ * Always answers 204, so a caller learns nothing about whether it was counted.
+ */
+export function recordVisit(request, env, ctx) {
+  const done = new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } });
+  if (isBot(request) || request.headers.get('origin') !== new URL(request.url).origin) return done;
+  const ua = request.headers.get('user-agent');
+  const ip = request.headers.get('cf-connecting-ip') || '';
+  const day = localDate(new Date(), env.TIMEZONE || 'America/New_York');
+  ctx.waitUntil((async () => {
+    const vid = await sha(`${day}|${ip}|${ua}|${env.INGEST_SECRET || 'boston-daily'}`);
+    await env.DB.batch([
+      env.DB.prepare('INSERT OR IGNORE INTO visits (day, vid) VALUES (?, ?)').bind(day, vid),
+      env.DB.prepare('INSERT INTO pageviews (day, n) VALUES (?, 1) ON CONFLICT(day) DO UPDATE SET n = n + 1').bind(day),
+    ]);
+  })().catch((e) => console.error('recordVisit', e)));
+  return done;
+}
+
+/**
+ * Is this outbound-link request a browser opening the link? Browsers label page navigations with
+ * Sec-Fetch headers; scripts that copy a browser's user agent usually don't.
+ * Help: https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Sec-Fetch-Mode
+ */
+export function isReaderClick(request) {
+  const h = request.headers;
+  if (request.method !== 'GET' || isBot(request)) return false;
+  if (/prefetch|prerender/i.test(`${h.get('sec-purpose') || ''} ${h.get('purpose') || ''}`)) return false;
+  return h.get('sec-fetch-mode') === 'navigate' && h.get('sec-fetch-dest') === 'document';
 }
 
 export async function visitorStats(db, tz = 'America/New_York') {
