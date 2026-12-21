@@ -11,7 +11,7 @@ export const GUIDES = [
   { group: 'living', slug: 'greater-boston-living-guide-neighborhoods-mbta-museums-seasons-day-trips', label: 'Greater Boston: neighborhoods, the T, museums and day trips' },
   { group: 'living', slug: 'things-to-do-boston-fall-winter-2026-holiday-events-guide', label: 'Things to do in Boston this winter', until: '2027-02-28' },
   { group: 'living', slug: 'boston-theater-concerts-arts-season-2026-27-bso-boston-ballet-broadway-huntington-mfa-ica', label: 'Theater, concerts and arts: the 2026-27 season', until: '2027-06-30' },
-  { group: 'howto', slug: 'boston-how-to-heating-help-heap-2026-2027-income-limits-680-oil-relief', label: 'Get help with heating bills', until: '2027-04-30' },
+  { group: 'howto', slug: 'massachusetts-heap-home-heating-assistance-2026-2027', label: 'Get help with heating bills', until: '2027-04-30' },
   { group: 'howto', slug: 'boston-how-to-snow-emergency-parking-shoveling-rules-fines-space-savers-2026-2027', label: 'Snow emergency parking and shoveling rules', until: '2027-04-15' },
   { group: 'howto', slug: 'boston-how-to-property-tax-third-quarter-bill-february-1-2027-residential-exemption-abatement', label: 'Property tax: the Feb. 1 deadline and exemptions', until: '2027-04-01' },
   { group: 'howto', slug: 'boston-how-to-christmas-tree-pickup-holiday-trash-schedule-2026-2027', label: 'Christmas tree pickup and holiday trash', until: '2027-01-15' },

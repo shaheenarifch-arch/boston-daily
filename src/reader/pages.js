@@ -12,6 +12,7 @@ import { SECTION_PICKS, sectionPicks, sectionPicksProducts } from '../section-pi
 import { flowerCarousel, flowerDeliveryRailAd } from './flower-carousel.js';
 import { getServicesRailAd } from './getservices-rail-ad.js';
 import { amazonPicks } from './amazon-picks.js';
+import { movedTo } from '../redirects.js';
 import { publishedGuides, guidesBox, relatedGuides, relatedGuidesBox } from './guides.js';
 import { printfulCard, printfulRailAd } from './printful.js';
 import { PACKAGES, policyProblems, adFrom, smartMessage, normalizeWebsite } from '../advertise.js';
@@ -510,7 +511,11 @@ export async function storyPage(env, slug, ctx, reqUrl = null) {
   const site = SITE(env);
   const chrome = await loadChrome(env);
   const story = await db.prepare(`SELECT * FROM stories WHERE slug = ? AND status IN ${PUBLIC}`).bind(slug).first();
-  if (!story) return notFound(env, chrome, 'This story is not available. It may have been archived.');
+  if (!story) {
+    const to = movedTo(slug);
+    if (to) return new Response(null, { status: 301, headers: { location: `${site.url || ''}${to}`, 'cache-control': 'public, max-age=3600' } });
+    return notFound(env, chrome, 'This story is not available. It may have been archived.');
+  }
   const section = sectionTree(chrome, story.section_slug);
   const [{ results: sources }, { results: notices }, { results: related }] = await Promise.all([
     db.prepare('SELECT title, url, publisher, rights_type, public FROM story_sources WHERE story_id = ?').bind(story.id).all(),

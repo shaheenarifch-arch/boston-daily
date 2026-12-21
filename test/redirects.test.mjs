@@ -1,0 +1,25 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { MOVED, movedTo, eventsListEnd, archiveEndedEvents } from '../src/redirects.js';
+
+test('events list end dates are read from the address', () => {
+  assert.equal(eventsListEnd('boston-events-december-14-20-2026-inman-square'), '2026-12-20');
+  assert.equal(eventsListEnd('whats-on-in-boston-december-21-to-27-2026-globetrotters'), '2026-12-27');
+  assert.equal(eventsListEnd('whats-on-in-boston-december-28-to-january-3-2027-first-night'), '2027-01-03');
+  assert.equal(eventsListEnd('boston-living-guide-2027'), null);
+});
+test('forwarding goes to one kept page, never in a chain', () => {
+  for (const to of Object.values(MOVED)) assert.ok(!MOVED[to.replace('/story/', '')], to);
+  assert.equal(movedTo('boston-events-december-14-20-2026-x'), '/section/boston-events');
+  assert.equal(movedTo('some-other-story'), null);
+  assert.equal(movedTo('constructor'), null);
+  const sql = readFileSync(new URL('../content/2026-12-21-merge-repeats.sql', import.meta.url), 'utf8');
+  for (const old of Object.keys(MOVED)) assert.ok(sql.includes(`slug = '${old}'`), old);
+});
+test('only lists that have ended are archived', async () => {
+  const slugs = ['boston-events-december-14-20-2026-a', 'whats-on-in-boston-december-15-to-21-2026-b', 'boston-event-review'];
+  const gone = [];
+  await archiveEndedEvents({ prepare: () => ({ all: async () => ({ results: slugs.map((slug) => ({ id: slug, slug })) }) }) }, '2026-12-21', async (db, id, to) => gone.push([id, to]));
+  assert.deepEqual(gone, [['boston-events-december-14-20-2026-a', 'ARCHIVED']]);
+});

@@ -2,7 +2,9 @@ import { json, errorJson } from './util.js';
 import { authenticateEditor, verifyIngestSignature } from './auth.js';
 import { handleAdmin } from './admin-api.js';
 import { ingestBlogPost, ingestProducts, ingestBusinesses, ingestCourses } from './ingest.js';
-import { publishDueScheduled } from './lifecycle.js';
+import { publishDueScheduled, transition } from './lifecycle.js';
+import { archiveEndedEvents } from './redirects.js';
+import { localDate } from './util.js';
 import { buildEdition } from './editions.js';
 import { checkProductLinks, checkBusinessHealth, checkStoryImages, requeueStoryImageChecks } from './maintenance.js';
 import { ensureDatabase } from './bootstrap.js';
@@ -219,6 +221,7 @@ const worker = {
     // Daily: build and publish today's edition, then routine link and health checks.
     ctx.waitUntil((async () => {
       await publishDueScheduled(env.DB);
+      await archiveEndedEvents(env.DB, localDate(new Date(), env.TIMEZONE || 'America/New_York'), transition);
       await buildEdition(env.DB, env, { actor: 'system:edition-builder' });
       // Newsletters go out right after the edition: daily every morning, weekly on Sundays.
       console.log(await sendNewsletter(env, 'daily'));
