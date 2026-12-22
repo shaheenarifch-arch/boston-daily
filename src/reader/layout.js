@@ -52,7 +52,10 @@ export function layout(env, chrome, { title, description = '', canonical = '', b
   const editionLine = chrome.edition && chrome.edition.edition_date === today
     ? `Edition ${chrome.edition.edition_number}` : 'Past editions';
   // Local is the home page (Dec 8, 2026): its menu link opens the front page and is highlighted there.
-  const navLink = (s) => s.slug === 'local'
+  // Weather's menu link opens the /weather page (alerts, forecast and weather news).
+  const navLink = (s) => s.slug === 'weather'
+    ? `<a href="/weather"${active === 'weather' ? ' aria-current="page"' : ''}>${esc(s.name)}</a>`
+    : s.slug === 'local'
     ? `<a href="/"${active === 'home' || active === 'local' ? ' aria-current="page"' : ''}>${esc(s.name)}</a>`
     : `<a href="/section/${esc(s.slug)}"${active === s.slug ? ' aria-current="page"' : ''}>${esc(s.name)}</a>`;
   const canon = canonical && site.url ? `${site.url}${canonical}` : '';
@@ -79,7 +82,7 @@ ${(() => { const ogImage = image || `${site.url || ''}/og-default.png`; return `
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,650;1,6..72,400&amp;family=Public+Sans:wght@400;500;600&amp;display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,650;1,6..72,400&amp;family=Public+Sans:wght@400;500;600&amp;display=swap"></noscript>
-<link rel="stylesheet" href="/css/reader.css?v=25">
+<link rel="stylesheet" href="/css/reader.css?v=26">
 ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>` : ''}
 ${drive ? TRAVELPAYOUTS_DRIVE : ''}
 </head>
