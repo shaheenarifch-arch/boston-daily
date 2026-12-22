@@ -1,0 +1,40 @@
+// Old story addresses that now lead somewhere else. Used only when the old story is no longer published,
+// so putting a story back online also switches its forwarding off.
+// Why 301: https://developers.google.com/search/docs/crawling-indexing/301-redirects
+const story = (slug) => `/story/${slug}`;
+export const MOVED = {
+  'hopkinton-public-schools-joins-national-lawsuit-against-social-media-companies-over-studen': story('hopkinton-public-schools-join-social-media-lawsuit-december-2026'),
+  'hopkinton-schools-propose-74-million-budget-for-fy28-pause-high-school-heating-project-for': story('hopkinton-school-committee-proposes-74-million-fy2028-budget-charleswood-school-e-waste-december-2026'),
+  'boston-how-to-heating-help-heap-2026-2027-income-limits-680-oil-relief': story('massachusetts-heap-home-heating-assistance-2026-2027'),
+  'nvidia-board-reinstates-jensen-huang-ceo-eleven-days-after-resignation': story('nvidia-reinstates-jensen-huang-ceo-after-trump-intervention'),
+  'supreme-court-rnc-v-mi-familia-vota-arizona-proof-of-citizenship-voting-law-argument-december-8-2026': story('supreme-court-rnc-v-mi-familia-vota-argument-december-8-2026-arizona-proof-of-citizenship-voter-rolls-justices-split'),
+  'trump-5000-dividend-checks-midterms-cost-congress': story('trump-5000-checks-promise-cost-congress-explainer'),
+};
+export const EVENTS_HOME = '/section/boston-events';
+
+const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+const LIST = new RegExp(`^(?:whats-on-in-boston|boston-events)-(${MONTHS.join('|')})-(\\d{1,2})-(?:to-)?(?:(${MONTHS.join('|')})-)?(\\d{1,2})-(\\d{4})(?:-|$)`);
+
+/** Last day (YYYY-MM-DD) covered by a weekly events list, read from its address; null for any other story. */
+export function eventsListEnd(slug) {
+  const m = LIST.exec(slug);
+  if (!m) return null;
+  const month = MONTHS.indexOf(m[3] || m[1]) + 1;
+  return `${m[5]}-${String(month).padStart(2, '0')}-${m[4].padStart(2, '0')}`;
+}
+
+/** Where a story that is no longer published should lead, or null. */
+export function movedTo(slug) {
+  return (Object.hasOwn(MOVED, slug) && MOVED[slug]) || (eventsListEnd(slug) ? EVENTS_HOME : null);
+}
+
+/** Daily: archive weekly events lists whose last day has passed. Their addresses then lead to the events page. */
+export async function archiveEndedEvents(db, today, transition) {
+  const { results } = await db.prepare("SELECT id, slug FROM stories WHERE section_slug = 'boston-events' AND status IN ('PUBLISHED','UPDATED','CORRECTED')").all();
+  const ended = results.filter((s) => { const end = eventsListEnd(s.slug); return end && end < today; });
+  for (const s of ended) {
+    try { await transition(db, s.id, 'ARCHIVED', { name: 'system:events' }, 'This events list has ended. Its address now leads to the Boston Events page.'); }
+    catch (e) { console.error('archiveEndedEvents', s.slug, e.message); }
+  }
+  return ended.length;
+}
