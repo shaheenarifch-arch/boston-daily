@@ -1,0 +1,106 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { normalizeObservation, normalizeForecast, normalizeAlerts, bostonAlerts, parseDiscussion, fetchWeather, refreshWeather, BOSTON } from '../src/weather.js';
+import { weatherBox, alertStrip } from '../src/reader/weather.js';
+
+// Shapes copied from live api.weather.gov responses on Dec. 21, 2026.
+const future = (h) => new Date(Date.now() + h * 3600000).toISOString();
+const OBS = { properties: { timestamp: '2026-12-22T01:20:00+00:00', textDescription: 'Clear', temperature: { value: 5 }, windSpeed: { value: 20.376 }, windGust: { value: 29.628 }, windDirection: { value: 250 }, relativeHumidity: { value: 56.2 }, windChill: { value: 1.04 }, heatIndex: { value: null } } };
+const period = (n, name, isDaytime, t, pop, short) => ({ number: n, name, startTime: future(n * 12), endTime: future(n * 12 + 12), isDaytime, temperature: t, temperatureUnit: 'F', probabilityOfPrecipitation: { unitCode: 'wmoUnit:percent', value: pop }, windSpeed: '12 to 15 mph', windDirection: 'W', shortForecast: short, detailedForecast: `${short}, near ${t}.` });
+const FORECAST = { properties: { updateTime: '2026-12-21T23:27:46+00:00', periods: [
+  period(1, 'Tonight', false, 32, 6, 'Mostly Clear'), period(2, 'Tuesday', true, 41, null, 'Sunny'), period(3, 'Tuesday Night', false, 30, null, 'Clear'),
+  period(4, 'Wednesday', true, 44, 10, 'Partly Sunny'), period(5, 'Wednesday Night', false, 45, 70, 'Rain Likely'), period(6, 'Thursday', true, 61, 100, 'Rain'),
+  period(7, 'Thursday Night', false, 50, 100, 'Rain'), period(8, 'Christmas Day', true, 48, 60, 'Rain Showers Likely'),
+] } };
+const alert = (event, areaDesc, UGC, extra = {}) => ({ properties: { id: `urn:${event}:${areaDesc}`, status: 'Actual', messageType: 'Alert', event, severity: 'Severe', areaDesc, geocode: { UGC }, onset: future(28), ends: future(58), headline: `${event} issued`, description: 'Heavy rain may cause flooding.\n\nRivers may rise.', instruction: 'Do not drive through flooded roads.', senderName: 'NWS Boston/Norton MA', ...extra } });
+const ALERTS = { features: [
+  alert('Wind Advisory', 'Berkshire', ['MAZ001']),
+  alert('Flood Watch', 'Western Norfolk; Southeast Middlesex; Suffolk; Eastern Norfolk', ['MAZ013', 'MAZ014', 'MAZ015', 'MAZ016']),
+  alert('Flood Watch', 'Western Norfolk; Southeast Middlesex; Suffolk; Eastern Norfolk', ['MAZ013', 'MAZ014', 'MAZ015', 'MAZ016'], { messageType: 'Update' }),
+  alert('High Wind Warning', 'Barnstable; Dukes; Nantucket', ['MAZ022', 'MAZ023', 'MAZ024']),
+  alert('Test Message', 'Suffolk', ['MAZ015'], { status: 'Test' }),
+  alert('Old Warning', 'Suffolk', ['MAZ015'], { ends: '2020-01-01T00:00:00Z' }),
+] };
+const AFD = `\n000\nFXUS61 KBOX 220004\nAFDBOX\n\nArea Forecast Discussion\nNational Weather Service Boston/Norton MA\n704 PM EST Mon Dec 21 2026\n\n.WHAT HAS CHANGED...\n\nFlood Watch issued for all of Rhode Island and eastern Massachusetts \nstarting predawn Thursday through Christmas morning.\n\n  \n\n.KEY MESSAGES...\n\n- A rather quiet stretch of weather through Wednesday with\n  seasonable temperatures. Gusty northwest winds and a few lake\n  effect snow showers across northwestern MA this afternoon and\n  evening.\n\n- Growing confidence that southern New England could see heavy\n  rain, strong winds, and possibly river and coastal flooding\n  impacts from a storm moving through the Great Lakes around\n  Christmas Day.\n\n- Becoming drier and cooler Christmas Day, but gusty winds  \n  linger in the wake of the cold front.\n\n&&\n\n.DISCUSSION...\nLong technical text.\n`;
+
+test('observation converts to Fahrenheit, mph and a compass direction', () => {
+  const o = normalizeObservation(OBS);
+  assert.deepEqual([o.tempF, o.feelsF, o.windMph, o.gustMph, o.windDir, o.humidity, o.text], [41, 34, 13, 18, 'WSW', 56, 'Clear']);
+  assert.equal(normalizeObservation({ properties: { temperature: { value: null } } }), null);
+});
+
+test('forecast keeps up to 14 periods with rain chance and wind', () => {
+  const f = normalizeForecast(FORECAST);
+  assert.equal(f.periods.length, 8);
+  assert.deepEqual([f.periods[0].name, f.periods[0].tempF, f.periods[0].pop, f.periods[0].wind], ['Tonight', 32, 6, 'W 12 to 15 mph']);
+  assert.equal(normalizeForecast({ properties: { periods: [] } }), null);
+});
+
+test('alerts: Boston first, then warnings before watches; updates, tests and ended alerts dropped', () => {
+  const a = normalizeAlerts(ALERTS);
+  assert.deepEqual(a.map((x) => x.event), ['Flood Watch', 'High Wind Warning', 'Wind Advisory']);
+  assert.equal(a[0].boston, true);
+  assert.deepEqual(bostonAlerts(a).map((x) => x.event), ['Flood Watch']);
+  assert.deepEqual(bostonAlerts(normalizeAlerts({ features: [alert('Wind Advisory', 'Suffolk', ['MAZ015'])] })), [], 'advisories never make the red strip');
+});
+
+test('forecast discussion: what has changed and the key messages, unwrapped', () => {
+  const d = parseDiscussion(AFD, '2026-12-22T00:04:00+00:00');
+  assert.match(d.changed, /^Flood Watch issued for all of Rhode Island and eastern Massachusetts starting predawn Thursday/);
+  assert.equal(d.keyMessages.length, 3);
+  assert.match(d.keyMessages[1], /^Growing confidence that southern New England could see heavy rain, strong winds/);
+  assert.ok(!d.keyMessages.some((m) => /\n|Long technical/.test(m)));
+  assert.equal(parseDiscussion(''), null);
+  assert.equal(parseDiscussion('.SYNOPSIS...\nHigh pressure builds\nin.\n\n&&').synopsis, 'High pressure builds in.');
+});
+
+test('fetchWeather uses the NWS endpoints and keeps the last good copy when a call fails', async () => {
+  const calls = [];
+  const ok = async (url) => {
+    calls.push(url);
+    if (url === BOSTON.forecast) return FORECAST;
+    if (url === BOSTON.observation) return OBS;
+    if (url === BOSTON.alerts) return ALERTS;
+    if (url === BOSTON.discussions) return { '@graph': [{ '@id': 'https://api.weather.gov/products/abc', issuanceTime: '2026-12-22T00:04:00+00:00' }] };
+    if (url.endsWith('/products/abc')) return { productText: AFD, issuanceTime: '2026-12-22T00:04:00+00:00' };
+    throw new Error(url);
+  };
+  const w = await fetchWeather(null, ok);
+  assert.equal(calls.length, 5);
+  assert.equal(w.current.tempF, 41);
+  assert.equal(w.alerts.length, 3);
+  assert.equal(w.discussion.keyMessages.length, 3);
+  const down = async () => { throw new Error('NWS down'); };
+  const kept = await fetchWeather(w, down);
+  assert.deepEqual([kept.current.tempF, kept.forecast.periods.length, kept.alerts.length, kept.discussion.keyMessages.length], [41, 8, 3, 3]);
+});
+
+test('refreshWeather stores once and skips a fresh cache', async () => {
+  let stored = null;
+  const db = { prepare: (sql) => ({ bind: (...args) => ({
+    first: async () => (stored ? { data: stored, fetched_at: '' } : null),
+    run: async () => { if (/INSERT INTO weather_cache/.test(sql)) stored = args[1]; return {}; },
+  }) }) };
+  let n = 0;
+  const fetcher = async (url) => { n += 1; if (url === BOSTON.forecast) return FORECAST; if (url === BOSTON.alerts) return ALERTS; throw new Error('x'); };
+  await refreshWeather(db, { fetcher });
+  assert.ok(stored);
+  const before = n;
+  await refreshWeather(db, { fetcher });
+  assert.equal(n, before, 'fresh cache: no NWS calls');
+});
+
+test('home box shows now, the next days, the Boston alert strip and help links', () => {
+  const w = { fetchedAt: '2026-12-22T01:30:00.000Z', current: normalizeObservation(OBS), forecast: normalizeForecast(FORECAST), alerts: normalizeAlerts(ALERTS) };
+  const box = weatherBox(w, 'America/New_York');
+  assert.match(box, /Boston weather/);
+  assert.match(box, /41°/);
+  assert.match(box, /Flood Watch<\/strong> for Boston/);
+  assert.match(box, /href="\/weather"/);
+  assert.match(box, /National Weather Service/);
+  assert.ok(!/High Wind Warning/.test(box), 'Cape alerts are not shown as Boston alerts');
+  assert.equal(alertStrip({ alerts: [] }, 'America/New_York'), '');
+  assert.equal(weatherBox(null, 'America/New_York'), '');
+  const evil = { ...w, current: { ...w.current, text: '<script>x</script>' } };
+  assert.ok(!weatherBox(evil, 'America/New_York').includes('<script>x'));
+});
