@@ -181,7 +181,17 @@ export async function weeklyVideo(db, fetcher = fetch) {
   try {
     if ((await fetcher(still('maxresdefault'), { method: 'HEAD' })).ok) image = still('maxresdefault');
   } catch (e) { console.error('weekly video still', e.message); }
-  return { title: v.title, channel: v.channel, image, href: '/section/i-am-jane-doe', label: 'I Am Jane Doe TV' };
+  return { title: v.title, channel: v.channel, image, href: '/section/i-am-jane-doe', label: 'I Am Jane Doe TV · The Cornell case' };
+}
+
+/** Headline for the subject line: at most `max` characters, cut at the last comma or semicolon, else at a word with "…". */
+export function subjectHeadline(headline, max = 60) {
+  const h = String(headline || '').trim();
+  if (h.length <= max) return h;
+  const head = h.slice(0, max + 1);
+  const at = Math.max(head.lastIndexOf(', '), head.lastIndexOf('; '));
+  if (at >= 25) return head.slice(0, at);
+  return `${head.slice(0, head.lastIndexOf(' ')).replace(/[\s,;:.–—-]+$/, '')}…`;
 }
 
 const abs = (base, u) => (/^https?:\/\//i.test(u || '') ? u : `${base}${u && u.startsWith('/') ? '' : '/'}${u || ''}`);
@@ -292,7 +302,7 @@ export function weeklyEmailHtml(site, content, sub, now = new Date()) {
       <div>Copyright © ${now.getUTCFullYear()} ${esc(site.name)}, ${esc(site.tagline || 'a GetServices.ai publication')}. All rights reserved.</div></td></tr>
   </table>`;
 
-  const subject = lead ? `${WEEKLY_NAME}: ${lead.headline}` : `${WEEKLY_NAME}: the week’s top stories`;
+  const subject = lead ? `${WEEKLY_NAME}: ${subjectHeadline(short(lead))}` : `${WEEKLY_NAME}: the week’s top stories`;
   return { subject, unsub, html: `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>@media (max-width:620px){.wrap{width:100%!important}.thumb-cell{width:120px!important}.thumb{width:120px!important;height:84px!important}}</style></head><body style="margin:0;background:#f3f5f6">
     <table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center"><table class="wrap" width="600" cellpadding="0" cellspacing="0" style="background:#fff;padding:24px;max-width:600px">
     ${parts.join('\n')}
