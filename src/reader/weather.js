@@ -1,7 +1,7 @@
 // Weather on the reader site: the home-page box and the /weather page.
 // Data: National Weather Service (src/weather.js). No ads, products or partner offers here.
 import { esc, html, formatDateTime, formatClock, localDate } from '../util.js';
-import { LINKS, bostonAlerts, getWeather } from '../weather.js';
+import { LINKS, bostonAlerts, getWeather, groupAlerts, nextPrecip } from '../weather.js';
 import { layout, loadChrome } from './layout.js';
 import { SITE, storyCard, emptyState } from './components.js';
 
@@ -63,15 +63,64 @@ export function weatherBox(w, tz) {
   </section>`;
 }
 
-function alertCard(a, tz) {
+/** One card per kind of alert; places with different times are listed inside it, Boston's first. */
+export function alertCard(g, tz) {
   const paras = (t) => esc(t).split(/\n{2,}/).map((p) => `<p>${p.replace(/\n/g, ' ')}</p>`).join('');
-  return `<article class="wx-alert wx-${esc(a.kind)}${a.boston ? ' wx-boston' : ''}">
-    <p class="wx-alert-kind">${esc(KIND_LABEL[a.kind] || 'Alert')}${a.boston ? ' · Includes Boston' : ''}</p>
-    <h3>${esc(a.event)}</h3>
-    <p class="wx-alert-when">${esc(alertWindow(a, tz))}</p>
-    <p class="wx-alert-areas"><strong>Areas:</strong> ${esc(a.areas.join(', '))}</p>
-    ${a.description || a.instruction ? `<details><summary>Details and what to do</summary>${paras(a.description)}${a.instruction ? `<h4>What to do</h4>${paras(a.instruction)}` : ''}</details>` : ''}
+  const many = g.parts.length > 1;
+  const details = g.parts.filter((a) => a.description || a.instruction);
+  return `<article class="wx-alert wx-${esc(g.kind)}${g.boston ? ' wx-boston' : ''}">
+    <p class="wx-alert-kind">${esc(KIND_LABEL[g.kind] || 'Alert')}${g.boston ? ' · Includes Boston' : ''}</p>
+    <h3>${esc(g.event)}</h3>
+    ${g.parts.map((a) => `<p class="wx-alert-when"><strong>${a.boston && many ? 'Boston area: ' : ''}${esc(alertWindow(a, tz))}</strong></p>
+    <p class="wx-alert-areas">${esc(a.areas.join(', '))}</p>`).join('')}
+    ${g.otherStates ? '<p class="wx-help">Also covers parts of nearby states.</p>' : ''}
+    ${details.length ? `<details><summary>Details and what to do</summary>${details.map((a) => `${details.length > 1 ? `<p class="wx-alert-more">${esc(a.boston ? 'Boston area' : a.areas.slice(0, 3).join(', '))}${!a.boston && a.areas.length > 3 ? ' and nearby' : ''}</p>` : ''}${paras(a.description)}${a.instruction ? `<h4>What to do</h4>${paras(a.instruction)}` : ''}`).join('')}</details>` : ''}
   </article>`;
+}
+
+/** Interactive radar: the past two hours, now, and the forecast up to 48 hours ahead (public/js/radar.js). */
+export function radarSection(w, tz) {
+  const next = nextPrecip(w?.forecast);
+  const picture = (attr) => `<a href="${esc(LINKS.radar)}" target="_blank" rel="noopener"><img class="wx-radar" ${attr}="${esc(LINKS.radarImage)}" alt="National Weather Service radar loop for southern New England from the Boston (KBOX) radar" width="600" height="550"></a>`;
+  const swatch = (colors) => `<i style="background:linear-gradient(90deg,${colors})"></i>`;
+  return `<section class="wx-radar-sec" aria-labelledby="wx-radar-h">
+    <h2 class="row-title" id="wx-radar-h">Live and future radar</h2>
+    <div id="wx-radar" data-tz="${esc(tz)}" data-mode="past">
+      <div class="wx-radar-live">
+        <p class="wx-radar-status" role="status"></p>
+        ${next ? `<p class="wx-radar-next"><strong>Next chance of rain or snow in Boston:</strong> ${esc(next.name)}, ${esc(next.pop)}% (National Weather Service forecast).</p>` : ''}
+        <div class="wx-map" role="region" aria-label="Radar map of New England"></div>
+        <div class="wx-radar-bar">
+          <button type="button" class="wx-play" aria-label="Play the radar" disabled>Play</button>
+          <button type="button" class="wx-now-btn" disabled>Now</button>
+          <p class="wx-radar-when"><span class="wx-mode">Live</span><span class="wx-time">Loading radar…</span></p>
+          <div class="wx-scrub">
+            <input class="wx-range" type="range" min="0" max="1" value="0" step="1" aria-label="Radar time" disabled>
+            <p class="wx-range-ends"><span>2 hours ago</span><span class="wx-range-end"></span></p>
+          </div>
+        </div>
+        <ul class="wx-legend wx-legend-past" aria-label="Radar colors">
+          <li>${swatch('#808cb0,#4a64a0')}Very light</li>
+          <li>${swatch('#5fc8d8,#11d518,#095e09')}Light to moderate</li>
+          <li>${swatch('#ffe200,#ff8000')}Heavy</li>
+          <li>${swatch('#ff0000,#710000')}Very heavy or hail</li>
+        </ul>
+        <ul class="wx-legend wx-legend-forecast" aria-label="Forecast colors">
+          <li>${swatch('#d6efd0,#31984f,#00441b,#ffc000')}Rain</li>
+          <li>${swatch('#b5dcea,#2b8cbe,#083a7a')}Snow</li>
+          <li>${swatch('#fde0d2,#ef3b2c,#67000d')}Freezing rain</li>
+          <li>${swatch('#dadaeb,#807dba,#3f007d')}Sleet</li>
+        </ul>
+        <p class="wx-help"><strong>How to use it:</strong> press Play or drag the slider. The white part of the bar is real radar from the past two hours. The blue part is a forecast from a NOAA computer model, updated through the day; timing and place can change, so follow the alerts below. Use + and − to zoom. <a href="${esc(LINKS.radar)}" target="_blank" rel="noopener">Full NWS radar</a></p>
+      </div>
+      <div class="wx-radar-fallback">${picture('data-src')}
+        <p class="wx-help">Loop from the NWS radar in Taunton, Mass. A blank map means no rain or snow is showing. <a href="${esc(LINKS.radar)}" target="_blank" rel="noopener">Open the interactive radar</a></p></div>
+      <noscript><style>.wx-radar-live{display:none}</style>${picture('src')}</noscript>
+    </div>
+    <link rel="stylesheet" href="/vendor/leaflet/leaflet.css?v=1.9.4">
+    <script src="/vendor/leaflet/leaflet.js?v=1.9.4" defer></script>
+    <script src="/js/radar.js?v=1" defer></script>
+  </section>`;
 }
 
 /** /weather: alerts, weather systems, 7-day forecast, radar and weather news. */
@@ -98,13 +147,14 @@ export async function weatherPage(env, ctx = null) {
   <div class="page-head"><h1>Boston Weather</h1>
     <p class="page-sub">Alerts, the week's forecast and weather news for Boston and Massachusetts, from the National Weather Service office in Norton, Mass.${w?.fetchedAt ? ` Updated ${esc(formatDateTime(w.fetchedAt, tz))}; refreshed about every 15 minutes.` : ''}</p></div>
   ${alertStrip(w, tz, { link: false })}
+  ${radarSection(w, tz)}
   <div class="wx-page">
     <div class="wx-main">
       <section class="wx-sec" id="alerts" aria-labelledby="wx-alerts-h">
         <h2 class="row-title" id="wx-alerts-h">Weather alerts in Massachusetts</h2>
         <p class="wx-help">A <strong>warning</strong> means dangerous weather is happening or about to: act now. A <strong>watch</strong> means it could happen: get ready. An <strong>advisory</strong> means weather that is a nuisance but can still be risky. <a href="https://www.weather.gov/safety/" target="_blank" rel="noopener">NWS safety tips</a></p>
         ${!w ? emptyState('Weather alerts could not be loaded just now. Check the National Weather Service directly.', `<p><a class="button" href="${esc(LINKS.alerts)}" target="_blank" rel="noopener">Massachusetts alerts at weather.gov</a></p>`)
-          : alerts.length ? alerts.map((a) => alertCard(a, tz)).join('')
+          : alerts.length ? groupAlerts(alerts).map((g) => alertCard(g, tz)).join('')
           : `<p class="wx-none">No weather alerts are in effect for Massachusetts right now.</p>`}
       </section>
 
@@ -135,11 +185,6 @@ export async function weatherPage(env, ctx = null) {
     </div>
 
     <aside class="wx-rail">
-      <section class="wx-sec" aria-labelledby="wx-radar-h">
-        <h2 class="col-label" id="wx-radar-h">Radar</h2>
-        <a href="${esc(LINKS.radar)}" target="_blank" rel="noopener"><img class="wx-radar" src="${esc(LINKS.radarImage)}" alt="Live National Weather Service radar loop for southern New England from the Boston (KBOX) radar" width="600" height="550" loading="lazy" decoding="async"></a>
-        <p class="wx-help">Live loop from the NWS radar in Taunton, Mass. Green and blue show light rain or snow; orange and red show heavy rain. <a href="${esc(LINKS.radar)}" target="_blank" rel="noopener">Open the interactive radar</a></p>
-      </section>
       <section class="wx-sec wx-links" aria-labelledby="wx-links-h">
         <h2 class="col-label" id="wx-links-h">Helpful links</h2>
         <ul>

@@ -100,7 +100,11 @@ export function normalizeAlerts(json, zones = BOSTON.zones, county = BOSTON.coun
     if (seen.has(dedupe)) continue;
     seen.add(dedupe);
     const ugc = p.geocode?.UGC || [];
-    const areas = String(p.areaDesc || '').split(/;\s*/).filter(Boolean);
+    const allAreas = String(p.areaDesc || '').split(/;\s*/).filter(Boolean);
+    // The NWS lists areas and their codes in the same order; codes that start with MA are in Massachusetts.
+    // An alert often runs into nearby states: readers see the Massachusetts areas and a note about the rest.
+    const inState = allAreas.length === ugc.length ? allAreas.filter((_, i) => String(ugc[i]).startsWith('MA')) : [];
+    const areas = inState.length ? inState : allAreas;
     const boston = ugc.some((z) => zones.includes(z)) || areas.some((a) => new RegExp(`\\b${county}\\b`, 'i').test(a));
     list.push({
       id: p.id || f.id || dedupe,
@@ -109,6 +113,7 @@ export function normalizeAlerts(json, zones = BOSTON.zones, county = BOSTON.coun
       severity: p.severity || 'Unknown',
       headline: p.headline || '',
       areas,
+      otherStates: areas.length < allAreas.length,
       boston,
       onset: p.onset || p.effective || null,
       ends: p.ends || p.expires || null,
@@ -118,6 +123,24 @@ export function normalizeAlerts(json, zones = BOSTON.zones, county = BOSTON.coun
     });
   }
   return list.sort((a, b) => (b.boston - a.boston) || (KIND_RANK[b.kind] - KIND_RANK[a.kind]) || ((SEVERITY[b.severity] || 0) - (SEVERITY[a.severity] || 0)) || String(a.onset).localeCompare(String(b.onset)));
+}
+
+/** One entry per kind of alert (e.g. Flood Watch), in the same order, with each area and time window inside it. */
+export function groupAlerts(alerts = []) {
+  const groups = new Map();
+  for (const a of alerts) {
+    if (!groups.has(a.event)) groups.set(a.event, { event: a.event, kind: a.kind, boston: false, otherStates: false, parts: [] });
+    const g = groups.get(a.event);
+    g.boston = g.boston || a.boston;
+    g.otherStates = g.otherStates || !!a.otherStates;
+    g.parts.push(a);
+  }
+  return [...groups.values()];
+}
+
+/** The first forecast period with a real chance (30% or more) of rain or snow that has not ended. */
+export function nextPrecip(forecast, now = Date.now()) {
+  return (forecast?.periods || []).find((p) => (p.pop || 0) >= 30 && Date.parse(p.start) + 12 * 3600000 > now) || null;
 }
 
 /** Warnings and watches that cover Boston: these show as the red strip on the home page. */
