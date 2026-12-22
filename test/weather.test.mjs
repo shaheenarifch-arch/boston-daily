@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeObservation, normalizeForecast, normalizeAlerts, bostonAlerts, parseDiscussion, fetchWeather, refreshWeather, BOSTON } from '../src/weather.js';
-import { weatherBox, alertStrip } from '../src/reader/weather.js';
+import { normalizeObservation, normalizeForecast, normalizeAlerts, bostonAlerts, parseDiscussion, fetchWeather, refreshWeather, groupAlerts, nextPrecip, BOSTON } from '../src/weather.js';
+import { weatherBox, alertStrip, alertCard, radarSection } from '../src/reader/weather.js';
 
 // Shapes copied from live api.weather.gov responses on Dec. 21, 2026.
 const future = (h) => new Date(Date.now() + h * 3600000).toISOString();
@@ -103,4 +103,32 @@ test('home box shows now, the next days, the Boston alert strip and help links',
   assert.equal(weatherBox(null, 'America/New_York'), '');
   const evil = { ...w, current: { ...w.current, text: '<script>x</script>' } };
   assert.ok(!weatherBox(evil, 'America/New_York').includes('<script>x'));
+});
+
+test('alerts list only Massachusetts areas and group repeats of the same alert', () => {
+  const a = normalizeAlerts({ features: [
+    alert('Flood Watch', 'Northern Litchfield; Northern Berkshire; Western Ulster', ['CTZ001', 'MAZ001', 'NYZ057'], { ends: future(55) }),
+    alert('Flood Watch', 'Suffolk; Newport', ['MAZ015', 'RIZ007']),
+    alert('High Wind Watch', 'Barnstable; Block Island', ['MAZ022', 'RIZ008']),
+  ] });
+  assert.deepEqual(a.map((x) => x.areas), [['Suffolk'], ['Northern Berkshire'], ['Barnstable']]);
+  const g = groupAlerts(a);
+  assert.deepEqual(g.map((x) => [x.event, x.parts.length, x.boston]), [['Flood Watch', 2, true], ['High Wind Watch', 1, false]]);
+  const card = alertCard(g[0], 'America/New_York');
+  assert.equal(card.match(/<h3>/g).length, 1);
+  assert.match(card, /Boston area: from/);
+  assert.match(card, /Also covers parts of nearby states/);
+  assert.ok(!/Litchfield|Ulster|Newport/.test(card));
+  assert.ok(card.indexOf('Suffolk') < card.indexOf('Northern Berkshire'));
+  // If areas and codes do not line up, show every area rather than hide one.
+  assert.deepEqual(normalizeAlerts({ features: [alert('Flood Watch', 'Suffolk; Newport', ['MAZ015'])] })[0].areas, ['Suffolk', 'Newport']);
+});
+
+test('radar section: next chance of rain, controls, legend and a fallback picture', () => {
+  const f = normalizeForecast(FORECAST);
+  assert.equal(nextPrecip(f).name, 'Wednesday Night');
+  assert.equal(nextPrecip({ periods: [] }), null);
+  const html = radarSection({ forecast: f }, 'America/New_York');
+  for (const re of [/Wednesday Night, 70%/, /class="wx-play"/, /type="range"/, /Freezing rain/, /\/js\/radar\.js/, /KBOX_loop\.gif/, /<noscript>/]) assert.match(html, re);
+  assert.match(radarSection(null, 'America/New_York'), /wx-map/);
 });

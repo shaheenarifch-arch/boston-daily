@@ -159,6 +159,7 @@ import d20261222hidefashtronix from './2026-12-22-hide-fashtronix.sql';
 import d20261222 from './2026-12-22.sql';
 import d20261222local from './2026-12-22-local.sql';
 import d20261222towns from './2026-12-22-towns.sql';
+import d20261222floodwatchphoto from './2026-12-22-flood-watch-photo.sql';
 
 export const CONTENT_PACKAGES = [
   ['2026-10-17', d20261017],
@@ -318,4 +319,5 @@ export const CONTENT_PACKAGES = [
   ['2026-12-22', d20261222],
   ['2026-12-22-local', d20261222local],
   ['2026-12-22-towns', d20261222towns],
+  ['2026-12-22-flood-watch-photo', d20261222floodwatchphoto],
 ];
