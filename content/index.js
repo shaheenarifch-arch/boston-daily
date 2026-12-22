@@ -153,6 +153,7 @@ import d20261221local from './2026-12-21-local.sql';
 import d20261221towns from './2026-12-21-towns.sql';
 import d20261221heatingphoto from './2026-12-21-heating-photo.sql';
 import d20261221mergerepeats from './2026-12-21-merge-repeats.sql';
+import d20261222evening from './2026-12-22-evening.sql';
 
 export const CONTENT_PACKAGES = [
   ['2026-10-17', d20261017],
@@ -306,4 +307,5 @@ export const CONTENT_PACKAGES = [
   ['2026-12-21-towns', d20261221towns],
   ['2026-12-21-heating-photo', d20261221heatingphoto],
   ['2026-12-21-merge-repeats', d20261221mergerepeats],
+  ['2026-12-22-evening', d20261222evening],
 ];
