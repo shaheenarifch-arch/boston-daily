@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pickWeekly, weeklyEmailHtml, weeklyVideo } from '../src/newsletter.js';
+import { pickWeekly, weeklyEmailHtml, weeklyVideo, subjectHeadline } from '../src/newsletter.js';
 
 // Shaped like the Dec 20, 2026 weekly that went out with four overlapping "What's on" guides.
 const s = (slug, headline, section_slug, parent_slug, extra = {}) => ({
@@ -47,7 +47,7 @@ test('email has editor note, lead photo, sections, community box, subscribe and 
   const site = { name: 'Boston Daily', url: 'https://bostondaily.us', tz: 'America/New_York', editorName: 'Shaheen Arif', editorEmail: 'editor@bostondaily.us', mailingAddress: '' };
   const w = { ...pickWeekly(ROWS), pick: { name: 'BusinessBuy', desc: 'x', image: 'https://businessbuy.site/a.webp', href: 'https://businessbuy.site/', cta: 'Visit' } };
   const m = weeklyEmailHtml(site, w, { token: 'tok', email: 'reader@example.com' }, new Date('2026-12-20T15:00:00Z'));
-  assert.match(m.subject, /^The Boston Week: Boston How-To/);
+  assert.equal(m.subject, 'The Boston Week: Boston How-To: Getting help with heating bills this winter');
   assert.match(m.html, /Shaheen Arif<\/div><div[^>]*>Editor, Boston Daily/);
   assert.match(m.html, /\/img\/shaheen-arif\.jpg/);
   assert.match(m.html, /https:\/\/img\/heat\.jpg/);
@@ -75,6 +75,16 @@ test('video block shows a still, names the channel and links to our page; no cli
   assert.match(video.image, /abc123\/mqdefault\.jpg$/);
   assert.equal(await weeklyVideo(db([])), null);
   const m = weeklyEmailHtml(site, { ...pickWeekly(ROWS), video }, { token: 't' });
-  for (const h of ['>Video<', 'Report by NBC News', '/section/i-am-jane-doe?utm', ' Watch</a>']) assert.ok(m.html.includes(h), h);
+  for (const h of ['>Video<', 'Report by NBC News', 'The Cornell case', '/section/i-am-jane-doe?utm', ' Watch</a>']) assert.ok(m.html.includes(h), h);
   assert.ok(!weeklyEmailHtml(site, pickWeekly(ROWS), { token: 't' }).html.includes('>Video<'));
+});
+
+test('subject drops the section name and stays short', () => {
+  const site = { name: 'Boston Daily', url: 'https://bostondaily.us', tz: 'America/New_York', editorName: 'E', editorEmail: 'e@x.us' };
+  const lead = { ...ROWS[0], section_name: 'Boston How-To', headline: 'Boston How-To: Getting help with heating bills this winter, including the new $680 oil benefit' };
+  const m = weeklyEmailHtml(site, { lead, events: null, local: [], beyond: [] }, { token: 't' });
+  assert.equal(m.subject, 'The Boston Week: Getting help with heating bills this winter');
+  assert.equal(subjectHeadline('Short headline'), 'Short headline');
+  const cut = subjectHeadline('City Watchdog Says Bidding Mistakes Added $1.16 Million to a Boston Schools Food Contract. Wu Disputes It');
+  assert.ok(cut.endsWith('…') && cut.length <= 61, cut);
 });
