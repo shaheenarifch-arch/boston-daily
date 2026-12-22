@@ -8,6 +8,8 @@ import { localDate } from './util.js';
 import { buildEdition } from './editions.js';
 import { checkProductLinks, checkBusinessHealth, checkStoryImages, requeueStoryImageChecks } from './maintenance.js';
 import { ensureDatabase } from './bootstrap.js';
+import { refreshWeather } from './weather.js';
+import { weatherPage } from './reader/weather.js';
 import { verificationFile } from './gsc.js';
 import { recordVisit, isReaderClick, loginLocked, recordLoginFailure } from './analytics.js';
 import { subscribe, unsubscribe, newslettersPage, sendNewsletter } from './newsletter.js';
@@ -29,7 +31,7 @@ const GOOGLE_VERIFICATION = new Set(['/google3a5b0bc815cd2f55.html', '/google77d
 // which is what returned 500s under load. New or edited stories can take up to EDGE_TTL to show.
 // How the Cache API works: https://developers.cloudflare.com/workers/runtime-apis/cache/
 const EDGE_TTL = 300;
-const CACHEABLE = [/^\/$/, /^\/editions$/, /^\/edition\/\d{4}-\d{2}-\d{2}\/?$/, /^\/section\/[a-z0-9-]+\/?$/, /^\/story\/[a-z0-9-]+\/?$/];
+const CACHEABLE = [/^\/$/, /^\/weather\/?$/, /^\/editions$/, /^\/edition\/\d{4}-\d{2}-\d{2}\/?$/, /^\/section\/[a-z0-9-]+\/?$/, /^\/story\/[a-z0-9-]+\/?$/];
 // Ad/analytics tags don't change the page, so they share one cached copy. Any other query (e.g. ?comment=) skips the cache.
 const IGNORED_PARAMS = /^(utm_[a-z]+|fbclid|gclid|msclkid|ref)$/i;
 
@@ -167,6 +169,9 @@ const worker = {
       // ── Reader site ──
       if (pathname === '/') return await homePage(env);
       if (pathname === '/editions') return await editionsArchive(env);
+      if (pathname === '/weather' || pathname === '/weather/') return await weatherPage(env, ctx);
+      // The Weather section's own address opens the weather page.
+      if (pathname === '/section/weather' || pathname === '/section/weather/') return Response.redirect(`${url.origin}/weather`, 301);
       let m;
       if ((m = pathname.match(/^\/edition\/(\d{4}-\d{2}-\d{2})\/?$/))) return await homePage(env, m[1]);
       if ((m = pathname.match(/^\/section\/([a-z0-9-]+)\/?$/))) return await sectionPage(env, m[1], ctx, url);
@@ -216,6 +221,8 @@ const worker = {
     if (event.cron === '*/5 * * * *') {
       // After publishing, guest authors whose story just went live get their "your post is live" email.
       ctx.waitUntil(publishDueScheduled(env.DB).then(() => guestLiveSweep(env)).then(() => checkStoryImages(env.DB, 12)));
+      // Boston weather (National Weather Service): refreshed when the cached copy is 15+ minutes old.
+      ctx.waitUntil(refreshWeather(env.DB).catch((err) => console.error('weather refresh', err)));
       return;
     }
     // Daily: build and publish today's edition, then routine link and health checks.
