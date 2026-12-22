@@ -12,6 +12,8 @@ import { SECTION_PICKS, sectionPicks, sectionPicksProducts } from '../section-pi
 import { flowerCarousel, flowerDeliveryRailAd } from './flower-carousel.js';
 import { getServicesRailAd } from './getservices-rail-ad.js';
 import { amazonPicks } from './amazon-picks.js';
+import { weatherBox } from './weather.js';
+import { readWeather } from '../weather.js';
 import { movedTo } from '../redirects.js';
 import { publishedGuides, guidesBox, relatedGuides, relatedGuidesBox } from './guides.js';
 import { printfulCard, printfulRailAd } from './printful.js';
@@ -331,11 +333,15 @@ export async function homePage(env, editionDate = null) {
       </div>`).join('')}</div>
     </section>` : '');
 
+  // Boston weather fills the space under the lead and Top stories, beside the rail (today's front page only).
+  // Read from the cache only (the five-minute job keeps it fresh), so the front page never waits on the NWS.
+  const weather = editionDate ? '' : weatherBox(await readWeather(db).catch(() => null), site.tz);
   const body = `
   ${heading}
-  <section class="front-grid">
+  <section class="front-grid${weather ? ' has-weather' : ''}">
     <div class="fg-a">${colA}</div>
     <div class="fg-b">${colB}</div>
+    ${weather ? `<div class="fg-w">${weather}</div>` : ''}
     <aside class="fg-c">${colC}</aside>
   </section>
   ${editionDate ? '' : guidesBox(await publishedGuides(db, localDate(new Date(), site.tz)))}
@@ -1125,7 +1131,7 @@ ${results.map((s) => `<url><loc>${xmlEsc(base)}/story/${xmlEsc(s.slug)}</loc><ne
       WHERE st.status IN ${PUBLIC} AND (st.section_slug = sec.slug OR ch.parent_slug = sec.slug OR st.type = sec.slug))`).all(),
     env.DB.prepare("SELECT slug FROM businesses WHERE status = 'active' AND (health_ok IS NULL OR health_ok = 1)").all(),
   ]);
-  const urls = ['/', '/editions', '/shop', '/businesses', '/courses', '/advertise', '/write-for-us', '/standards', '/editor', '/corrections', '/privacy', '/terms', '/contact',
+  const urls = ['/', '/weather', '/editions', '/shop', '/businesses', '/courses', '/advertise', '/write-for-us', '/standards', '/editor', '/corrections', '/privacy', '/terms', '/contact',
     ...sections.map((s) => `/section/${s.slug}`), ...biz.map((b) => `/businesses/${b.slug}`)];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
