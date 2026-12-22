@@ -20,7 +20,7 @@
 
   const map = L.map($('.wx-map'), {
     center: [42.2, -71.6], zoom: 7, minZoom: 5, maxZoom: 9, zoomSnap: 1, fadeAnimation: false,
-    maxBounds: [[36.5, -83.5], [48.8, -63.5]], maxBoundsViscosity: 0.8,
+    maxBounds: [[33, -90], [51, -56]], maxBoundsViscosity: 0.8,
     scrollWheelZoom: false, dragging: !L.Browser.mobile, // one finger keeps scrolling the page; two fingers move the map
   });
   map.attributionControl.setPrefix(false);
@@ -83,6 +83,9 @@
       const run = short && at - short <= 18 * HOUR ? short : long && at - long <= 48 * HOUR ? long : 0;
       if (run) out.push({ at, kind: 'forecast', run, minute: String((at - run) / MIN).padStart(4, '0') });
     }
+    // Always finish on the model's last hour, so readers see as far ahead as it goes.
+    const end = long + 48 * HOUR;
+    if (long && end > start && out.length && out[out.length - 1].at < end) out.push({ at: end, kind: 'forecast', run: long, minute: '2880' });
     return out;
   }
 

@@ -71,7 +71,7 @@ export function alertCard(g, tz) {
   return `<article class="wx-alert wx-${esc(g.kind)}${g.boston ? ' wx-boston' : ''}">
     <p class="wx-alert-kind">${esc(KIND_LABEL[g.kind] || 'Alert')}${g.boston ? ' · Includes Boston' : ''}</p>
     <h3>${esc(g.event)}</h3>
-    ${g.parts.map((a) => `<p class="wx-alert-when"><strong>${a.boston && many ? 'Boston area: ' : ''}${esc(alertWindow(a, tz))}</strong></p>
+    ${g.parts.map((a) => `<p class="wx-alert-when"><strong>${a.boston && many ? 'Boston area: ' : ''}${esc(a.boston && many ? alertWindow(a, tz) : alertWindow(a, tz).replace(/^./, (x) => x.toUpperCase()))}</strong></p>
     <p class="wx-alert-areas">${esc(a.areas.join(', '))}</p>`).join('')}
     ${g.otherStates ? '<p class="wx-help">Also covers parts of nearby states.</p>' : ''}
     ${details.length ? `<details><summary>Details and what to do</summary>${details.map((a) => `${details.length > 1 ? `<p class="wx-alert-more">${esc(a.boston ? 'Boston area' : a.areas.slice(0, 3).join(', '))}${!a.boston && a.areas.length > 3 ? ' and nearby' : ''}</p>` : ''}${paras(a.description)}${a.instruction ? `<h4>What to do</h4>${paras(a.instruction)}` : ''}`).join('')}</details>` : ''}
