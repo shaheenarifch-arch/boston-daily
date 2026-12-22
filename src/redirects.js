@@ -9,6 +9,7 @@ export const MOVED = {
   'nvidia-board-reinstates-jensen-huang-ceo-eleven-days-after-resignation': story('nvidia-reinstates-jensen-huang-ceo-after-trump-intervention'),
   'supreme-court-rnc-v-mi-familia-vota-arizona-proof-of-citizenship-voting-law-argument-december-8-2026': story('supreme-court-rnc-v-mi-familia-vota-argument-december-8-2026-arizona-proof-of-citizenship-voter-rolls-justices-split'),
   'trump-5000-dividend-checks-midterms-cost-congress': story('trump-5000-checks-promise-cost-congress-explainer'),
+  'house-vote-ai-chip-export-controls-china-december-21-2026-overwatch-chip-security-match-act': story('house-passes-export-controls-modernization-act-331-0-december-21-2026-ai-chips-china-trump-desk'),
 };
 export const EVENTS_HOME = '/section/boston-events';
 
