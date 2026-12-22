@@ -156,6 +156,9 @@ import d20261221mergerepeats from './2026-12-21-merge-repeats.sql';
 import d20261222evening from './2026-12-22-evening.sql';
 import d20261222archivechippreview from './2026-12-22-archive-chip-preview.sql';
 import d20261222hidefashtronix from './2026-12-22-hide-fashtronix.sql';
+import d20261222 from './2026-12-22.sql';
+import d20261222local from './2026-12-22-local.sql';
+import d20261222towns from './2026-12-22-towns.sql';
 
 export const CONTENT_PACKAGES = [
   ['2026-10-17', d20261017],
@@ -312,4 +315,7 @@ export const CONTENT_PACKAGES = [
   ['2026-12-22-evening', d20261222evening],
   ['2026-12-22-archive-chip-preview', d20261222archivechippreview],
   ['2026-12-22-hide-fashtronix', d20261222hidefashtronix],
+  ['2026-12-22', d20261222],
+  ['2026-12-22-local', d20261222local],
+  ['2026-12-22-towns', d20261222towns],
 ];
