@@ -16,6 +16,9 @@ test('forwarding goes to one kept page, never in a chain', () => {
   assert.equal(movedTo('constructor'), null);
   const sql = readFileSync(new URL('../content/2026-12-21-merge-repeats.sql', import.meta.url), 'utf8');
   for (const old of Object.keys(MOVED)) assert.ok(sql.includes(`slug = '${old}'`), old);
+  // The update only runs if it is listed in content/index.js.
+  const index = readFileSync(new URL('../content/index.js', import.meta.url), 'utf8');
+  assert.match(index, /\['2026-12-21-merge-repeats', d20261221mergerepeats\]/);
 });
 test('only lists that have ended are archived', async () => {
   const slugs = ['boston-events-december-14-20-2026-a', 'whats-on-in-boston-december-15-to-21-2026-b', 'boston-event-review'];
