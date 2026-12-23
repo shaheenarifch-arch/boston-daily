@@ -9,6 +9,7 @@ import {
 } from './lifecycle.js';
 import { buildEdition, curateEdition } from './editions.js';
 import { visitorStats } from './analytics.js';
+import { shopClickStats } from './shop-clicks.js';
 import { searchConsoleReport, connectSearchConsole } from './gsc.js';
 import { checkProductLinks, checkBusinessHealth, checkStoryImages } from './maintenance.js';
 import { pageContext, selectOffers, cachedCandidates, clearOfferCache } from './offers.js';
@@ -76,6 +77,8 @@ export async function handleAdmin(request, env, url, editor) {
         MAX(created_at) AS latest FROM site_subscribers GROUP BY site ORDER BY active DESC`).all();
       return json({ ok: true, sites: results });
     }
+    // ── Taps on Amazon links on those websites, last 30 days ──
+    if (path === '/shop-clicks' && method === 'GET') return json({ ok: true, ...(await shopClickStats(db)) });
     if (path === '/site-subscribers.csv' && method === 'GET') {
       const site = url.searchParams.get('site');
       const q = site ? db.prepare('SELECT site, email, status, source_page, created_at FROM site_subscribers WHERE site = ? ORDER BY created_at').bind(site)

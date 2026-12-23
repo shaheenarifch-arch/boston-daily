@@ -163,6 +163,7 @@ async function renderLive() {
   const vs = await api('GET', '/visitors').catch(() => null);
   const gsc = await api('GET', '/search-console').catch(() => null);
   const ss = await api('GET', '/site-subscribers').catch(() => null);
+  const sk = await api('GET', '/shop-clicks').catch(() => null);
   const tile = (s) => `<a class="stage" href="#/stories?status=${s}" data-status="${s}">
       <span class="stage-n">${o.newsroom[s] || 0}</span><span class="stage-l">${esc(STAGE_LABEL[s])}</span></a>`;
   const ed = o.edition;
@@ -187,6 +188,9 @@ async function renderLive() {
     ${ss ? `<section class="panel"><h2 class="panel-title">Website newsletter sign-ups</h2>
       ${ss.sites.length ? `<div class="table-wrap"><table class="table"><thead><tr><th>Site</th><th>Active</th><th>Unsubscribed</th><th>Latest</th><th></th></tr></thead><tbody>${ss.sites.map((r) => `<tr><td>${esc(r.site)}</td><td>${esc(r.active || 0)}</td><td>${esc(r.unsubscribed || 0)}</td><td>${esc((r.latest || '').slice(0, 10))}</td><td><a href="#" data-site-csv="${esc(r.site)}">CSV</a></td></tr>`).join('')}</tbody></table></div>
       <p><a href="#" data-site-csv="">Download all sites (CSV)</a></p>` : '<p class="sub">No sign-ups from your other websites yet.</p>'}</section>` : ''}
+    ${sk ? `<section class="panel"><h2 class="panel-title">Amazon link taps on your websites</h2>
+      ${sk.rows.length ? `<div class="table-wrap"><table class="table"><thead><tr><th>Site</th><th>Where</th><th>Product</th><th>Taps</th><th>Latest</th></tr></thead><tbody>${sk.rows.map((r) => `<tr><td>${esc(r.site)}</td><td>${esc({ card: 'Product card', best: 'Best sellers button', bar: 'Phone bar' }[r.slot] || r.slot)}</td><td>${esc(r.item.replace(/-/g, ' '))}</td><td>${esc(r.taps)}</td><td>${esc(r.latest)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="sub">No taps counted yet.</p>'}
+      <p class="sub">Last 30 days. Counts taps in a real browser, without cookies or visitor details. Amazon counts clicks its own way, so its numbers will differ. For orders and earnings, open <a href="https://affiliate-program.amazon.com/home" target="_blank" rel="noopener">Amazon Associates</a>.</p></section>` : ''}
     <section class="panel">
       <h2 class="panel-title">Newsroom pipeline</h2>
       <div class="pipeline">${STAGES.map(tile).join('')}</div>
