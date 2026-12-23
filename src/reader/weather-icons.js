@@ -40,7 +40,7 @@ export function iconFor(text = '', day = true) {
 /** Decorative: the condition is always written out next to it, so screen readers skip the icon. */
 export function weatherIcon(text, day = true) {
   const name = iconFor(text, day);
-  return `<svg class="wi wi-${name}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${SHAPES[name]}</svg>`;
+  return `<svg class="wi" data-icon="${name}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${SHAPES[name]}</svg>`;
 }
 
 /** Whether the sun is up in Boston, from its height in the sky (accurate to a few minutes). */

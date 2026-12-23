@@ -151,6 +151,8 @@ test('weather icons match the NWS wording, day and night', () => {
   assert.equal(iconFor('Clear', false), 'moon');
   assert.equal(iconFor('Mostly Clear', false), 'partly-night');
   assert.match(weatherIcon('Rain'), /aria-hidden="true"/);
+  // Shape colors (.wi-rain, .wi-snow) must not land on the whole icon.
+  assert.match(weatherIcon('Rain'), /<svg class="wi" data-icon="rain"/);
   // Boston sunrise is about 7:10 a.m. and sunset about 4:16 p.m. on Dec. 22.
   assert.deepEqual(['07:00', '07:20', '16:05', '16:30'].map((t) => isDaylight(new Date(`2026-12-22T${t}:00-05:00`))), [false, true, true, false]);
 });
