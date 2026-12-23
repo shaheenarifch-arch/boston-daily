@@ -1,9 +1,10 @@
 // Weather on the reader site: the home-page box and the /weather page.
 // Data: National Weather Service (src/weather.js). No ads, products or partner offers here.
-import { esc, html, formatDateTime, formatClock, localDate } from '../util.js';
+import { esc, html, formatDateTime, formatClock } from '../util.js';
 import { LINKS, bostonAlerts, getWeather, groupAlerts, nextPrecip } from '../weather.js';
 import { layout, loadChrome } from './layout.js';
 import { SITE, storyCard, emptyState } from './components.js';
+import { isDaylight, weatherIcon } from './weather-icons.js';
 
 const PUBLIC = "('PUBLISHED','UPDATED','CORRECTED')";
 const deg = (f) => (f === null || f === undefined ? '–' : `${f}°`);
@@ -30,36 +31,57 @@ export function alertStrip(w, tz, { link = true } = {}) {
   </div>`;
 }
 
-/** The home-page weather box: now, the next periods, alerts and a link to /weather. */
+const DROP = '<svg class="wx-drop" viewBox="0 0 12 14" aria-hidden="true" focusable="false"><path d="M6 1C4 4 1.8 6.3 1.8 8.9a4.2 4.2 0 0 0 8.4 0C10.2 6.3 8 4 6 1Z"/></svg>';
+const popTag = (pop) => (pop === null || pop === undefined ? '' : `<span class="wx-pop${pop >= 50 ? ' wx-pop-high' : ''}">${DROP}${esc(pop)}%<span class="sr"> chance of rain or snow</span></span>`);
+
+/** The home-page weather box: now, the next two periods, the days ahead, alerts and a link to /weather. */
 export function weatherBox(w, tz) {
   if (!w || (!w.current && !w.forecast)) return '';
   const c = w.current;
   const periods = w.forecast?.periods || [];
-  // Today/Tonight first, then the next three daytime periods.
-  const first = periods.slice(0, 2);
-  const days = periods.slice(2).filter((p) => p.isDaytime).slice(0, 3);
-  const nights = Object.fromEntries(periods.filter((p) => !p.isDaytime).map((p) => [localDate(new Date(p.start), tz), p.tempF]));
+  const next = periods.slice(0, 2);
+  // The days ahead, each with its high and the low of the night that follows (the panel above has the first two periods).
+  const fmt = (iso, opts) => new Intl.DateTimeFormat('en-US', { timeZone: tz, ...opts }).format(new Date(iso));
+  const days = periods.map((p, i) => ({ ...p, low: periods[i + 1] && !periods[i + 1].isDaytime ? periods[i + 1].tempF : null }))
+    .filter((p, i) => p.isDaytime && i > 1).slice(0, 5);
+  const facts = c ? [
+    c.feelsF !== null && c.feelsF !== c.tempF ? ['Feels like', deg(c.feelsF)] : null,
+    c.windMph !== null ? ['Wind', c.windMph ? `${c.windDir} ${c.windMph} mph`.trim() : 'Calm'] : null,
+    c.gustMph ? ['Gusts', `${c.gustMph} mph`] : null,
+    c.humidity !== null && c.humidity !== undefined ? ['Humidity', `${c.humidity}%`] : null,
+  ].filter(Boolean) : [];
   return `<section class="wx-box" aria-labelledby="wx-h">
     <div class="wx-head">
       <h2 class="col-label" id="wx-h"><a href="/weather">Boston weather</a></h2>
       ${w.fetchedAt ? `<span class="wx-updated">Updated ${esc(formatClock(w.fetchedAt, tz))}</span>` : ''}
     </div>
-    ${alertStrip(w, tz)}
-    <div class="wx-grid">
-      ${c ? `<div class="wx-now">
-        <p class="wx-temp">${esc(deg(c.tempF))}<span>F</span></p>
-        <p class="wx-cond">${esc(c.text || 'Now')}</p>
-        <p class="wx-small">${c.feelsF !== null && c.feelsF !== c.tempF ? `Feels like ${esc(deg(c.feelsF))} · ` : ''}${c.windMph !== null ? `Wind ${esc(c.windDir)} ${esc(c.windMph)} mph${c.gustMph ? `, gusts ${esc(c.gustMph)}` : ''}` : ''}</p>
-        <p class="wx-small">At Logan Airport</p>
-      </div>` : ''}
-      <ul class="wx-periods">
-        ${first.map((p) => `<li><strong>${esc(p.name)}</strong> <span class="wx-pt">${esc(deg(p.tempF))}</span> <span>${esc(p.short)}${p.pop ? `, ${esc(p.pop)}% chance of rain or snow` : ''}</span></li>`).join('')}
-      </ul>
-      ${days.length ? `<ul class="wx-days">
-        ${days.map((p) => `<li><strong>${esc(p.name)}</strong><span class="wx-pt">${esc(deg(p.tempF))}${nights[localDate(new Date(p.start), tz)] !== undefined ? ` / ${esc(deg(nights[localDate(new Date(p.start), tz)]))}` : ''}</span><span>${esc(p.short)}</span>${p.pop ? `<span class="wx-pop">${esc(p.pop)}%</span>` : ''}</li>`).join('')}
-      </ul>` : ''}
+    <div class="wx-card">
+      ${alertStrip(w, tz)}
+      <div class="wx-hero">
+        ${c ? `<div class="wx-now">
+          <div class="wx-now-main">${weatherIcon(c.text, isDaylight())}
+            <p class="wx-temp">${esc(deg(c.tempF))}<span>F</span></p>
+            <div><p class="wx-cond">${esc(c.text || 'Now')}</p><p class="wx-small">Now at Logan Airport</p></div>
+          </div>
+          ${facts.length ? `<dl class="wx-facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
+        </div>` : ''}
+        ${next.length ? `<ul class="wx-next">
+          ${next.map((p) => `<li>${weatherIcon(p.short, p.isDaytime)}
+            <div><strong>${esc(p.name)}</strong><span>${esc(p.short)}</span></div>
+            <div class="wx-next-n"><span class="wx-pt">${p.isDaytime ? 'High' : 'Low'} ${esc(deg(p.tempF))}</span>${popTag(p.pop)}</div></li>`).join('')}
+        </ul>` : ''}
+      </div>
+      ${days.length ? `<ol class="wx-days" aria-label="Days ahead" tabindex="0">
+        ${days.map((p) => `<li>
+          <p class="wx-dname"><strong>${esc(fmt(p.start, { weekday: 'short' }))}</strong> <span>${esc(fmt(p.start, { month: 'short', day: 'numeric' }))}</span></p>
+          <p class="wx-hilo">${weatherIcon(p.short)}<strong><span class="sr">High </span>${esc(deg(p.tempF))}</strong>${p.low !== null ? ` <span><span class="sr">Low </span>${esc(deg(p.low))}</span>` : ''}</p>
+          <p class="wx-dcond">${esc(p.short)}</p>
+          ${popTag(p.pop)}
+        </li>`).join('')}
+      </ol>
+      <p class="wx-key-note">Bold is the day’s high, then the overnight low. ${DROP} is the chance of rain or snow.</p>` : ''}
     </div>
-    <p class="wx-foot"><a href="/weather">Full forecast, alerts and weather news →</a> <span>Source: <a href="${esc(LINKS.office)}" target="_blank" rel="noopener">National Weather Service, Boston/Norton</a></span></p>
+    <p class="wx-foot"><a href="/weather">Radar, full forecast and weather news →</a> <span>Source: <a href="${esc(LINKS.office)}" target="_blank" rel="noopener">National Weather Service, Boston/Norton</a></span></p>
   </section>`;
 }
 

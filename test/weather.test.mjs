@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { normalizeObservation, normalizeForecast, normalizeAlerts, bostonAlerts, parseDiscussion, fetchWeather, refreshWeather, groupAlerts, nextPrecip, BOSTON } from '../src/weather.js';
 import { weatherBox, alertStrip, alertCard, radarSection } from '../src/reader/weather.js';
+import { iconFor, isDaylight, weatherIcon } from '../src/reader/weather-icons.js';
 
 // Shapes copied from live api.weather.gov responses on Dec. 21, 2026.
 const future = (h) => new Date(Date.now() + h * 3600000).toISOString();
@@ -131,4 +132,25 @@ test('radar section: next chance of rain, controls, legend and a fallback pictur
   const html = radarSection({ forecast: f }, 'America/New_York');
   for (const re of [/Wednesday Night, 70%/, /class="wx-play"/, /type="range"/, /Freezing rain/, /\/js\/radar\.js/, /KBOX_loop\.gif/, /<noscript>/]) assert.match(html, re);
   assert.match(radarSection(null, 'America/New_York'), /wx-map/);
+});
+
+test('home box: days ahead pair each high with the next night\'s low, and skip the two periods in the panel', () => {
+  const w = { current: null, forecast: normalizeForecast(FORECAST), alerts: [] };
+  const days = weatherBox(w, 'America/New_York').split('class="wx-days"')[1];
+  assert.equal(days.match(/<li>/g).length, 3);
+  assert.match(days, /High <\/span>61°<\/strong> <span><span class="sr">Low <\/span>50°/);
+  assert.equal(days.match(/>Low </g).length, 2, 'the last day has no night yet, so no low');
+  const fromToday = { ...w, forecast: { periods: w.forecast.periods.slice(1) } };
+  assert.equal(weatherBox(fromToday, 'America/New_York').split('class="wx-days"')[1].match(/<li>/g).length, 3);
+  assert.match(weatherBox({ ...w, forecast: null, current: normalizeObservation(OBS) }, 'America/New_York'), /41°/);
+});
+
+test('weather icons match the NWS wording, day and night', () => {
+  const cases = { Sunny: 'sun', 'Mostly Sunny': 'partly-day', 'Mostly Cloudy': 'cloud', 'Heavy Rain': 'heavy', 'Chance Rain Showers': 'rain', 'Snow Showers Likely': 'snow', 'Rain And Snow': 'mix', 'Freezing Rain': 'mix', 'Showers And Thunderstorms': 'storm', 'Patchy Fog': 'fog', 'Freezing Fog': 'fog', Windy: 'wind', '': 'cloud' };
+  for (const [text, icon] of Object.entries(cases)) assert.equal(iconFor(text), icon, text);
+  assert.equal(iconFor('Clear', false), 'moon');
+  assert.equal(iconFor('Mostly Clear', false), 'partly-night');
+  assert.match(weatherIcon('Rain'), /aria-hidden="true"/);
+  // Boston sunrise is about 7:10 a.m. and sunset about 4:16 p.m. on Dec. 22.
+  assert.deepEqual(['07:00', '07:20', '16:05', '16:30'].map((t) => isDaylight(new Date(`2026-12-22T${t}:00-05:00`))), [false, true, true, false]);
 });
