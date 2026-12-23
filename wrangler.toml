@@ -29,6 +29,12 @@ migrations_dir = "migrations"
 # binding = "ASSETS_BUCKET"
 # bucket_name = "boston-daily-assets"
 
+# ATLAS (atlas-api-v2) runs the free website scan on /advertise.
+# Help: https://developers.cloudflare.com/workers/runtime-apis/bindings/service-bindings/
+[[services]]
+binding = "ATLAS"
+service = "atlas-api-v2"
+
 [triggers]
 # Every 5 min: publish due SCHEDULED stories. 09:50 UTC daily (~5:50/6:50 AM Boston): build the daily edition.
 crons = ["*/5 * * * *", "50 9 * * *"]
