@@ -16,6 +16,7 @@ import { subscribe, unsubscribe, newslettersPage, sendNewsletter } from './newsl
 import { autofillEndpoint, copyEndpoint, checkEndpoint } from './advertise.js';
 import { atlasScan } from './atlas-scan.js';
 import { siteSubscribe, siteUnsubscribe } from './site-subscribe.js';
+import { recordShopClick } from './shop-clicks.js';
 import { cornerFeed, cornerPost, cornerStand, cornerReplies, cornerReply, cornerReport, cornerDelete, cornerAudio } from './corner.js';
 import { eventsList, eventCreate, eventEdit, eventDelete, eventGoing, eventReport, eventIcs } from './corner-events.js';
 import { writeForUsPage, submitGuestPost, guestStatusPage, resubmitGuestPost, guestLiveSweep } from './guest-posts.js';
@@ -163,6 +164,7 @@ const worker = {
         return errorJson('Not found', 404);
       }
       if (pathname === '/api/visit' && method === 'POST') return recordVisit(request, env, ctx);
+      if (pathname === '/api/shop-click' && method === 'POST') return await recordShopClick(request, env);
       if (pathname === '/api/health') return json({ ok: true, service: 'boston-daily' });
       if (pathname === '/api/updated' && method === 'GET') return await latestUpdate(env);
 
