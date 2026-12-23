@@ -164,6 +164,7 @@ import d20261223evening from './2026-12-23-evening.sql';
 import d20261223 from './2026-12-23.sql';
 import d20261223local from './2026-12-23-local.sql';
 import d20261223towns from './2026-12-23-towns.sql';
+import d20261223closedawin from './2026-12-23-closed-awin-programs.sql';
 
 export const CONTENT_PACKAGES = [
   ['2026-10-17', d20261017],
@@ -328,4 +329,5 @@ export const CONTENT_PACKAGES = [
   ['2026-12-23', d20261223],
   ['2026-12-23-local', d20261223local],
   ['2026-12-23-towns', d20261223towns],
+  ['2026-12-23-closed-awin-programs', d20261223closedawin],
 ];
