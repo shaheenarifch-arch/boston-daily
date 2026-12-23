@@ -160,6 +160,7 @@ import d20261222 from './2026-12-22.sql';
 import d20261222local from './2026-12-22-local.sql';
 import d20261222towns from './2026-12-22-towns.sql';
 import d20261222floodwatchphoto from './2026-12-22-flood-watch-photo.sql';
+import d20261223evening from './2026-12-23-evening.sql';
 
 export const CONTENT_PACKAGES = [
   ['2026-10-17', d20261017],
@@ -320,4 +321,5 @@ export const CONTENT_PACKAGES = [
   ['2026-12-22-local', d20261222local],
   ['2026-12-22-towns', d20261222towns],
   ['2026-12-22-flood-watch-photo', d20261222floodwatchphoto],
+  ['2026-12-23-evening', d20261223evening],
 ];
