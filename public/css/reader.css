@@ -1473,3 +1473,13 @@ button[aria-busy="true"] { opacity: .7; cursor: progress; }
 .wx-radar { width: 100%; height: auto; display: block; border: 1px solid var(--rule); background: var(--wash); }
 .wx-links ul { list-style: none; padding: 0; margin: 0; font: 400 .9rem/1.4 var(--sans); }
 .wx-links li + li { margin-top: .45rem; }
+
+/* ── Free ATLAS scan box (/advertise) ── */
+.scan-box { max-width: 30rem; padding: 1.1rem; border: 1px solid var(--rule); border-top: 3px solid var(--harbor); border-radius: 5px; background: var(--wash); font-family: var(--sans); }
+.scan-box label { display: block; margin-bottom: .4rem; font: 600 .88rem var(--sans); }
+.scan-row { display: flex; gap: .5rem; }
+.scan-row input { flex: 1; min-width: 0; padding: .6rem .7rem; font: 400 1rem var(--sans); color: var(--ink); background: var(--paper); border: 1px solid var(--granite); border-radius: 5px; }
+.scan-row .button:disabled { opacity: .75; cursor: progress; }
+.scan-box p { margin: .7rem 0 0; font: 400 .92rem/1.45 var(--sans); }
+.scan-box .scan-result:empty { display: none; }
+.scan-box .scan-help { color: var(--ink-soft); font-size: .85rem; }

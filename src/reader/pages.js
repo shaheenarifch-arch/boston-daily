@@ -818,11 +818,17 @@ export async function advertisePage(env, url) {
     ${sent ? '<p class="flash flash-ok">Thanks. Your inquiry reached our partnerships team, and we will reply by email.</p>' : ''}
     ${err ? `<p class="flash flash-err">${err === 'email' ? 'Not sent: please enter a valid email address.' : esc(err)}</p>` : ''}
     <div class="columns"><div class="col-main">
-      <section class="prose" data-atlas-hide hidden style="margin:0 0 22px">
+      <section class="prose" style="margin:0 0 22px">
         <h2 style="margin-top:0">See how AI sees your business</h2>
         <p>Before you advertise, check how visible your website is to ChatGPT, Perplexity and Google AI — a free scan from ATLAS, no account needed.</p>
-        <div id="atlas-scan"></div>
-        <script src="https://iop.getservices.ai/widget.js"></script>
+        <form id="atlas-scan" class="scan-box" hidden novalidate>
+          <label for="scan-url">Your website</label>
+          <div class="scan-row"><input id="scan-url" type="text" inputmode="url" autocomplete="url" autocapitalize="none" spellcheck="false" maxlength="300" placeholder="yourdomain.com"><button class="button" type="submit">Scan</button></div>
+          <p class="scan-result" role="status"></p>
+          <p class="scan-help">You get a score out of 100. <a href="https://app.getservices.ai" target="_blank" rel="noopener">About ATLAS</a></p>
+        </form>
+        <noscript><p><a href="https://app.getservices.ai">Run the free scan on ATLAS</a></p></noscript>
+        <script src="/js/atlas-scan.js?v=1" defer></script>
       </section>
       <table class="ad-table"><thead><tr><th scope="col">Product</th><th scope="col">What it is</th><th scope="col">Get started</th></tr></thead>
       <tbody>${PACKAGES.map(([tag, name, desc]) => `<tr><td>${esc(name)}</td><td>${esc(desc)}</td><td><a href="#inquiry" data-advertise data-package="${esc(name)}">Plan this ad</a></td></tr>`).join('')}</tbody></table>

@@ -14,6 +14,7 @@ import { verificationFile } from './gsc.js';
 import { recordVisit, isReaderClick, loginLocked, recordLoginFailure } from './analytics.js';
 import { subscribe, unsubscribe, newslettersPage, sendNewsletter } from './newsletter.js';
 import { autofillEndpoint, copyEndpoint, checkEndpoint } from './advertise.js';
+import { atlasScan } from './atlas-scan.js';
 import { siteSubscribe, siteUnsubscribe } from './site-subscribe.js';
 import { cornerFeed, cornerPost, cornerStand, cornerReplies, cornerReply, cornerReport, cornerDelete, cornerAudio } from './corner.js';
 import { eventsList, eventCreate, eventEdit, eventDelete, eventGoing, eventReport, eventIcs } from './corner-events.js';
@@ -126,6 +127,7 @@ const worker = {
       if (pathname === '/api/advertise/autofill' && method === 'POST') return await autofillEndpoint(env, request);
       if (pathname === '/api/advertise/copy' && method === 'POST') return await copyEndpoint(env, request);
       if (pathname === '/api/advertise/check' && method === 'POST') return await checkEndpoint(env, request);
+      if (pathname === '/api/scan' && method === 'POST') return await atlasScan(env, request);
       if (pathname === '/write-for-us' && method === 'POST') return await submitGuestPost(env, request, ctx);
       if (pathname === '/guest-post/status' && method === 'POST') return await resubmitGuestPost(env, request, url, ctx);
       if (pathname === '/subscribe' && method === 'POST') return await subscribe(env, request);
