@@ -1,5 +1,6 @@
 // Weather on the reader site: the home-page box and the /weather page.
 // Data: National Weather Service (src/weather.js). No ads, products or partner offers here.
+import { subscribeBox } from '../newsletter.js';
 import { esc, html, formatDateTime, formatClock } from '../util.js';
 import { LINKS, bostonAlerts, getWeather, groupAlerts, nextPrecip } from '../weather.js';
 import { layout, loadChrome } from './layout.js';
@@ -207,6 +208,7 @@ export async function weatherPage(env, ctx = null) {
     </div>
 
     <aside class="wx-rail">
+      ${subscribeBox({ local: true })}
       <section class="wx-sec wx-links" aria-labelledby="wx-links-h">
         <h2 class="col-label" id="wx-links-h">Helpful links</h2>
         <ul>

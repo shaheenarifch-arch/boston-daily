@@ -1,4 +1,4 @@
-import { esc, formatDateTime, relativeStamp, money } from '../util.js';
+import { esc, formatDateTime, relativeStamp, money, sectionPath } from '../util.js';
 import { excerpt } from '../markdown.js';
 import { campaignFor, productAdsFor } from '../ads.js';
 
@@ -48,7 +48,7 @@ export function storyCard(s, { size = 'm', tz, showSection = true, showDek = tru
   const kicker = commercial
     ? `<span class="label label-commerce">${esc(s.disclosure_label || 'Partner Content')}</span>`
     : TYPE_LABEL[s.type] ? `<span class="label label-type">${TYPE_LABEL[s.type]}</span>` : '';
-  const section = showSection && s.section_name ? `<a class="card-section" href="/section/${esc(s.section_slug)}">${esc(s.section_name)}</a>` : '';
+  const section = showSection && s.section_name ? `<a class="card-section" href="${esc(sectionPath(s.section_slug))}">${esc(s.section_name)}</a>` : '';
   // Every story card carries its image when the story has one with recorded rights.
   // One picture appears at most once per page (seenImages is shared by every card on the page).
   // showImage: false is used where something else fills the picture slot (the front-page TV above the lead).

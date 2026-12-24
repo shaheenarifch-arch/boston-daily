@@ -16,12 +16,15 @@ export const GUIDES = [
   { group: 'howto', slug: 'boston-how-to-property-tax-third-quarter-bill-february-1-2027-residential-exemption-abatement', label: 'Property tax: the Feb. 1 deadline and exemptions', until: '2027-04-01' },
   { group: 'howto', slug: 'boston-how-to-christmas-tree-pickup-holiday-trash-schedule-2026-2027', label: 'Christmas tree pickup and holiday trash', until: '2027-01-15' },
   { group: 'howto', slug: 'massachusetts-textile-disposal-ban-donate-recycle-clothes', label: 'Old clothes can’t go in the trash: what to do' },
+  { group: 'howto', slug: 'boston-how-to-heavy-rain-wind-storm-alertboston-311-power-outage-numbers-flooded-basement', label: 'Heavy rain, wind and power outages: who to call' },
+  { group: 'laws', slug: 'massachusetts-medical-debt-credit-report-ban-105-cmr-95-january-2027-contracts-january-15-april-15-explained', label: 'Medical debt and your credit report: the new rule' },
   { group: 'laws', slug: 'massachusetts-paid-family-medical-leave-2027-contribution-shift-employers-family-leave-max-benefit-1284', label: 'Paid family and medical leave in 2027' },
   { group: 'laws', slug: 'massachusetts-move-over-law-march-1-2027-disabled-utility-vehicles-fines-200-explained', label: 'The Move Over Law from March 1, 2027' },
   { group: 'laws', slug: 'massachusetts-2026-ballot-questions-new-laws-when-they-take-effect-public-records-cpcs-same-day-registration-nature-fund', label: 'New voter-approved laws: what changes, and when' },
   { group: 'towns', slug: 'town-guide-hopkinton', label: 'Living in Hopkinton' },
   { group: 'towns', slug: 'town-guide-holliston', label: 'Living in Holliston' },
   { group: 'towns', slug: 'town-guide-millis', label: 'Living in Millis' },
+  { group: 'towns', slug: 'town-guide-sherborn', label: 'Living in Sherborn' },
 ];
 
 /** Guides whose story is published and, for seasonal ones, still in date. */
