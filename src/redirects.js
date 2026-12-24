@@ -13,6 +13,7 @@ export const MOVED = {
   'mit-spinout-concerto-biosciences-kchip-microbes-75-million-combinations-eczema': story('concerto-biosciences-mit-kchip-microbe-combinations-machine-learning-startup'),
   'boston-weather-flood-watch-christmas-eve-storm-december-23-25-2026-rain-totals-wind-gusts': story('boston-weather-christmas-eve-storm-timing-wind-advisory-flood-watch-december-24-25-2026-next-storm-december-28'),
   'boston-weather-wind-advisory-flood-watch-coastal-flood-advisory-christmas-eve-december-24-2026': story('boston-weather-christmas-eve-storm-timing-wind-advisory-flood-watch-december-24-25-2026-next-storm-december-28'),
+  'boston-christmas-eve-storm-2026-heavy-rain-2-4-inches-wind-gusts-55-mph-flooding': story('boston-weather-christmas-eve-storm-timing-wind-advisory-flood-watch-december-24-25-2026-next-storm-december-28'),
 };
 export const EVENTS_HOME = '/section/boston-events';
 

@@ -169,6 +169,7 @@ import d20261224 from './2026-12-24.sql';
 import d20261224local from './2026-12-24-local.sql';
 import d20261224towns from './2026-12-24-towns.sql';
 import d20261224mergerepeats from './2026-12-24-merge-repeats.sql';
+import d20261224mergerepeats2 from './2026-12-24-merge-repeats-2.sql';
 
 export const CONTENT_PACKAGES = [
   ['2026-10-17', d20261017],
@@ -338,4 +339,5 @@ export const CONTENT_PACKAGES = [
   ['2026-12-24-local', d20261224local],
   ['2026-12-24-towns', d20261224towns],
   ['2026-12-24-merge-repeats', d20261224mergerepeats],
+  ['2026-12-24-merge-repeats-2', d20261224mergerepeats2],
 ];
