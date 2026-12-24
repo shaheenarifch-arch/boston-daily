@@ -28,7 +28,6 @@ export const LOVE_CARE_HOLIDAY = [
 const EVERYDAY = [
   ['B0HSJHBXSP', '51NtJSgfksL', 'I Am Jane Doe T-Shirt: Unisex Survivor Support Awareness Tee'],
   ['B0HSN45P6M', '31E-YlpIUVS', 'Expandable Gym Bag for Women'],
-  ['B0HSKHL3J9', '61hre+z3JSL', "Men's Black Leather Moto Jacket with Stand-up Collar"],
   ['B0HSKHZX5L', '411DHAoqU9L', 'Evil Eye Sun Ray Gold Stainless Steel Adjustable Ring'],
   ['B0HSR4D2LZ', '61f46beW0FL', '6 Piece Forged Stainless Steel Kitchen Knife Set with Scissors'],
   ['B0HSKSMRQG', '6127+D0i+oL', "Women's Bell Sleeve Striped Knit Sweater"],
