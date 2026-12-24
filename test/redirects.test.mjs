@@ -15,12 +15,13 @@ test('forwarding goes to one kept page, never in a chain', () => {
   assert.equal(movedTo('some-other-story'), null);
   assert.equal(movedTo('constructor'), null);
   // Every forwarded address is archived by one of the content updates.
-  const sql = ['2026-12-21-merge-repeats.sql', '2026-12-22-archive-chip-preview.sql'].map((f) => readFileSync(new URL(`../content/${f}`, import.meta.url), 'utf8')).join('\n');
+  const sql = ['2026-12-21-merge-repeats.sql', '2026-12-22-archive-chip-preview.sql', '2026-12-24-merge-repeats.sql'].map((f) => readFileSync(new URL(`../content/${f}`, import.meta.url), 'utf8')).join('\n');
   for (const old of Object.keys(MOVED)) assert.ok(sql.includes(`slug = '${old}'`), old);
   // The update only runs if it is listed in content/index.js.
   const index = readFileSync(new URL('../content/index.js', import.meta.url), 'utf8');
   assert.match(index, /\['2026-12-21-merge-repeats', d20261221mergerepeats\]/);
   assert.match(index, /\['2026-12-22-archive-chip-preview', d20261222archivechippreview\]/);
+  assert.match(index, /\['2026-12-24-merge-repeats', d20261224mergerepeats\]/);
 });
 test('only lists that have ended are archived', async () => {
   const slugs = ['boston-events-december-14-20-2026-a', 'whats-on-in-boston-december-15-to-21-2026-b', 'boston-event-review'];
