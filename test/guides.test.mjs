@@ -6,7 +6,7 @@ const db = (slugs) => ({ prepare: () => ({ bind: () => ({ all: async () => ({ re
 const all = GUIDES.map((g) => g.slug);
 
 test('only published, in-date guides are shown', async () => {
-  assert.equal((await publishedGuides(db(all), '2026-12-21')).length, 15);
+  assert.equal((await publishedGuides(db(all), '2026-12-21')).length, GUIDES.length);
   assert.equal((await publishedGuides(db(all.slice(0, 2)), '2026-12-21')).length, 2);
   assert.ok(!(await publishedGuides(db(all), '2027-01-16')).some((g) => g.slug.includes('christmas-tree')));
   assert.equal(guidesBox([]), '');
@@ -20,5 +20,5 @@ test('a story gets four different guides, never itself, closest group first', ()
 test('across many stories every guide gets links', () => {
   const seen = new Set();
   for (let i = 0; i < 200; i += 1) relatedGuides(GUIDES, { slug: `story-number-${i}`, section_slug: 'world' }).forEach((g) => seen.add(g.slug));
-  assert.equal(seen.size, 15);
+  assert.equal(seen.size, GUIDES.length);
 });

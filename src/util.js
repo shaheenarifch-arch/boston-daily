@@ -125,3 +125,6 @@ export async function ipHash(request, env) {
   const digest = await crypto.subtle.digest('SHA-256', data);
   return [...new Uint8Array(digest)].slice(0, 12).map((b) => b.toString(16).padStart(2, '0')).join('');
 }
+
+/** Address of a section page. Weather has its own page; /section/weather only redirects there. */
+export const sectionPath = (slug) => (slug === 'weather' ? '/weather' : `/section/${slug}`);

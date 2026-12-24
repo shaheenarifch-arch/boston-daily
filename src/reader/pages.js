@@ -3,7 +3,7 @@ import { guestAuthorBox, writeForUsBox } from '../guest-posts.js';
 import { cornerHero, cornerApp, rightsCard, casesCard, eventsRail } from '../corner.js';
 import { tvModule } from './tv.js';
 import { caseVideos, caseTvModule } from './case-tv.js';
-import { esc, html, json, errorJson, formatDateLong, formatDateTime, relativeStamp, localDate, slugify, isHttpUrl, nowIso, uid, ipHash } from '../util.js';
+import { esc, html, json, errorJson, formatDateLong, formatDateTime, relativeStamp, localDate, slugify, isHttpUrl, nowIso, uid, ipHash, sectionPath } from '../util.js';
 import { renderMarkdown, excerpt } from '../markdown.js';
 import { getEditionWithItems } from '../editions.js';
 import { adPartnerProductIds } from '../ads.js';
@@ -229,7 +229,7 @@ export async function homePage(env, editionDate = null) {
     : `<h1 class="sr">Boston news today: local Boston and Massachusetts news from ${esc(site.name)}</h1>
        <nav class="local-strip" aria-label="Boston and Massachusetts">
          <span class="local-strip-label">Boston &amp; Massachusetts</span>
-         <div class="chips">${chrome.sections.filter((x) => x.parent_slug === 'local').map((x) => `<a href="/section/${esc(x.slug)}">${esc(x.name)}</a>`).join('')}<a href="/section/local">All Local news</a></div>
+         <div class="chips">${chrome.sections.filter((x) => x.parent_slug === 'local').map((x) => `<a href="${esc(sectionPath(x.slug))}">${esc(x.name)}</a>`).join('')}<a href="/section/local">All Local news</a></div>
        </nav>`;
 
   const newsSections = chrome.sections.filter((x) => x.in_nav && x.kind === 'news');
@@ -263,7 +263,7 @@ export async function homePage(env, editionDate = null) {
       </div>`;
 
   // Column B: top stories (or a section guide before the first story).
-  const sectionIndex = `<ul class="section-index">${newsSections.map((x) => `<li><a href="/section/${esc(x.slug)}"><strong>${esc(x.name)}</strong>${descOf[x.slug] ? `<span>${esc(descOf[x.slug])}</span>` : ''}</a></li>`).join('')}</ul>`;
+  const sectionIndex = `<ul class="section-index">${newsSections.map((x) => `<li><a href="${esc(sectionPath(x.slug))}"><strong>${esc(x.name)}</strong>${descOf[x.slug] ? `<span>${esc(descOf[x.slug])}</span>` : ''}</a></li>`).join('')}</ul>`;
   const moreStories = latest.filter((s) => s.id !== lead?.id).slice(0, 6);
   // Extra headlines under Top stories so that column runs as long as the lead column beside it.
   const usedIds = new Set([lead?.id, ...top.map((t) => t.id), ...latest.map((s) => s.id)]);
@@ -321,14 +321,14 @@ export async function homePage(env, editionDate = null) {
   const entries = [...(localRow.length ? [['local', localRow]] : []), ...bySection.entries()];
   const nameOfSection = (slug) => chrome.sections.find((x) => x.slug === slug)?.name || slug;
   const fullRows = entries.filter(([, list]) => list.length >= 3).map(([slug, list]) => `<section class="section-row">
-      <h2 class="row-title"><a href="/section/${esc(slug)}">${esc(nameOfSection(slug))}</a></h2>
+      <h2 class="row-title"><a href="${esc(sectionPath(slug))}">${esc(nameOfSection(slug))}</a></h2>
       <div class="row-cards">${list.slice(0, 4).map((s) => storyCard(s, { size: 'm', tz: site.tz, seenImages, showSection: false })).join('')}</div>
     </section>`).join('');
   const thin = entries.filter(([, list]) => list.length < 3);
   const sectionRows = fullRows + (thin.length ? `<section class="section-row more-sections">
       <h2 class="row-title">More from Boston Daily</h2>
       <div class="more-grid">${thin.map(([slug, list]) => `<div class="more-col">
-        <h3 class="more-title"><a href="/section/${esc(slug)}">${esc(nameOfSection(slug))}</a></h3>
+        <h3 class="more-title"><a href="${esc(sectionPath(slug))}">${esc(nameOfSection(slug))}</a></h3>
         ${list.map((s) => storyCard(s, { size: 's', tz: site.tz, seenImages, showSection: false, showDek: false })).join('')}
       </div>`).join('')}</div>
     </section>` : '');
@@ -444,6 +444,8 @@ export async function sectionPage(env, slug, ctx = null, reqUrl = null) {
         </section>` : '',
     courseModule(courses, site.network),
   ];
+  // Local and its sub-sections (events, how-to, laws, neighborhoods, towns) carry the guides and the newsletter sign-up.
+  const isLocalPage = slug === 'local' || section.parent?.slug === 'local';
   const isNewsSection = section.kind === 'news' || section.parent?.kind === 'news';
   // Business pages carry the Affiliates box (Printful and future partners) under Paid Advertising.
   const businessAffiliates = slug === 'business' || section.parent?.slug === 'business' ? affiliatesBox() : '';
@@ -461,7 +463,7 @@ export async function sectionPage(env, slug, ctx = null, reqUrl = null) {
         : section.always_human ? '<p class="page-sub">Every story in this section is reviewed and approved by a Boston Daily editor before publication.</p>'
         : TOWN_NOTES[slug] ? `<p class="page-sub">${esc(TOWN_NOTES[slug])}</p>` : ''}
       ${slug === 'opinion' ? FIRST_AMENDMENT_BANNER : ''}
-      ${children.length ? `<nav class="chips" aria-label="${esc(section.name)} subsections">${children.map((c) => `<a href="/section/${esc(c.slug)}">${esc(c.name)}</a>`).join('')}</nav>` : ''}
+      ${children.length ? `<nav class="chips" aria-label="${esc(section.name)} subsections">${children.map((c) => `<a href="${esc(sectionPath(c.slug))}">${esc(c.name)}</a>`).join('')}</nav>` : ''}
     </div>
     ${slug === 'opinion' ? cornerHero() : ''}
     ${slug === 'i-am-jane-doe' ? JANE_DOE_CAUSE_BOX : ''}
@@ -481,11 +483,12 @@ export async function sectionPage(env, slug, ctx = null, reqUrl = null) {
       <aside class="col-rail">
         ${slug === 'opinion' ? eventsRail() + rightsCard() + casesCard() : ''}
         ${slug === 'opinion' || section.parent?.slug === 'opinion' ? writeForUsBox() + printfulRailAd() + flowerDeliveryRailAd('first-amendment') : ''}
+        ${isLocalPage ? subscribeBox({ local: true }) : ''}
         ${isNewsSection ? paidAdvertising(businessAffiliates + pickedMods.join('')) : businessAffiliates + railMods}
         ${!isNewsSection && showCommerce ? sidePanelProductAds(slug, adProducts) : ''}
       </aside>
     </div>
-    ${slug === 'local' ? guidesBox(await publishedGuides(db, localDate(new Date(), site.tz))) : ''}
+    ${isLocalPage ? guidesBox(await publishedGuides(db, localDate(new Date(), site.tz))) : ''}
     ${PAGE_COMMENT_SLUGS.has(slug) ? pageShareBar(section, site) + pageCommentsBlock(slug, await pageComments(db, slug), reqUrl?.searchParams.get('comment'), site.tz) : ''}`;
   // A full description (the seed labels are short) and CollectionPage + breadcrumb schema.
   // The chrome's section list carries no description column, so read it here.
@@ -570,7 +573,7 @@ export async function storyPage(env, slug, ctx, reqUrl = null) {
   const body = `${offersHtml ? '<div class="story-with-offers">' : ''}<article class="story${commercial ? ' story-commercial' : ''}">
     <header class="story-head">
       <p class="story-kicker">
-        <a href="/section/${esc(story.section_slug)}">${esc(section?.name || '')}</a>
+        <a href="${esc(sectionPath(story.section_slug))}">${esc(section?.name || '')}</a>
         ${typeLabel ? `<span class="label label-type">${typeLabel}</span>` : ''}
         ${commercial ? `<span class="label label-commerce">${esc(story.disclosure_label)}</span>` : ''}
       </p>
@@ -590,7 +593,7 @@ export async function storyPage(env, slug, ctx, reqUrl = null) {
     ${sourcesBlock(sources)}
     ${networkModule(network, site.network)}
     ${commercial ? '' : subscribeBox()}
-    ${shareBar(story)}
+    ${shareBar(story, site)}
     ${commentsBlock(story, comments, commentNote, site.tz)}
     <p class="story-standards"><a href="/standards">Our editorial standards</a>${commercial ? ' explain how partner content is labeled.' : '. Spotted an error? Email <a href="mailto:' + esc(site.editorEmail) + '?subject=' + encodeURIComponent('Correction request: ' + story.headline) + '">' + esc(site.editorEmail) + '</a>.'}</p>
   </article>${offersHtml ? `<div class="story-offers">${offersHtml}</div></div>` : ''}
@@ -625,7 +628,7 @@ export async function storyPage(env, slug, ctx, reqUrl = null) {
   const faq = faqFromBody(story.body);
   const crumbs = [{ name: site.name, url: site.url ? `${site.url}/` : undefined }];
   if (section?.parent) crumbs.push({ name: section.parent.name, url: site.url ? `${site.url}/section/${section.parent.slug}` : undefined });
-  if (section) crumbs.push({ name: section.name, url: site.url ? `${site.url}/section/${section.slug}` : undefined });
+  if (section) crumbs.push({ name: section.name, url: site.url ? `${site.url}${sectionPath(section.slug)}` : undefined });
   crumbs.push({ name: story.headline, url });
   const breadcrumb = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: c.url })) };
   const ld = [jsonLd, breadcrumb, ...(faq.length >= 2 ? [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] : [])];
@@ -1137,8 +1140,9 @@ ${results.map((s) => `<url><loc>${xmlEsc(base)}/story/${xmlEsc(s.slug)}</loc><ne
       WHERE st.status IN ${PUBLIC} AND (st.section_slug = sec.slug OR ch.parent_slug = sec.slug OR st.type = sec.slug))`).all(),
     env.DB.prepare("SELECT slug FROM businesses WHERE status = 'active' AND (health_ok IS NULL OR health_ok = 1)").all(),
   ]);
-  const urls = ['/', '/weather', '/editions', '/shop', '/businesses', '/courses', '/advertise', '/write-for-us', '/standards', '/editor', '/corrections', '/privacy', '/terms', '/contact',
-    ...sections.map((s) => `/section/${s.slug}`), ...biz.map((b) => `/businesses/${b.slug}`)];
+  const urls = ['/', '/weather', '/editions', '/shop', '/businesses', '/courses', '/advertise', '/write-for-us', '/standards', '/editor', '/corrections', '/newsletters', '/privacy', '/terms', '/contact',
+    // /section/weather redirects to /weather (listed above), so it stays out.
+    ...sections.filter((s) => s.slug !== 'weather').map((s) => `/section/${s.slug}`), ...biz.map((b) => `/businesses/${b.slug}`)];
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((u) => `<url><loc>${xmlEsc(base)}${xmlEsc(u)}</loc></url>`).join('\n')}
@@ -1173,10 +1177,14 @@ const SHARE_TARGETS = {
   email: (u, t) => `mailto:?subject=${encodeURIComponent(t)}&body=${encodeURIComponent(u)}`,
 };
 
-function shareBar(story) {
+// Share buttons link straight to each network. Links through /share/ gave Google five extra addresses per story,
+// which it reported as missing pages and redirect errors. /share/ still works for old links.
+// Help: https://support.google.com/webmasters/answer/7440203
+export function shareBar(story, site) {
+  const url = `${(site.url || '').replace(/\/$/, '')}/story/${story.slug}`;
   const label = { x: 'X', facebook: 'Facebook', linkedin: 'LinkedIn', whatsapp: 'WhatsApp', email: 'Email' };
   return `<nav class="share" aria-label="Share this story"><span class="share-label">Share</span>
-    ${Object.keys(SHARE_TARGETS).map((k) => `<a href="/share/${esc(story.slug)}/${k}" rel="nofollow noopener" target="_blank">${label[k]}</a>`).join('')}
+    ${Object.entries(SHARE_TARGETS).map(([k, make]) => `<a href="${esc(make(url, story.headline))}"${k === 'email' ? '' : ' rel="nofollow noopener" target="_blank"'}>${label[k]}</a>`).join('')}
   </nav>`;
 }
 
@@ -1315,10 +1323,10 @@ export async function llmsTxt(env) {
 - [Sitemap](${base}/sitemap.xml)
 
 ## Sections
-${chrome.sections.filter((s) => s.in_nav).map((s) => `- [${line(s.name)}](${base}/section/${s.slug})`).join('\n')}
+${chrome.sections.filter((s) => s.in_nav).map((s) => `- [${line(s.name)}](${base}${sectionPath(s.slug)})`).join('\n')}
 
 ## Boston and Massachusetts guides
-${chrome.sections.filter((s) => s.parent_slug === 'local').map((s) => `- [${line(s.name)}](${base}/section/${s.slug})`).join('\n')}
+${chrome.sections.filter((s) => s.parent_slug === 'local').map((s) => `- [${line(s.name)}](${base}${sectionPath(s.slug)})`).join('\n')}
 
 ## Latest stories
 ${results.map((s) => `- [${line(s.headline)}](${base}/story/${s.slug})${s.dek ? `: ${line(s.dek)}` : ''}`).join('\n')}

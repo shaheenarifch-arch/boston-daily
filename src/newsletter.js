@@ -14,10 +14,10 @@ export const WEEKLY_NAME = 'The Boston Week';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const PUBLIC = "('PUBLISHED','UPDATED','CORRECTED')";
 
-export function subscribeBox({ compact = false } = {}) {
+export function subscribeBox({ compact = false, local = false } = {}) {
   return `<aside class="module module-newsletter" aria-label="Newsletters">
-    <h2 class="module-title">Get the morning edition by email</h2>
-    <p class="nl-copy">${compact ? 'Free. Unsubscribe anytime.' : 'The morning edition in your inbox every day, and the week’s best stories every Sunday. Free. Unsubscribe anytime.'}</p>
+    <h2 class="module-title">${local ? 'Boston and Massachusetts news by email' : 'Get the morning edition by email'}</h2>
+    <p class="nl-copy">${local ? 'Local news, guides and what’s on, every morning or once a week. Free. Unsubscribe anytime.' : compact ? 'Free. Unsubscribe anytime.' : 'The morning edition in your inbox every day, and the week’s best stories every Sunday. Free. Unsubscribe anytime.'}</p>
     <form class="nl-form" method="post" action="/subscribe">
       <label class="sr" for="nl-email${compact ? '-c' : ''}">Email address</label>
       <input id="nl-email${compact ? '-c' : ''}" type="email" name="email" required placeholder="you@example.com" autocomplete="email">
