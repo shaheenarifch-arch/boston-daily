@@ -174,6 +174,7 @@ import d20261225evening from './2026-12-25-evening.sql';
 import d20261225 from './2026-12-25.sql';
 import d20261225local from './2026-12-25-local.sql';
 import d20261225towns from './2026-12-25-towns.sql';
+import d20261225masspikecolumn from './2026-12-25-mass-pike-column.sql';
 
 export const CONTENT_PACKAGES = [
   ['2026-10-17', d20261017],
@@ -348,4 +349,5 @@ export const CONTENT_PACKAGES = [
   ['2026-12-25', d20261225],
   ['2026-12-25-local', d20261225local],
   ['2026-12-25-towns', d20261225towns],
+  ['2026-12-25-mass-pike-column', d20261225masspikecolumn],
 ];
