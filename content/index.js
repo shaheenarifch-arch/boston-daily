@@ -180,6 +180,7 @@ import d20261226 from './2026-12-26.sql';
 import d20261226local from './2026-12-26-local.sql';
 import d20261226holdovers from './2026-12-26-holdovers.sql';
 import d20261226stormdraftfixes from './2026-12-26-storm-draft-fixes.sql';
+import d20261226superseded from './2026-12-26-superseded.sql';
 
 export const CONTENT_PACKAGES = [
   ['2026-10-17', d20261017],
@@ -360,4 +361,5 @@ export const CONTENT_PACKAGES = [
   ['2026-12-26-local', d20261226local],
   ['2026-12-26-holdovers', d20261226holdovers],
   ['2026-12-26-storm-draft-fixes', d20261226stormdraftfixes],
+  ['2026-12-26-superseded', d20261226superseded],
 ];
