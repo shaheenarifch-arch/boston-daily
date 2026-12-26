@@ -15,6 +15,7 @@ import { amazonPicks } from './amazon-picks.js';
 import { weatherBox } from './weather.js';
 import { readWeather } from '../weather.js';
 import { movedTo } from '../redirects.js';
+import { publicCredit } from './credit.js';
 import { publishedGuides, guidesBox, relatedGuides, relatedGuidesBox } from './guides.js';
 import { printfulCard, printfulRailAd } from './printful.js';
 import { PACKAGES, policyProblems, adFrom, smartMessage, normalizeWebsite } from '../advertise.js';
@@ -584,7 +585,7 @@ export async function storyPage(env, slug, ctx, reqUrl = null) {
       <p class="story-times">${times}</p>
       ${!commercial && story.type !== 'opinion' ? '<p class="story-ai-note">AI tools helped research and draft this story. A Boston Daily editor reviewed it before publication. <a href="/standards#ai">How we use AI</a>.</p>' : ''}
     </header>
-    ${story.hero_image_url && story.hero_image_rights ? `<figure class="story-figure"><img src="${esc(story.hero_image_url)}" alt="${esc(story.headline)}" decoding="async" fetchpriority="high">${story.hero_image_credit ? `<figcaption>${esc(story.hero_image_credit)}</figcaption>` : ''}</figure>` : ''}
+    ${story.hero_image_url && story.hero_image_rights ? `<figure class="story-figure"><img src="${esc(story.hero_image_url)}" alt="${esc(story.headline)}" decoding="async" fetchpriority="high">${publicCredit(story.hero_image_credit) ? `<figcaption>${esc(publicCredit(story.hero_image_credit))}</figcaption>` : ''}</figure>` : ''}
     ${noticesBlock(notices.filter((n) => n.kind === 'correction'), site.tz)}
     <div class="story-body">${renderMarkdown(story.body, { sponsoredLinks: commercial, ugcLinks: story.source_system === 'guest' })}</div>
     ${guestAuthorBox(guest)}

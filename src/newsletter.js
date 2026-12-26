@@ -8,6 +8,7 @@ import { layout, loadChrome } from './reader/layout.js';
 import { SITE } from './reader/components.js';
 import { SECTION_PICKS, sectionPicksProducts } from './section-picks.js';
 import { caseVideos } from './reader/case-tv.js';
+import { publicCredit } from './reader/credit.js';
 
 export const DAILY_NAME = 'Boston Daily';
 export const WEEKLY_NAME = 'The Boston Week';
@@ -248,7 +249,7 @@ export function weeklyEmailHtml(site, content, sub, now = new Date()) {
   if (lead) {
     const i = img(lead, 552, 0);
     parts.push(`<tr><td style="padding:18px 0 20px;border-bottom:1px solid #dfe3e7">
-      ${i ? `<a href="${link(lead)}">${i}</a>${lead.hero_image_credit ? `<div style="font:11px Arial,sans-serif;color:#6b7480;margin-top:4px">${esc(lead.hero_image_credit)}</div>` : ''}` : ''}
+      ${i ? `<a href="${link(lead)}">${i}</a>${publicCredit(lead.hero_image_credit) ? `<div style="font:11px Arial,sans-serif;color:#6b7480;margin-top:4px">${esc(publicCredit(lead.hero_image_credit))}</div>` : ''}` : ''}
       <div style="margin-top:12px">${kicker(`Lead story · ${lead.section_name || 'Local'}`, C.red)}</div>
       <a href="${link(lead)}" style="font:700 26px/1.25 Georgia,serif;color:#1b2733;text-decoration:none">${esc(lead.headline)}</a>
       ${lead.dek ? `<div style="font:16px/1.5 Georgia,serif;color:#4a5663;margin-top:8px">${esc(lead.dek)}</div>` : ''}
