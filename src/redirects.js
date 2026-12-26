@@ -14,6 +14,7 @@ export const MOVED = {
   'boston-weather-flood-watch-christmas-eve-storm-december-23-25-2026-rain-totals-wind-gusts': story('boston-weather-christmas-eve-storm-timing-wind-advisory-flood-watch-december-24-25-2026-next-storm-december-28'),
   'boston-weather-wind-advisory-flood-watch-coastal-flood-advisory-christmas-eve-december-24-2026': story('boston-weather-christmas-eve-storm-timing-wind-advisory-flood-watch-december-24-25-2026-next-storm-december-28'),
   'boston-christmas-eve-storm-2026-heavy-rain-2-4-inches-wind-gusts-55-mph-flooding': story('boston-weather-christmas-eve-storm-timing-wind-advisory-flood-watch-december-24-25-2026-next-storm-december-28'),
+  'celtics-host-heat-christmas-day-december-25-2026-td-garden-tatum-giannis-10-game-win-streak': '/section/nba',
 };
 export const EVENTS_HOME = '/section/boston-events';
 
