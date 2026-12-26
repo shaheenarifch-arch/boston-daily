@@ -560,14 +560,22 @@ async function renderStory(id) {
   });
 }
 
+// Bold, italic and links inside a line, matching how the reader site shows them (src/markdown.js).
+function mdInline(text) {
+  const links = [];
+  return esc(String(text).replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, (_, label, url) => `\u0000${links.push({ label, url }) - 1}\u0000`))
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*]+)\*/g, '<em>$1</em>')
+    .replace(/\u0000(\d+)\u0000/g, (_, i) => `<a href="${esc(links[i].url)}" target="_blank" rel="noopener">${esc(links[i].label)}</a>`);
+}
+
 function mdPreview(src) {
   return String(src || '').split(/\n{2,}/).map((block) => {
     const b = block.trim();
     if (!b) return '';
-    if (b.startsWith('## ')) return `<h2>${esc(b.slice(3))}</h2>`;
-    if (b.startsWith('### ')) return `<h3>${esc(b.slice(4))}</h3>`;
-    if (/^[-*] /.test(b)) return `<ul>${b.split('\n').map((l) => `<li>${esc(l.replace(/^[-*] /, ''))}</li>`).join('')}</ul>`;
-    return `<p>${esc(b).replace(/\[([^\]]+)\]\((https?:[^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')}</p>`;
+    if (b.startsWith('## ')) return `<h2>${mdInline(b.slice(3))}</h2>`;
+    if (b.startsWith('### ')) return `<h3>${mdInline(b.slice(4))}</h3>`;
+    if (/^[-*] /.test(b)) return `<ul>${b.split('\n').map((l) => `<li>${mdInline(l.replace(/^[-*] /, ''))}</li>`).join('')}</ul>`;
+    return `<p>${mdInline(b)}</p>`;
   }).join('');
 }
 
