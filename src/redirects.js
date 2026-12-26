@@ -15,6 +15,8 @@ export const MOVED = {
   'boston-weather-wind-advisory-flood-watch-coastal-flood-advisory-christmas-eve-december-24-2026': story('boston-weather-christmas-eve-storm-timing-wind-advisory-flood-watch-december-24-25-2026-next-storm-december-28'),
   'boston-christmas-eve-storm-2026-heavy-rain-2-4-inches-wind-gusts-55-mph-flooding': story('boston-weather-christmas-eve-storm-timing-wind-advisory-flood-watch-december-24-25-2026-next-storm-december-28'),
   'celtics-host-heat-christmas-day-december-25-2026-td-garden-tatum-giannis-10-game-win-streak': '/section/nba',
+  'boston-weather-christmas-day-storm-ends-river-flooding-next-storm-monday-december-28-2026': story('boston-weather-noreaster-monday-december-28-2026-flood-watch-high-wind-watch-gusts-60-mph'),
+  'whats-on-in-boston-december-25-to-31-2026-first-night-50th-new-years-eve-fireworks-snowport-celtics': story('whats-on-in-boston-december-26-2026-to-january-1-2027-bruins-shen-yun-celtics-first-night'),
 };
 export const EVENTS_HOME = '/section/boston-events';
 
