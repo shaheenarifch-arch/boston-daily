@@ -237,7 +237,7 @@ export function editionEmailHtml(site, kind, content, sub, now = new Date()) {
   const img = (s, w, h, cls = '') => {
     if (!hasImage(s) || usedImages.has(s.hero_image_url)) return '';
     usedImages.add(s.hero_image_url);
-    return `<img ${cls ? `class="${cls}" ` : ''}src="${esc(abs(base, s.hero_image_url))}" alt="${esc(s.headline)}" width="${w}" ${h ? `height="${h}"` : ''} style="display:block;width:${w}px;max-width:100%;${h ? `height:${h}px;object-fit:cover;` : 'height:auto;'}border:0">`;
+    return `<img ${cls ? `class="${cls}" ` : ''}src="${esc(abs(base, s.hero_image_url))}" alt="${esc(s.headline)}" width="${w}" ${h ? `height="${h}"` : ''} style="display:block;width:${h ? `${w}px` : '100%'};max-width:${h ? '100%' : `${w}px`};${h ? `height:${h}px;object-fit:cover;` : 'height:auto;'}border:0">`;
   };
   const link = (s) => `${base}/story/${esc(s.slug)}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign=${kind}`;
   const kicker = (t, color = C.red) => `<div style="font:700 12px Arial,sans-serif;color:${color};margin-bottom:6px">${esc(t)}</div>`;
@@ -270,7 +270,7 @@ export function editionEmailHtml(site, kind, content, sub, now = new Date()) {
   // Header: a navy nameplate with a fine gold rule, then section links. Same colours as the website.
   const page = (path, text, style) => `<a href="${base}${path}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign=${kind}" style="${style}">${esc(text)}</a>`;
   const navStyle = `font:13px Arial,sans-serif;color:${C.navy};text-decoration:none;white-space:nowrap;display:inline-block;padding:0 11px`;
-  const header = `<table class="wrap" width="600" cellpadding="0" cellspacing="0" style="background:#fff;max-width:600px">
+  const header = `<table class="wrap" width="100%" cellpadding="0" cellspacing="0" style="background:#fff;max-width:600px">
     <tr><td bgcolor="${C.navy}" style="background:${C.navy};text-align:center;padding:38px 24px 34px;border-bottom:3px solid ${C.gold}">
       <div style="font:13px Arial,sans-serif;color:#c8d3dd">${esc(date)}</div>
       <div class="name" style="font:400 54px/1.05 Georgia,serif;letter-spacing:-.02em;margin:16px 0 14px">${page('/', ed.name, 'color:#ffffff;text-decoration:none')}</div>
@@ -304,11 +304,11 @@ export function editionEmailHtml(site, kind, content, sub, now = new Date()) {
   if (video) {
     const vh = `${base}${video.href}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign=${kind}_video`;
     parts.push(heading('Video'));
-    parts.push(`<tr><td style="padding:12px 0 0"><a href="${vh}"><img src="${esc(video.image)}" alt="Video: ${esc(video.title)}" width="552" style="display:block;width:552px;max-width:100%;height:auto;border:0"></a>
+    parts.push(`<tr><td style="padding:12px 0 0"><a href="${vh}"><img src="${esc(video.image)}" alt="Video: ${esc(video.title)}" width="552" style="display:block;width:100%;max-width:552px;height:auto;border:0"></a>
       <div style="margin-top:12px">${kicker(video.label, C.red)}</div>
       <a href="${vh}" style="font:400 25px/1.25 Georgia,serif;color:#1b2733;text-decoration:none">${esc(video.title)}</a>
       <div style="font:14px Arial,sans-serif;color:#4a5663;margin-top:6px">Report by ${esc(video.channel)}, on YouTube</div>
-      <div style="margin-top:12px"><a href="${vh}" style="display:inline-block;border:1px solid ${C.navy};color:${C.navy};font:700 14px Arial,sans-serif;text-decoration:none;padding:12px 24px">&#9654;&#xFE0E; Watch</a></div></td></tr>`);
+      <div style="margin-top:12px"><a href="${vh}" style="display:inline-block;border:1px solid ${C.navy};color:${C.navy};font:700 14px Arial,sans-serif;text-decoration:none;padding:12px 24px">Watch the report</a></div></td></tr>`);
   }
   if (popular.length) {
     parts.push(heading('Also popular this week'));
@@ -316,7 +316,7 @@ export function editionEmailHtml(site, kind, content, sub, now = new Date()) {
       <td width="26" valign="top" style="font:700 16px/1.35 Arial,sans-serif;color:${C.red}">${i + 1}</td>
       <td valign="top"><a href="${link(s)}" style="font:16px/1.35 Georgia,serif;color:#1b2733;text-decoration:none">${esc(s.headline)}</a></td></tr></table></td></tr>`));
   }
-  parts.push(`<tr><td style="padding:44px 0 20px"><table width="100%" cellpadding="0" cellspacing="0" style="background:${C.sky}"><tr><td style="padding:26px 28px">
+  parts.push(`<tr><td style="padding:44px 0 20px"><table width="100%" cellpadding="0" cellspacing="0" bgcolor="${C.sky}" style="background:${C.sky}"><tr><td style="padding:26px 28px">
       <div style="font:400 22px Georgia,serif;color:${C.navy};margin-bottom:8px">Your voice</div>
       <div style="font:15px/1.5 Georgia,serif;color:#1b2733">Have something to say? Post it on the <a href="${base}/section/opinion" style="color:#1d4f73;font-weight:700">1st Amendment Page</a>, or follow the <a href="${base}/section/i-am-jane-doe" style="color:#1d4f73;font-weight:700">I Am Jane Doe</a> coverage.</div>
     </td></tr></table></td></tr>`);
@@ -328,7 +328,7 @@ export function editionEmailHtml(site, kind, content, sub, now = new Date()) {
   const col = (title, links) => `<td class="foot-col" width="33%" valign="top" style="padding:0 12px 24px 0"><div style="font:700 14px Arial,sans-serif;color:#ffffff;margin-bottom:10px"><span style="border-bottom:2px solid ${C.gold};padding-bottom:5px">${title}</span></div>${links.join('')}</td>`;
   const social = SOCIAL_LINKS.map(([href, text]) => `<a href="${href}" style="display:inline-block;border:1px solid #4d6376;border-radius:18px;color:#ffffff;font:13px Arial,sans-serif;text-decoration:none;padding:8px 14px;margin:0 5px 8px 0">${text}</a>`).join(' ');
   const band = `border-top:1px solid #2c4559`;
-  const footer = `<table class="wrap" width="600" cellpadding="0" cellspacing="0" bgcolor="${C.navy}" style="background:${C.navy};border-top:3px solid ${C.gold};max-width:600px">
+  const footer = `<table class="wrap" width="100%" cellpadding="0" cellspacing="0" bgcolor="${C.navy}" style="background:${C.navy};border-top:3px solid ${C.gold};max-width:600px">
     <tr><td style="padding:34px 24px 24px">
       <div style="font:400 23px/1.3 Georgia,serif;color:#ffffff">${esc(ed.forwarded)}</div>
       <div style="font:14px/1.5 Arial,sans-serif;color:#c8d3dd;margin:8px 0 18px">${esc(ed.pitch)}</div>
@@ -343,20 +343,20 @@ export function editionEmailHtml(site, kind, content, sub, now = new Date()) {
       ${col('Company', [fl(`${base}/editor`, 'About the editor'), fl(`${base}/contact`, 'Contact us'), fl(`${base}/newsletters`, 'Manage newsletters'), fl(`${base}/advertise`, 'Advertise')])}
       ${col('Legal', [fl(`${base}/privacy`, 'Privacy Policy'), fl(`${base}/terms`, 'Terms'), fl(`${base}/standards`, 'Our standards')])}
     </tr></table></td></tr>
-    <tr><td style="padding:0 24px 34px"><div style="${band};padding-top:20px;font:12px/1.7 Arial,sans-serif;color:#b4c2ce">This email was sent${sub.email ? ` to ${esc(sub.email)}` : ''} because you signed up for ${esc(ed.name)} at ${esc(base.replace(/^https?:\/\//, ''))}.
+    <tr><td style="padding:0 24px 34px"><div style="${band};padding-top:20px;font:12px/1.7 Arial,sans-serif;color:#b4c2ce">This email was sent${sub.email ? ` to ${esc(sub.email)}` : ''} because you signed up for ${esc(ed.name)} at <a href="${base}" style="color:#ffffff;text-decoration:none">${esc(base.replace(/^https?:\/\//, ''))}</a>.
       <a href="${unsub}" style="color:#ffffff;text-decoration:underline">Unsubscribe</a>${site.mailingAddress ? `<br>${esc(site.name)}, ${esc(site.mailingAddress)}` : ''}
       <br>Copyright © ${now.getUTCFullYear()} ${esc(site.name)}</div>
-      <div style="text-align:center;margin-top:24px"><a href="https://getservices.ai/" style="display:inline-block;background:#ffffff;color:${C.navy};font:15px Arial,sans-serif;text-decoration:none;padding:11px 20px;border-radius:8px">Powered by <strong>GetServices.ai</strong></a></div></td></tr>
+      <div style="text-align:center;margin-top:24px"><a href="https://getservices.ai/" style="display:inline-block;background-color:#ffffff;color:${C.navy};font:15px Arial,sans-serif;text-decoration:none;padding:11px 20px;border-radius:8px">Powered by <strong>GetServices.ai</strong></a></div></td></tr>
   </table>`;
 
   const subject = `${ed.name}: ${lead ? subjectHeadline(short(lead)) : ed.fallback}`;
   return { subject, unsub, html: `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>@media (max-width:620px){.wrap{width:100%!important}.thumb-cell{width:120px!important}.thumb{width:120px!important;height:84px!important}.name{font-size:42px!important}img[width="552"]{width:100%!important}}</style></head><body style="margin:0;background:#f3f5f6">
-    <table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">${header}
-    <table class="wrap" width="600" cellpadding="0" cellspacing="0" style="background:#fff;padding:24px;max-width:600px">
+    <table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center"><!--[if mso]><table width="600" cellpadding="0" cellspacing="0"><tr><td><![endif]-->${header}
+    <table class="wrap" width="100%" cellpadding="0" cellspacing="0" bgcolor="#ffffff" style="background:#fff;padding:24px;max-width:600px">
     ${parts.join('\n')}
     </table>
     ${footer}
-    </td></tr></table></body></html>` };
+    <!--[if mso]></td></tr></table><![endif]--></td></tr></table></body></html>` };
 }
 
 /** Sends one copy of either email to a single address (editor test). Nothing is recorded as a send. */
