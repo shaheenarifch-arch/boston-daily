@@ -75,7 +75,7 @@ test('video block shows a still, names the channel and links to our page; no cli
   assert.match(video.image, /abc123\/mqdefault\.jpg$/);
   assert.equal(await weeklyVideo(db([])), null);
   const m = weeklyEmailHtml(site, { ...pickWeekly(ROWS), video }, { token: 't' });
-  for (const h of ['>Video<', 'Report by NBC News', 'The Cornell case', '/section/i-am-jane-doe?utm', ' Watch</a>']) assert.ok(m.html.includes(h), h);
+  for (const h of ['>Video<', 'Report by NBC News', 'The Cornell case', '/section/i-am-jane-doe?utm', '>Watch the report</a>']) assert.ok(m.html.includes(h), h);
   assert.ok(!weeklyEmailHtml(site, pickWeekly(ROWS), { token: 't' }).html.includes('>Video<'));
 });
 
