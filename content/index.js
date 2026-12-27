@@ -183,6 +183,7 @@ import d20261226stormdraftfixes from './2026-12-26-storm-draft-fixes.sql';
 import d20261226superseded from './2026-12-26-superseded.sql';
 import d20261226firstnightschedule from './2026-12-26-first-night-schedule.sql';
 import d20261227masspikeevening from './2026-12-27-mass-pike-evening-photo.sql';
+import d20261227masspikenodup from './2026-12-27-mass-pike-no-duplicate-photo.sql';
 
 export const CONTENT_PACKAGES = [
   ['2026-10-17', d20261017],
@@ -366,4 +367,5 @@ export const CONTENT_PACKAGES = [
   ['2026-12-26-superseded', d20261226superseded],
   ['2026-12-26-first-night-schedule', d20261226firstnightschedule],
   ['2026-12-27-mass-pike-evening-photo', d20261227masspikeevening],
+  ['2026-12-27-mass-pike-no-duplicate-photo', d20261227masspikenodup],
 ];
