@@ -182,7 +182,8 @@ async function renderLive() {
       <p>Daily: <strong>${esc(nl.counts?.daily || 0)}</strong> · Weekly: <strong>${esc(nl.counts?.weekly || 0)}</strong> · Unsubscribed: ${esc(nl.counts?.unsubscribed || 0)}
       · <a href="#" id="nl-csv">Download CSV</a></p>
       <p class="sub">${nl.email_configured ? 'Sending is on: daily after the morning edition, weekly on Sundays.' : 'Sending is off until RESEND_API_KEY and NEWSLETTER_FROM are set in Cloudflare. Sign-ups are being saved.'}</p>
-      ${nl.email_configured ? `<form id="nl-test" class="form"><label>Send a test of The Boston Week to<input type="email" name="to" required autocomplete="email" placeholder="you@example.com"></label>
+      ${nl.email_configured ? `<form id="nl-test" class="form"><label>Newsletter<select name="kind"><option value="daily">Boston Daily, the morning edition</option><option value="weekly">The Boston Week</option></select></label>
+        <label>Send a test to<input type="email" name="to" required autocomplete="email" placeholder="you@example.com"></label>
         <p class="sub">Sends one copy to this address only, marked [TEST]. Subscribers get nothing. Check your spam folder if it does not arrive in a few minutes.</p>
         <button class="btn" type="submit">Send test</button></form>` : ''}</section>` : ''}
     ${ss ? `<section class="panel"><h2 class="panel-title">Website newsletter sign-ups</h2>
@@ -244,7 +245,7 @@ async function renderLive() {
     const btn = e.target.querySelector('button');
     btn.disabled = true;
     try {
-      const r = await api('POST', '/newsletter/weekly-test', { to: e.target.to.value.trim() });
+      const r = await api('POST', `/newsletter/${e.target.kind.value}-test`, { to: e.target.to.value.trim() });
       if (r.ok) toast(`Test sent to ${r.to}.`); else toast(r.error || 'The test was not sent.', 'err');
     } catch (err) { toast(err.message, 'err'); }
     btn.disabled = false;

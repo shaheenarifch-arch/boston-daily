@@ -54,8 +54,9 @@ EDITOR_EMAIL = "editor@bostondaily.us"
 # EDITOR_NAME = "Shaheen Arif"
 CONTACT_PHONE = "313-729-1534"
 # Physical postal address (street or PO box) shown at the bottom of every newsletter email.
-# Required by the US CAN-SPAM Act: https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business
-MAILING_ADDRESS = "5 Constitution Ct, Hopkinton, MA 01748"
+# Empty = no address line (editor's decision, Dec. 27, 2026). A PO box can go here.
+# Commercial email needs one under the US CAN-SPAM Act: https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business
+MAILING_ADDRESS = ""
 NETWORK_NAME = "GetServices.ai"
 # true = commercial (partner lane) items that pass every policy gate publish without an editor.
 # Newsroom stories never auto-publish. Politics/Health/sensitive always need a human.
