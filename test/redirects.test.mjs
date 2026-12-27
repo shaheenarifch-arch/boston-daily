@@ -1,13 +1,20 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { MOVED, movedTo, eventsListEnd, archiveEndedEvents } from '../src/redirects.js';
+import { MOVED, movedTo, eventsListEnd, eventsListStart, archiveEndedEvents } from '../src/redirects.js';
 
 test('events list end dates are read from the address', () => {
   assert.equal(eventsListEnd('boston-events-december-14-20-2026-inman-square'), '2026-12-20');
   assert.equal(eventsListEnd('whats-on-in-boston-december-21-to-27-2026-globetrotters'), '2026-12-27');
   assert.equal(eventsListEnd('whats-on-in-boston-december-28-to-january-3-2027-first-night'), '2027-01-03');
+  assert.equal(eventsListEnd('whats-on-in-boston-december-26-2026-to-january-1-2027-bruins'), '2027-01-01');
   assert.equal(eventsListEnd('boston-living-guide-2027'), null);
+});
+test('events list start dates are read from the address', () => {
+  assert.equal(eventsListStart('boston-events-december-14-20-2026-inman-square'), '2026-12-14');
+  assert.equal(eventsListStart('whats-on-in-boston-december-28-to-january-3-2027-first-night'), '2026-12-28');
+  assert.equal(eventsListStart('whats-on-in-boston-december-26-2026-to-january-1-2027-bruins'), '2026-12-26');
+  assert.equal(eventsListStart('boston-living-guide-2027'), null);
 });
 test('forwarding goes to one kept page, never in a chain', () => {
   for (const to of Object.values(MOVED)) assert.ok(!MOVED[to.replace('/story/', '')], to);

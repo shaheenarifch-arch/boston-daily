@@ -15,6 +15,7 @@ import { amazonPicks } from './amazon-picks.js';
 import { weatherBox } from './weather.js';
 import { readWeather } from '../weather.js';
 import { movedTo } from '../redirects.js';
+import { loadFrontContext, currentForFront } from '../front-page.js';
 import { publicCredit } from './credit.js';
 import { publishedGuides, guidesBox, relatedGuides, relatedGuidesBox } from './guides.js';
 import { printfulCard, printfulRailAd } from './printful.js';
@@ -171,13 +172,18 @@ export async function homePage(env, editionDate = null) {
   const seenImages = new Set();
   const data = await getEditionWithItems(db, editionDate);
   if (editionDate && !data) return notFound(env, chrome, 'There is no edition for that date.');
+  // Stories whose day has passed, or that a newer version replaced, leave today's page (they stay live at their address).
+  const today = localDate(new Date(), site.tz);
+  const frontCtx = await loadFrontContext(db);
+  const current = (list) => currentForFront(list, frontCtx, today);
+  const isToday = !editionDate || editionDate === today;
 
   const weekAgo = new Date(Date.now() - 7 * 86400000).toISOString();
-  const [{ results: pool }, { results: mostRead }, partnerPool, network, cotd] = await Promise.all([
+  const [{ results: poolAll }, { results: mostReadAll }, partnerPool, network, cotd] = await Promise.all([
     db.prepare(`SELECT ${STORY_COLS}, COALESCE(s.corrected_at, s.last_updated_at, s.published_at) AS activity FROM stories s JOIN sections sec ON sec.slug = s.section_slug
       WHERE s.lane = 'newsroom' AND s.status IN ${PUBLIC} ORDER BY activity DESC LIMIT 80`).all(),
     db.prepare(`SELECT ${STORY_COLS} FROM stories s JOIN sections sec ON sec.slug = s.section_slug
-      WHERE s.lane = 'newsroom' AND s.status IN ${PUBLIC} AND s.published_at >= ? AND s.view_count > 0 ORDER BY s.view_count DESC LIMIT 5`).bind(weekAgo).all(),
+      WHERE s.lane = 'newsroom' AND s.status IN ${PUBLIC} AND s.published_at >= ? AND s.view_count > 0 ORDER BY s.view_count DESC LIMIT 10`).bind(weekAgo).all(),
     homePartnerPool(db),
     [],
     courseOfTheDay(db, site.tz),
@@ -189,11 +195,14 @@ export async function homePage(env, editionDate = null) {
   const { results: partnerGuides } = await db.prepare(`SELECT ${STORY_COLS} FROM stories s JOIN sections sec ON sec.slug = s.section_slug
     WHERE s.lane = 'partner_commerce' AND s.status IN ${PUBLIC} AND s.sensitive = 0 AND sec.commerce_allowed = 1 ORDER BY s.published_at DESC LIMIT 3`).all();
 
+  const pool = current(poolAll);
+  const mostRead = current(mostReadAll).slice(0, 5);
   const latest = pool.slice(0, 8);
 
   // Hydrate section names for edition items.
   const nameOf = Object.fromEntries(chrome.sections.map((s) => [s.slug, s.name]));
-  const items = (data?.items || []).map((s) => ({ ...s, section_name: nameOf[s.section_slug] }));
+  // Past editions keep every story they ran; today's edition drops the stale ones.
+  const items = (isToday ? current(data?.items) : (data?.items || [])).map((s) => ({ ...s, section_name: nameOf[s.section_slug] }));
   // The home page is the Boston/Massachusetts front page (Dec 8, 2026): Local stories come first.
   const isLocal = (s) => isLocalSlug(chrome, s.section_slug);
   if (!editionDate) {
@@ -527,12 +536,14 @@ export async function storyPage(env, slug, ctx, reqUrl = null) {
     return notFound(env, chrome, 'This story is not available. It may have been archived.');
   }
   const section = sectionTree(chrome, story.section_slug);
-  const [{ results: sources }, { results: notices }, { results: related }] = await Promise.all([
+  const [{ results: sources }, { results: notices }, { results: relatedAll }] = await Promise.all([
     db.prepare('SELECT title, url, publisher, rights_type, public FROM story_sources WHERE story_id = ?').bind(story.id).all(),
     db.prepare('SELECT * FROM story_notices WHERE story_id = ? ORDER BY created_at DESC').bind(story.id).all(),
     db.prepare(`SELECT ${STORY_COLS} FROM stories s JOIN sections sec ON sec.slug = s.section_slug
-      WHERE s.lane = 'newsroom' AND s.status IN ${PUBLIC} AND s.section_slug = ? AND s.id != ? ORDER BY s.published_at DESC LIMIT 4`).bind(story.section_slug, story.id).all(),
+      WHERE s.lane = 'newsroom' AND s.status IN ${PUBLIC} AND s.section_slug = ? AND s.id != ? ORDER BY s.published_at DESC LIMIT 12`).bind(story.section_slug, story.id).all(),
   ]);
+  // "More in" shows only stories that are still current (no passed events or replaced forecasts).
+  const related = currentForFront(relatedAll, await loadFrontContext(db), localDate(new Date(), site.tz)).slice(0, 4);
   ctx?.waitUntil?.(db.prepare('UPDATE stories SET view_count = view_count + 1 WHERE id = ?').bind(story.id).run().catch(() => {}));
   const { results: comments } = await db.prepare("SELECT name, body, created_at FROM comments WHERE story_id = ? AND status = 'approved' ORDER BY created_at ASC LIMIT 200").bind(story.id).all();
   const commentNote = reqUrl?.searchParams.get('comment');

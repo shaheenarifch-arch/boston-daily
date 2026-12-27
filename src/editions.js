@@ -1,4 +1,5 @@
 import { uid, nowIso, localDate } from './util.js';
+import { loadFrontContext, currentForFront } from './front-page.js';
 
 const PUBLIC = "('PUBLISHED','UPDATED','CORRECTED')";
 
@@ -15,8 +16,8 @@ export async function buildEdition(db, env, { date, actor = 'system:edition-buil
   const since = new Date(Date.now() - 36 * 3600 * 1000).toISOString();
   // Local-first (Dec 8, 2026): the home page is the Boston/Massachusetts front page, so Local
   // stories (the 'local' section and its sub-sections) lead the edition, then everything else.
-  const { results: fresh } = await db.prepare(
-    `SELECT s.id, s.type, s.priority, s.is_lead_candidate, s.published_at,
+  const { results: freshAll } = await db.prepare(
+    `SELECT s.id, s.slug, s.type, s.priority, s.is_lead_candidate, s.published_at,
        CASE WHEN s.section_slug = 'local' OR sec.parent_slug = 'local' THEN 1 ELSE 0 END AS is_local
      FROM stories s LEFT JOIN sections sec ON sec.slug = s.section_slug
      WHERE s.lane = 'newsroom' AND s.status IN ${PUBLIC} AND s.published_at >= ?
@@ -24,11 +25,16 @@ export async function buildEdition(db, env, { date, actor = 'system:edition-buil
   ).bind(since).all();
 
   const weekAgo = new Date(Date.now() - 7 * 86400 * 1000).toISOString();
-  const { results: selection } = await db.prepare(
-    `SELECT id FROM stories WHERE lane = 'newsroom' AND status IN ${PUBLIC}
+  const { results: selectionAll } = await db.prepare(
+    `SELECT id, slug FROM stories WHERE lane = 'newsroom' AND status IN ${PUBLIC}
      AND type IN ('analysis','feature') AND published_at >= ?
-     ORDER BY priority DESC, published_at DESC LIMIT 4`,
+     ORDER BY priority DESC, published_at DESC LIMIT 12`,
   ).bind(weekAgo).all();
+
+  // Leave out stories whose day has passed or that a newer version replaced (src/front-page.js).
+  const frontCtx = await loadFrontContext(db);
+  const fresh = currentForFront(freshAll, frontCtx, editionDate);
+  const selection = currentForFront(selectionAll, frontCtx, editionDate).slice(0, 4);
 
   const stmts = [];
   if (!edition) {
