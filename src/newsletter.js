@@ -237,38 +237,47 @@ export function editionEmailHtml(site, kind, content, sub, now = new Date()) {
     return `<img ${cls ? `class="${cls}" ` : ''}src="${esc(abs(base, s.hero_image_url))}" alt="${esc(s.headline)}" width="${w}" ${h ? `height="${h}"` : ''} style="display:block;width:${w}px;max-width:100%;${h ? `height:${h}px;object-fit:cover;` : 'height:auto;'}border:0">`;
   };
   const link = (s) => `${base}/story/${esc(s.slug)}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign=${kind}`;
-  const kicker = (t, color = '#a8432e') => `<div style="font:700 11px Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:${color};margin-bottom:6px">${esc(t)}</div>`;
-  // Colour palette: Boston red, harbour teal, navy, warm paper.
-  const C = { red: '#c8102e', teal: '#00777a', navy: '#1d3557', sky: '#e8f1f8', ink: '#1b2733' };
-  // Section heading: a thin dark rule with a bold label under it.
-  const heading = (t) => `<tr><td style="padding:28px 0 0"><div style="border-top:2px solid ${C.ink};padding-top:9px;font:700 16px Arial,sans-serif;color:${C.ink}">${esc(t)}</div></td></tr>`;
+  const kicker = (t, color = C.red) => `<div style="font:700 12px Arial,sans-serif;color:${color};margin-bottom:6px">${esc(t)}</div>`;
+  // Colour palette: deep navy and burgundy. Gold is for fine rules only, never text.
+  const C = { red: '#8a2433', teal: '#4a5663', navy: '#0f2a40', sky: '#f7f5f0', ink: '#1b2733', gold: '#c9a24a' };
+  // Section heading: a serif title on a fine gold rule.
+  const heading = (x) => `<tr><td style="padding:44px 0 6px"><div style="font:400 25px/1.2 Georgia,serif;color:${C.navy};border-bottom:1px solid ${C.gold};padding-bottom:12px">${esc(x)}</div></td></tr>`;
   // Story row: photo on the left, then section label, headline and one-line summary.
-  const row = (s) => `<tr><td style="padding:14px 0;border-bottom:1px solid #dfe3e7"><table width="100%" cellpadding="0" cellspacing="0"><tr>
-      ${(() => { const i = img(s, 200, 126, 'thumb'); return i ? `<td class="thumb-cell" width="200" valign="top" style="padding-right:16px"><a href="${link(s)}">${i}</a></td>` : ''; })()}
+  const row = (s) => `<tr><td style="padding:22px 0;border-bottom:1px solid #dfe3e7"><table width="100%" cellpadding="0" cellspacing="0"><tr>
+      ${(() => { const i = img(s, 200, 126, 'thumb'); return i ? `<td class="thumb-cell" width="200" valign="top" style="padding-right:22px"><a href="${link(s)}">${i}</a></td>` : ''; })()}
       <td valign="top">${kicker(s.section_name || '', C.red)}
-        <a href="${link(s)}" style="font:700 18px/1.3 Georgia,serif;color:#1b2733;text-decoration:none">${esc(s.headline)}</a>
-        ${s.dek ? `<div style="font:15px/1.45 Georgia,serif;color:#4a5663;margin-top:5px">${esc(s.dek)}</div>` : ''}</td></tr></table></td></tr>`;
+        <a href="${link(s)}" style="font:400 20px/1.3 Georgia,serif;color:#1b2733;text-decoration:none">${esc(s.headline)}</a>
+        ${s.dek ? `<div style="font:14px/1.55 Arial,sans-serif;color:#4a5663;margin-top:8px">${esc(s.dek)}</div>` : ''}</td></tr></table></td></tr>`;
 
   // "Boston How-To: Getting help…" reads badly in a sentence; drop a leading "Section name:" prefix.
   const short = (s) => { const h = String(s.headline || ''); const p = `${s.section_name || ''}:`; return p.length > 1 && h.startsWith(p) ? h.slice(p.length).trim() : h; };
-  const alsoInside = local.slice(0, 2).map(short);
+  // The note never shows a headline cut off with "…": it stops at a question, a comma or a semicolon, else runs in full.
+  const brief = (s) => {
+    const full = short(s);
+    const cut = full.match(/^.{20,}?\?(?= )/)?.[0] || subjectHeadline(full, 90);
+    return cut.endsWith('…') ? full : cut;
+  };
+  const stop = (x) => (/[.?!]$/.test(x) ? x : `${x}.`);
+  const alsoInside = local.slice(0, 2).map(brief);
   const note = lead
-    ? `${isLocal(lead) ? ed.top : ed.topOther}: ${short(lead)}.${alsoInside.length ? ` Also inside: ${alsoInside.join('; ')}.` : ''}${events ? ' Plus one guide to everything worth doing in Boston this week.' : ''}`
+    ? `${isLocal(lead) ? ed.top : ed.topOther}: ${stop(brief(lead))}${alsoInside.length ? ` Also inside: ${stop(alsoInside.join('; '))}` : ''}${events ? ' Plus one guide to everything worth doing in Boston this week.' : ''}`
     : 'Here are the latest Boston and Massachusetts stories.';
 
   const parts = [];
-  // Header: Boston Daily's own nameplate, as on the website: centered name, section links, double rule.
+  // Header: a navy nameplate with a fine gold rule, then section links. Same colours as the website.
   const page = (path, text, style) => `<a href="${base}${path}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign=${kind}" style="${style}">${esc(text)}</a>`;
-  const navStyle = `font:700 13px Arial,sans-serif;color:${C.ink};text-decoration:none;white-space:nowrap`;
-  parts.push(`<tr><td style="text-align:center">
-      <div style="font:13px Arial,sans-serif;color:#4a5663">${esc(date)}</div>
-      <div style="font:700 46px/1.1 Georgia,serif;letter-spacing:-.02em;margin:10px 0 8px">${page('/', ed.name, `color:${C.ink};text-decoration:none`)}</div>
-      <div style="font:italic 15px Georgia,serif;color:#4a5663">${esc(ed.tagline)}</div>
-      <div style="border-top:1px solid ${C.ink};border-bottom:3px double ${C.ink};margin-top:16px;padding:10px 0;line-height:1.9">${SECTION_LINKS.map(([path, text]) => page(path, text, navStyle)).join(' &nbsp;&nbsp;&nbsp; ')}</div></td></tr>`);
-  parts.push(`<tr><td style="padding:20px 0 6px"><table cellpadding="0" cellspacing="0"><tr>
+  const navStyle = `font:13px Arial,sans-serif;color:${C.navy};text-decoration:none;white-space:nowrap;display:inline-block;padding:0 11px`;
+  const header = `<table class="wrap" width="600" cellpadding="0" cellspacing="0" style="background:#fff;max-width:600px">
+    <tr><td bgcolor="${C.navy}" style="background:${C.navy};text-align:center;padding:38px 24px 34px;border-bottom:3px solid ${C.gold}">
+      <div style="font:13px Arial,sans-serif;color:#c8d3dd">${esc(date)}</div>
+      <div class="name" style="font:400 54px/1.05 Georgia,serif;letter-spacing:-.02em;margin:16px 0 14px">${page('/', ed.name, 'color:#ffffff;text-decoration:none')}</div>
+      <div style="font:italic 16px/1.4 Georgia,serif;color:#e6ebf0">${esc(ed.tagline)}</div></td></tr>
+    <tr><td style="text-align:center;padding:15px 16px;border-bottom:1px solid #dfe3e7;line-height:1.9">${SECTION_LINKS.map(([path, text]) => page(path, text, navStyle)).join(' ')}</td></tr>
+  </table>`;
+  parts.push(`<tr><td style="padding:12px 0 10px"><table cellpadding="0" cellspacing="0"><tr>
       <td width="56" valign="top"><img src="${esc(abs(base, '/img/shaheen-arif.jpg'))}" alt="${esc(site.editorName)}" width="48" height="48" style="display:block;width:48px;height:48px;border-radius:24px;object-fit:cover;border:0"></td>
-      <td valign="middle"><div style="font:700 14px Arial,sans-serif;color:${C.ink}">${esc(site.editorName)}</div><div style="font:13px Arial,sans-serif;color:${C.teal}">Editor, ${esc(site.name)}</div></td></tr></table>
-      <div style="font:16px/1.55 Georgia,serif;color:${C.ink};margin-top:12px">${esc(note)}</div></td></tr>`);
+      <td valign="middle"><div style="font:400 18px Georgia,serif;color:${C.ink}">${esc(site.editorName)}</div><div style="font:13px Arial,sans-serif;color:${C.teal}">Editor, ${esc(site.name)}</div></td></tr></table>
+      <div style="font:17px/1.65 Georgia,serif;color:${C.ink};margin-top:18px">${esc(note)}</div></td></tr>`);
   if (pick) {
     parts.push(`<tr><td style="padding:16px 0 0"><table width="100%" cellpadding="0" cellspacing="0" style="background:${C.navy}"><tr>
       <td width="110" valign="middle" style="padding:16px"><a href="${esc(abs(base, pick.href))}"><img src="${esc(abs(base, pick.image))}" alt="${esc(pick.name)}" width="110" style="display:block;width:110px;height:auto;border:0"></a></td>
@@ -279,12 +288,12 @@ export function editionEmailHtml(site, kind, content, sub, now = new Date()) {
   }
   if (lead) {
     const i = img(lead, 552, 0);
-    parts.push(`<tr><td style="padding:18px 0 20px;border-bottom:1px solid #dfe3e7">
+    parts.push(`<tr><td style="padding:18px 0 0">
       ${i ? `<a href="${link(lead)}">${i}</a>${publicCredit(lead.hero_image_credit) ? `<div style="font:11px Arial,sans-serif;color:#6b7480;margin-top:4px">${esc(publicCredit(lead.hero_image_credit))}</div>` : ''}` : ''}
       <div style="margin-top:12px">${kicker(`Lead story · ${lead.section_name || 'Local'}`, C.red)}</div>
-      <a href="${link(lead)}" style="font:700 26px/1.25 Georgia,serif;color:#1b2733;text-decoration:none">${esc(lead.headline)}</a>
-      ${lead.dek ? `<div style="font:16px/1.5 Georgia,serif;color:#4a5663;margin-top:8px">${esc(lead.dek)}</div>` : ''}
-      <div style="margin-top:12px"><a href="${link(lead)}" style="display:inline-block;background:${C.red};color:#ffffff;font:700 14px Arial,sans-serif;text-decoration:none;padding:9px 16px">Read the story →</a></div></td></tr>`);
+      <a href="${link(lead)}" style="font:400 34px/1.2 Georgia,serif;letter-spacing:-.01em;color:#1b2733;text-decoration:none">${esc(lead.headline)}</a>
+      ${lead.dek ? `<div style="font:16px/1.6 Arial,sans-serif;color:#4a5663;margin-top:14px">${esc(lead.dek)}</div>` : ''}
+      <div style="margin-top:20px"><a href="${link(lead)}" style="display:inline-block;background:${C.navy};color:#ffffff;font:700 14px Arial,sans-serif;text-decoration:none;padding:13px 26px">Read the story</a></div></td></tr>`);
   }
   if (events) { parts.push(heading('This week in Boston')); parts.push(row(events)); }
   if (local.length) { parts.push(heading('Boston & Massachusetts')); local.forEach((s) => parts.push(row(s))); }
@@ -294,9 +303,9 @@ export function editionEmailHtml(site, kind, content, sub, now = new Date()) {
     parts.push(heading('Video'));
     parts.push(`<tr><td style="padding:12px 0 0"><a href="${vh}"><img src="${esc(video.image)}" alt="Video: ${esc(video.title)}" width="552" style="display:block;width:552px;max-width:100%;height:auto;border:0"></a>
       <div style="margin-top:12px">${kicker(video.label, C.red)}</div>
-      <a href="${vh}" style="font:700 21px/1.3 Georgia,serif;color:#1b2733;text-decoration:none">${esc(video.title)}</a>
+      <a href="${vh}" style="font:400 25px/1.25 Georgia,serif;color:#1b2733;text-decoration:none">${esc(video.title)}</a>
       <div style="font:14px Arial,sans-serif;color:#4a5663;margin-top:6px">Report by ${esc(video.channel)}, on YouTube</div>
-      <div style="margin-top:12px"><a href="${vh}" style="display:inline-block;border:1px solid ${C.ink};border-radius:20px;color:${C.ink};font:700 14px Arial,sans-serif;text-decoration:none;padding:8px 18px">&#9654;&#xFE0E; Watch</a></div></td></tr>`);
+      <div style="margin-top:12px"><a href="${vh}" style="display:inline-block;border:1px solid ${C.navy};color:${C.navy};font:700 14px Arial,sans-serif;text-decoration:none;padding:12px 24px">&#9654;&#xFE0E; Watch</a></div></td></tr>`);
   }
   if (popular.length) {
     parts.push(heading('Also popular this week'));
@@ -304,20 +313,20 @@ export function editionEmailHtml(site, kind, content, sub, now = new Date()) {
       <td width="26" valign="top" style="font:700 16px/1.35 Arial,sans-serif;color:${C.red}">${i + 1}</td>
       <td valign="top"><a href="${link(s)}" style="font:16px/1.35 Georgia,serif;color:#1b2733;text-decoration:none">${esc(s.headline)}</a></td></tr></table></td></tr>`));
   }
-  parts.push(`<tr><td style="padding:22px 0 0"><table width="100%" cellpadding="0" cellspacing="0" style="background:${C.sky};border-left:4px solid ${C.navy}"><tr><td style="padding:14px">
-      ${kicker('Your voice', C.navy)}
+  parts.push(`<tr><td style="padding:44px 0 0"><table width="100%" cellpadding="0" cellspacing="0" style="background:${C.sky}"><tr><td style="padding:26px 28px">
+      <div style="font:400 22px Georgia,serif;color:${C.navy};margin-bottom:8px">Your voice</div>
       <div style="font:15px/1.5 Georgia,serif;color:#1b2733">Have something to say? Post it on the <a href="${base}/section/opinion" style="color:#1d4f73;font-weight:700">1st Amendment Page</a>, or follow the <a href="${base}/section/i-am-jane-doe" style="color:#1d4f73;font-weight:700">I Am Jane Doe</a> coverage.</div>
     </td></tr></table></td></tr>`);
   const unsub = `${base}/unsubscribe?token=${encodeURIComponent(sub.token)}&list=${kind}`;
-  parts.push(`<tr><td style="padding:24px 0 0"><div style="background:${C.navy};text-align:center;padding:24px 16px">
-      <div style="font:700 21px Georgia,serif;color:#ffffff">${esc(ed.forwarded)}</div>
-      <div style="font:14px Arial,sans-serif;color:#d6e2ee;margin:6px 0 14px">${esc(ed.pitch)}</div>
-      <a href="${base}/newsletters" style="display:inline-block;background:#ffffff;color:${C.navy};font:700 14px Arial,sans-serif;text-decoration:none;padding:10px 22px;border-radius:20px">Subscribe free</a></div></td></tr>`);
+  parts.push(`<tr><td style="padding:40px 0 0"><div style="text-align:center;padding:34px 16px;border-top:1px solid ${C.gold};border-bottom:1px solid ${C.gold}">
+      <div style="font:400 25px/1.25 Georgia,serif;color:${C.navy}">${esc(ed.forwarded)}</div>
+      <div style="font:14px Arial,sans-serif;color:#4a5663;margin:10px 0 20px">${esc(ed.pitch)}</div>
+      <a href="${base}/newsletters" style="display:inline-block;background:${C.navy};color:#ffffff;font:700 14px Arial,sans-serif;text-decoration:none;padding:13px 28px">Subscribe free</a></div></td></tr>`);
 
-  // Footer: light, two columns of plain links under a double rule, inside the page rather than a dark band.
+  // Footer: light, two columns of plain links on white, under the gold-ruled sign-up box.
   const fl = (href, text) => `<div style="padding:4px 0"><a href="${href}" style="font:14px Arial,sans-serif;color:${C.ink};text-decoration:none">${text}</a></div>`;
-  const col = (title, links) => `<td class="foot-col" width="50%" valign="top" style="padding:0 16px 18px 0"><div style="font:700 16px Georgia,serif;color:${C.ink};margin-bottom:6px">${title}</div>${links.join('')}</td>`;
-  parts.push(`<tr><td style="padding:30px 0 0"><div style="border-top:3px double ${C.ink};padding-top:20px"><table width="100%" cellpadding="0" cellspacing="0"><tr>
+  const col = (title, links) => `<td class="foot-col" width="50%" valign="top" style="padding:0 16px 18px 0"><div style="font:400 19px Georgia,serif;color:${C.navy};margin-bottom:8px">${title}</div>${links.join('')}</td>`;
+  parts.push(`<tr><td style="padding:30px 0 0"><div><table width="100%" cellpadding="0" cellspacing="0"><tr>
       ${col(esc(site.name), [fl(`${base}/?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign=${kind}`, 'Read online'), fl(`${base}/editor`, 'About the editor'), fl(`${base}/standards`, 'Our standards'), fl(`mailto:${esc(site.editorEmail)}`, 'Send a tip or correction')])}
       ${col('Your email', [fl(unsub, 'Unsubscribe'), fl(`${base}/newsletters`, 'Manage newsletters'), fl(`${base}/contact`, 'Contact us'), fl(`${base}/privacy`, 'Privacy Policy'), fl(`${base}/terms`, 'Terms')])}
     </tr></table>
@@ -325,8 +334,9 @@ export function editionEmailHtml(site, kind, content, sub, now = new Date()) {
       ${site.mailingAddress ? `<br>${esc(site.name)}, ${esc(site.mailingAddress)}` : ''}<br>Copyright © ${now.getUTCFullYear()} ${esc(site.name)}, ${esc(site.tagline || 'a GetServices.ai publication')}.</div></div></td></tr>`);
 
   const subject = `${ed.name}: ${lead ? subjectHeadline(short(lead)) : ed.fallback}`;
-  return { subject, unsub, html: `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>@media (max-width:620px){.wrap{width:100%!important}.thumb-cell{width:120px!important}.thumb{width:120px!important;height:84px!important}}</style></head><body style="margin:0;background:#f3f5f6">
-    <table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center"><table class="wrap" width="600" cellpadding="0" cellspacing="0" style="background:#fff;padding:24px;max-width:600px">
+  return { subject, unsub, html: `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>@media (max-width:620px){.wrap{width:100%!important}.thumb-cell{width:120px!important}.thumb{width:120px!important;height:84px!important}.name{font-size:42px!important}img[width="552"]{width:100%!important}}</style></head><body style="margin:0;background:#f3f5f6">
+    <table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">${header}
+    <table class="wrap" width="600" cellpadding="0" cellspacing="0" style="background:#fff;padding:24px;max-width:600px">
     ${parts.join('\n')}
     </table>
     </td></tr></table></body></html>` };

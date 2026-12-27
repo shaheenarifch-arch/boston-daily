@@ -119,3 +119,11 @@ test('daily email uses the approved layout with its own name, links and unsubscr
   for (const h of ['every morning', '/section/local?utm', 'Send a tip or correction', 'https://img/n.jpg', 'utm_campaign=daily', 'signed up for Boston Daily at', 'Sunday, December 20, 2026']) assert.ok(m.html.includes(h), h);
   for (const h of ['Boston Week', 'list=weekly', 'utm_campaign=weekly', 'Special Pick', 'Constitution Ct']) assert.ok(!m.html.includes(h), h);
 });
+
+test('the editor note never shows a cut-off headline', () => {
+  const lead = { ...ROWS[0], headline: 'Can You Buy It at a Drive-Thru in Massachusetts? What the New State Rules Require of Every Store', section_name: 'Local' };
+  const local = [{ ...ROWS[5], headline: 'One Very Long Headline Without Any Comma That Keeps Going Well Past The Usual Limit For A Short Note Today' }];
+  const note = editionEmailHtml(SITE, 'daily', { lead, events: null, local, beyond: [] }, { token: 't' }, NOW).html.match(/Today’s top Boston story: [^<]*/)[0];
+  assert.match(note, /Massachusetts\? Also inside: One Very Long .* Today\./);
+  assert.ok(!note.includes('…'));
+});
