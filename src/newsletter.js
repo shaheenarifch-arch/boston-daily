@@ -83,11 +83,14 @@ export async function newslettersPage(env, url) {
 
 // ── Sending ──
 
+/** Section links under the nameplate. */
+const SECTION_LINKS = [['/section/local', 'Local'], ['/section/boston-events', 'Events'], ['/weather', 'Weather'], ['/section/us-politics', 'Politics'], ['/section/us-sports', 'Sports'], ['/section/opinion', '1st Amendment']];
+
 /** What differs between the two emails; both share one layout (editionEmailHtml). */
 const EDITIONS = {
-  daily: { name: DAILY_NAME, masthead: 'The Morning Edition', tagline: 'Boston and Massachusetts news, every morning', top: 'Today’s top Boston story', topOther: 'Today’s top story', fallback: 'today’s top stories',
+  daily: { name: DAILY_NAME, tagline: 'Boston and Massachusetts news, every morning', top: 'Today’s top Boston story', topOther: 'Today’s top story', fallback: 'today’s top stories',
     forwarded: 'Forwarded this? Get the morning edition free', pitch: 'Boston and Massachusetts news in your inbox every morning. Unsubscribe anytime.' },
-  weekly: { name: WEEKLY_NAME, masthead: WEEKLY_NAME, tagline: 'The week’s best Boston and Massachusetts stories, every Sunday', top: 'This week’s top Boston story', topOther: 'This week’s top story', fallback: 'the week’s top stories',
+  weekly: { name: WEEKLY_NAME, tagline: 'The week’s best Boston and Massachusetts stories, every Sunday', top: 'This week’s top Boston story', topOther: 'This week’s top story', fallback: 'the week’s top stories',
     forwarded: 'Forwarded this? Get The Boston Week free', pitch: 'Boston’s week in one email, every Sunday. Unsubscribe anytime.' },
 };
 
@@ -236,7 +239,7 @@ export function editionEmailHtml(site, kind, content, sub, now = new Date()) {
   const link = (s) => `${base}/story/${esc(s.slug)}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign=${kind}`;
   const kicker = (t, color = '#a8432e') => `<div style="font:700 11px Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:${color};margin-bottom:6px">${esc(t)}</div>`;
   // Colour palette: Boston red, harbour teal, navy, warm paper.
-  const C = { red: '#c8102e', teal: '#00777a', navy: '#1d3557', paper: '#f4efe6', sky: '#e8f1f8', ink: '#1b2733' };
+  const C = { red: '#c8102e', teal: '#00777a', navy: '#1d3557', sky: '#e8f1f8', ink: '#1b2733' };
   // Section heading: a thin dark rule with a bold label under it.
   const heading = (t) => `<tr><td style="padding:28px 0 0"><div style="border-top:2px solid ${C.ink};padding-top:9px;font:700 16px Arial,sans-serif;color:${C.ink}">${esc(t)}</div></td></tr>`;
   // Story row: photo on the left, then section label, headline and one-line summary.
@@ -254,12 +257,14 @@ export function editionEmailHtml(site, kind, content, sub, now = new Date()) {
     : 'Here are the latest Boston and Massachusetts stories.';
 
   const parts = [];
-  parts.push(`<tr><td><table width="100%" cellpadding="0" cellspacing="0"><tr>
-      <td><div style="display:inline-block;background:${C.red};color:#ffffff;font:700 15px/1.1 Georgia,serif;padding:9px 12px">${esc(site.name)}</div></td>
-      <td align="right" style="font:700 13px Arial,sans-serif;color:${C.ink}">${esc(date)}</td></tr></table></td></tr>`);
-  parts.push(`<tr><td style="padding-top:14px"><div style="background:${C.paper};text-align:center;padding:22px 12px;border-bottom:4px solid ${C.red}">
-      <div style="font:700 34px Georgia,serif;color:${C.ink}">${esc(ed.masthead)}</div>
-      <div style="font:13px Arial,sans-serif;color:#4a5663;margin-top:6px">${esc(ed.tagline)}</div></div></td></tr>`);
+  // Header: Boston Daily's own nameplate, as on the website: centered name, section links, double rule.
+  const page = (path, text, style) => `<a href="${base}${path}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign=${kind}" style="${style}">${esc(text)}</a>`;
+  const navStyle = `font:700 13px Arial,sans-serif;color:${C.ink};text-decoration:none;white-space:nowrap`;
+  parts.push(`<tr><td style="text-align:center">
+      <div style="font:13px Arial,sans-serif;color:#4a5663">${esc(date)}</div>
+      <div style="font:700 46px/1.1 Georgia,serif;letter-spacing:-.02em;margin:10px 0 8px">${page('/', ed.name, `color:${C.ink};text-decoration:none`)}</div>
+      <div style="font:italic 15px Georgia,serif;color:#4a5663">${esc(ed.tagline)}</div>
+      <div style="border-top:1px solid ${C.ink};border-bottom:3px double ${C.ink};margin-top:16px;padding:10px 0;line-height:1.9">${SECTION_LINKS.map(([path, text]) => page(path, text, navStyle)).join(' &nbsp;&nbsp;&nbsp; ')}</div></td></tr>`);
   parts.push(`<tr><td style="padding:20px 0 6px"><table cellpadding="0" cellspacing="0"><tr>
       <td width="56" valign="top"><img src="${esc(abs(base, '/img/shaheen-arif.jpg'))}" alt="${esc(site.editorName)}" width="48" height="48" style="display:block;width:48px;height:48px;border-radius:24px;object-fit:cover;border:0"></td>
       <td valign="middle"><div style="font:700 14px Arial,sans-serif;color:${C.ink}">${esc(site.editorName)}</div><div style="font:13px Arial,sans-serif;color:${C.teal}">Editor, ${esc(site.name)}</div></td></tr></table>
@@ -308,33 +313,22 @@ export function editionEmailHtml(site, kind, content, sub, now = new Date()) {
       <div style="font:700 21px Georgia,serif;color:#ffffff">${esc(ed.forwarded)}</div>
       <div style="font:14px Arial,sans-serif;color:#d6e2ee;margin:6px 0 14px">${esc(ed.pitch)}</div>
       <a href="${base}/newsletters" style="display:inline-block;background:#ffffff;color:${C.navy};font:700 14px Arial,sans-serif;text-decoration:none;padding:10px 22px;border-radius:20px">Subscribe free</a></div></td></tr>`);
-  parts.push(`<tr><td style="padding:20px 0 4px;text-align:center;font:14px/1.5 Georgia,serif;color:#4a5663">Got a Boston tip or a correction? Email <a href="mailto:${esc(site.editorEmail)}" style="color:#1d4f73">${esc(site.editorEmail)}</a>.</td></tr>`);
 
-  // Dark footer, full width under the white body (like The Economist's).
-  const fl = (href, text) => `<a href="${href}" style="color:#ffffff;text-decoration:underline">${text}</a>`;
-  const rule = '<tr><td style="padding:0 24px"><div style="border-top:1px solid #3a4652;font-size:0;line-height:0">&nbsp;</div></td></tr>';
-  const footer = `<table class="wrap" width="600" cellpadding="0" cellspacing="0" style="background:#1b2733;max-width:600px">
-    <tr><td style="padding:24px 24px 18px;text-align:center">
-      <div style="font:700 22px Georgia,serif;color:#ffffff">${esc(site.name)}</div>
-      <div style="font:13px Arial,sans-serif;color:#c9d1d9;margin-top:4px">Boston and Massachusetts news, every morning and every Sunday</div>
-      <div style="font:14px Arial,sans-serif;margin-top:14px">${fl(`${base}/?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign=${kind}`, 'Read online')} &nbsp;·&nbsp; ${fl(`${base}/newsletters`, 'Manage newsletters')}</div></td></tr>
-    ${rule}
-    <tr><td style="padding:18px 24px;text-align:center;font:14px/1.6 Arial,sans-serif;color:#ffffff">
-      ${fl(unsub, 'Unsubscribe')} &nbsp;&nbsp; ${fl(`${base}/contact`, 'Contact us')} &nbsp;&nbsp; ${fl(`${base}/newsletters`, 'Update your details')}
-      <div style="font:13px/1.5 Arial,sans-serif;color:#c9d1d9;margin-top:10px">This email was sent${sub.email ? ` to ${esc(sub.email)}` : ''} because you signed up for ${esc(ed.name)} at ${esc(base.replace(/^https?:\/\//, ''))}.</div></td></tr>
-    ${rule}
-    <tr><td style="padding:18px 24px 26px;text-align:center;font:13px/1.6 Arial,sans-serif;color:#c9d1d9">
-      ${site.mailingAddress ? `<div>${esc(site.name)}, ${esc(site.mailingAddress)}</div>` : ''}
-      <div style="margin:8px 0">${fl(`${base}/privacy`, 'Privacy Policy')} &nbsp;&nbsp; ${fl(`${base}/terms`, 'Terms')} &nbsp;&nbsp; ${fl(`${base}/standards`, 'Our standards')}</div>
-      <div>Copyright © ${now.getUTCFullYear()} ${esc(site.name)}, ${esc(site.tagline || 'a GetServices.ai publication')}. All rights reserved.</div></td></tr>
-  </table>`;
+  // Footer: light, two columns of plain links under a double rule, inside the page rather than a dark band.
+  const fl = (href, text) => `<div style="padding:4px 0"><a href="${href}" style="font:14px Arial,sans-serif;color:${C.ink};text-decoration:none">${text}</a></div>`;
+  const col = (title, links) => `<td class="foot-col" width="50%" valign="top" style="padding:0 16px 18px 0"><div style="font:700 16px Georgia,serif;color:${C.ink};margin-bottom:6px">${title}</div>${links.join('')}</td>`;
+  parts.push(`<tr><td style="padding:30px 0 0"><div style="border-top:3px double ${C.ink};padding-top:20px"><table width="100%" cellpadding="0" cellspacing="0"><tr>
+      ${col(esc(site.name), [fl(`${base}/?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign=${kind}`, 'Read online'), fl(`${base}/editor`, 'About the editor'), fl(`${base}/standards`, 'Our standards'), fl(`mailto:${esc(site.editorEmail)}`, 'Send a tip or correction')])}
+      ${col('Your email', [fl(unsub, 'Unsubscribe'), fl(`${base}/newsletters`, 'Manage newsletters'), fl(`${base}/contact`, 'Contact us'), fl(`${base}/privacy`, 'Privacy Policy'), fl(`${base}/terms`, 'Terms')])}
+    </tr></table>
+    <div style="border-top:1px solid #dfe3e7;padding-top:14px;font:12px/1.6 Arial,sans-serif;color:#5b6672">This email was sent${sub.email ? ` to ${esc(sub.email)}` : ''} because you signed up for ${esc(ed.name)} at ${esc(base.replace(/^https?:\/\//, ''))}.
+      ${site.mailingAddress ? `<br>${esc(site.name)}, ${esc(site.mailingAddress)}` : ''}<br>Copyright © ${now.getUTCFullYear()} ${esc(site.name)}, ${esc(site.tagline || 'a GetServices.ai publication')}.</div></div></td></tr>`);
 
   const subject = `${ed.name}: ${lead ? subjectHeadline(short(lead)) : ed.fallback}`;
   return { subject, unsub, html: `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>@media (max-width:620px){.wrap{width:100%!important}.thumb-cell{width:120px!important}.thumb{width:120px!important;height:84px!important}}</style></head><body style="margin:0;background:#f3f5f6">
     <table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center"><table class="wrap" width="600" cellpadding="0" cellspacing="0" style="background:#fff;padding:24px;max-width:600px">
     ${parts.join('\n')}
     </table>
-    ${footer}
     </td></tr></table></body></html>` };
 }
 
