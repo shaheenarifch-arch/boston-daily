@@ -52,7 +52,7 @@ test('email has editor note, lead photo, sections, community box, subscribe and 
   assert.match(m.html, /\/img\/shaheen-arif\.jpg/);
   assert.match(m.html, /https:\/\/img\/heat\.jpg/);
   assert.equal(m.html.match(/https:\/\/img\/heat\.jpg/g).length, 1, 'photo used once');
-  for (const h of ['This week in Boston', 'Boston &amp; Massachusetts', 'Beyond Boston', 'Special Pick', '/section/opinion', '/section/i-am-jane-doe', 'Subscribe free', 'list=weekly', 'Contact us', 'Privacy Policy', 'Read online', 'sent to reader@example.com', 'Copyright ©']) assert.ok(m.html.includes(h), h);
+  for (const h of ['This week in Boston', 'Boston &amp; Massachusetts', 'Beyond Boston', 'Special Pick', '/section/opinion', '/section/i-am-jane-doe', '>Subscribe<', 'list=weekly', 'Contact us', 'Privacy Policy', 'Read online', 'sent to reader@example.com', 'Copyright ©']) assert.ok(m.html.includes(h), h);
   for (const old of ['Dec. 14 to', 'Dec. 13 to', 'Dec. 16 to']) assert.ok(!m.html.includes(old), old);
   assert.ok(m.html.includes('Dec. 17 to Wednesday'));
   assert.ok(!/color:\s*#(ff0|ffff00|ffd|fc0|f5c)/i.test(m.html), 'no yellow text');
@@ -116,6 +116,14 @@ test('daily email uses the approved layout with its own name, links and unsubscr
   const m = editionEmailHtml(SITE, 'daily', d, { token: 'tok', email: 'reader@example.com' }, NOW);
   assert.equal(m.subject, 'Boston Daily: Headline new-local');
   assert.match(m.unsub, /list=daily$/);
-  for (const h of ['The Morning Edition', 'https://img/n.jpg', 'utm_campaign=daily', 'signed up for Boston Daily at', 'Sunday, December 20, 2026']) assert.ok(m.html.includes(h), h);
+  for (const h of ['every morning', '/section/local?utm', 'Powered by <strong>GetServices.ai', 'https://img/n.jpg', 'utm_campaign=daily', 'signed up for Boston Daily at', 'Sunday, December 20, 2026']) assert.ok(m.html.includes(h), h);
   for (const h of ['Boston Week', 'list=weekly', 'utm_campaign=weekly', 'Special Pick', 'Constitution Ct']) assert.ok(!m.html.includes(h), h);
+});
+
+test('the editor note never shows a cut-off headline', () => {
+  const lead = { ...ROWS[0], headline: 'Can You Buy It at a Drive-Thru in Massachusetts? What the New State Rules Require of Every Store', section_name: 'Local' };
+  const local = [{ ...ROWS[5], headline: 'One Very Long Headline Without Any Comma That Keeps Going Well Past The Usual Limit For A Short Note Today' }];
+  const note = editionEmailHtml(SITE, 'daily', { lead, events: null, local, beyond: [] }, { token: 't' }, NOW).html.match(/Today’s top Boston story: [^<]*/)[0];
+  assert.match(note, /Massachusetts\? Also inside: One Very Long .* Today\./);
+  assert.ok(!note.includes('…'));
 });
