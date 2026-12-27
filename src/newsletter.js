@@ -318,20 +318,25 @@ export function editionEmailHtml(site, kind, content, sub, now = new Date()) {
       <div style="font:15px/1.5 Georgia,serif;color:#1b2733">Have something to say? Post it on the <a href="${base}/section/opinion" style="color:#1d4f73;font-weight:700">1st Amendment Page</a>, or follow the <a href="${base}/section/i-am-jane-doe" style="color:#1d4f73;font-weight:700">I Am Jane Doe</a> coverage.</div>
     </td></tr></table></td></tr>`);
   const unsub = `${base}/unsubscribe?token=${encodeURIComponent(sub.token)}&list=${kind}`;
-  parts.push(`<tr><td style="padding:40px 0 0"><div style="text-align:center;padding:34px 16px;border-top:1px solid ${C.gold};border-bottom:1px solid ${C.gold}">
+  parts.push(`<tr><td style="padding:40px 0 0"><div style="text-align:center;padding:34px 16px 20px;border-top:1px solid ${C.gold}">
       <div style="font:400 25px/1.25 Georgia,serif;color:${C.navy}">${esc(ed.forwarded)}</div>
       <div style="font:14px Arial,sans-serif;color:#4a5663;margin:10px 0 20px">${esc(ed.pitch)}</div>
       <a href="${base}/newsletters" style="display:inline-block;background:${C.navy};color:#ffffff;font:700 14px Arial,sans-serif;text-decoration:none;padding:13px 28px">Subscribe free</a></div></td></tr>`);
 
-  // Footer: light, two columns of plain links on white, under the gold-ruled sign-up box.
-  const fl = (href, text) => `<div style="padding:4px 0"><a href="${href}" style="font:14px Arial,sans-serif;color:${C.ink};text-decoration:none">${text}</a></div>`;
-  const col = (title, links) => `<td class="foot-col" width="50%" valign="top" style="padding:0 16px 18px 0"><div style="font:400 19px Georgia,serif;color:${C.navy};margin-bottom:8px">${title}</div>${links.join('')}</td>`;
-  parts.push(`<tr><td style="padding:30px 0 0"><div><table width="100%" cellpadding="0" cellspacing="0"><tr>
-      ${col(esc(site.name), [fl(`${base}/?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign=${kind}`, 'Read online'), fl(`${base}/editor`, 'About the editor'), fl(`${base}/standards`, 'Our standards'), fl(`mailto:${esc(site.editorEmail)}`, 'Send a tip or correction')])}
-      ${col('Your email', [fl(unsub, 'Unsubscribe'), fl(`${base}/newsletters`, 'Manage newsletters'), fl(`${base}/contact`, 'Contact us'), fl(`${base}/privacy`, 'Privacy Policy'), fl(`${base}/terms`, 'Terms')])}
-    </tr></table>
-    <div style="border-top:1px solid #dfe3e7;padding-top:14px;font:12px/1.6 Arial,sans-serif;color:#5b6672">This email was sent${sub.email ? ` to ${esc(sub.email)}` : ''} because you signed up for ${esc(ed.name)} at ${esc(base.replace(/^https?:\/\//, ''))}.
-      ${site.mailingAddress ? `<br>${esc(site.name)}, ${esc(site.mailingAddress)}` : ''}<br>Copyright © ${now.getUTCFullYear()} ${esc(site.name)}, ${esc(site.tagline || 'a GetServices.ai publication')}.</div></div></td></tr>`);
+  // Footer: warm ivory, full width, closing with the nameplate as the header opens with it.
+  const fl = (href, text) => `<a href="${href}" style="font:13px Arial,sans-serif;color:${C.navy};text-decoration:none;white-space:nowrap;display:inline-block;padding:0 11px">${text}</a>`;
+  const footer = `<table class="wrap" width="600" cellpadding="0" cellspacing="0" style="background:${C.sky};border-top:3px solid ${C.gold};max-width:600px">
+    <tr><td style="text-align:center;padding:40px 24px 26px">
+      <div style="font:400 36px/1.1 Georgia,serif;letter-spacing:-.02em">${page('/', site.name, `color:${C.navy};text-decoration:none`)}</div>
+      <div style="font:italic 15px/1.5 Georgia,serif;color:#4a5663;margin-top:10px">Edited by ${esc(site.editorName)}</div>
+      <div style="font:15px/1.6 Georgia,serif;color:${C.ink};margin-top:18px">Have a tip or a correction? Write to <a href="mailto:${esc(site.editorEmail)}" style="color:${C.navy};text-decoration:underline">${esc(site.editorEmail)}</a></div></td></tr>
+    <tr><td style="padding:0 24px"><div style="border-top:1px solid #ddd6c8;border-bottom:1px solid #ddd6c8;text-align:center;padding:16px 0;line-height:2.1">
+      ${[fl(`${base}/?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign=${kind}`, 'Read online'), fl(`${base}/editor`, 'About the editor'), fl(`${base}/standards`, 'Our standards'), fl(`${base}/contact`, 'Contact us')].join(' ')}<br>
+      ${[fl(`${base}/newsletters`, 'Manage newsletters'), fl(`${base}/privacy`, 'Privacy Policy'), fl(`${base}/terms`, 'Terms')].join(' ')}</div></td></tr>
+    <tr><td style="text-align:center;padding:22px 24px 38px;font:12px/1.7 Arial,sans-serif;color:#5b6672">This email was sent${sub.email ? ` to ${esc(sub.email)}` : ''} because you signed up for ${esc(ed.name)} at ${esc(base.replace(/^https?:\/\//, ''))}.
+      <br><a href="${unsub}" style="color:${C.navy};text-decoration:underline">Unsubscribe</a>${site.mailingAddress ? `<br>${esc(site.name)}, ${esc(site.mailingAddress)}` : ''}
+      <br>Copyright © ${now.getUTCFullYear()} ${esc(site.name)}, ${esc(site.tagline || 'a GetServices.ai publication')}.</td></tr>
+  </table>`;
 
   const subject = `${ed.name}: ${lead ? subjectHeadline(short(lead)) : ed.fallback}`;
   return { subject, unsub, html: `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>@media (max-width:620px){.wrap{width:100%!important}.thumb-cell{width:120px!important}.thumb{width:120px!important;height:84px!important}.name{font-size:42px!important}img[width="552"]{width:100%!important}}</style></head><body style="margin:0;background:#f3f5f6">
@@ -339,6 +344,7 @@ export function editionEmailHtml(site, kind, content, sub, now = new Date()) {
     <table class="wrap" width="600" cellpadding="0" cellspacing="0" style="background:#fff;padding:24px;max-width:600px">
     ${parts.join('\n')}
     </table>
+    ${footer}
     </td></tr></table></body></html>` };
 }
 

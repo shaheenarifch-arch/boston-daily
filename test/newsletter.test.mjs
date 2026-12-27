@@ -116,7 +116,7 @@ test('daily email uses the approved layout with its own name, links and unsubscr
   const m = editionEmailHtml(SITE, 'daily', d, { token: 'tok', email: 'reader@example.com' }, NOW);
   assert.equal(m.subject, 'Boston Daily: Headline new-local');
   assert.match(m.unsub, /list=daily$/);
-  for (const h of ['every morning', '/section/local?utm', 'Send a tip or correction', 'https://img/n.jpg', 'utm_campaign=daily', 'signed up for Boston Daily at', 'Sunday, December 20, 2026']) assert.ok(m.html.includes(h), h);
+  for (const h of ['every morning', '/section/local?utm', 'Have a tip or a correction?', 'https://img/n.jpg', 'utm_campaign=daily', 'signed up for Boston Daily at', 'Sunday, December 20, 2026']) assert.ok(m.html.includes(h), h);
   for (const h of ['Boston Week', 'list=weekly', 'utm_campaign=weekly', 'Special Pick', 'Constitution Ct']) assert.ok(!m.html.includes(h), h);
 });
 
