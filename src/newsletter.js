@@ -86,6 +86,9 @@ export async function newslettersPage(env, url) {
 /** Section links under the nameplate. */
 const SECTION_LINKS = [['/section/local', 'Local'], ['/section/boston-events', 'Events'], ['/weather', 'Weather'], ['/section/us-politics', 'Politics'], ['/section/us-sports', 'Sports'], ['/section/opinion', '1st Amendment']];
 
+/** GetServices.ai's social pages, the same ones linked from its other sites. */
+const SOCIAL_LINKS = [['https://www.linkedin.com/company/www-getservices-ai/', 'LinkedIn'], ['https://www.facebook.com/profile.php?id=61593811161300', 'Facebook'], ['https://x.com/getservicesai', 'X'], ['https://www.instagram.com/getservices.ai/', 'Instagram'], ['https://www.youtube.com/@Agent4Business', 'YouTube']];
+
 /** What differs between the two emails; both share one layout (editionEmailHtml). */
 const EDITIONS = {
   daily: { name: DAILY_NAME, tagline: 'Boston and Massachusetts news, every morning', top: 'Today’s top Boston story', topOther: 'Today’s top story', fallback: 'today’s top stories',
@@ -313,29 +316,37 @@ export function editionEmailHtml(site, kind, content, sub, now = new Date()) {
       <td width="26" valign="top" style="font:700 16px/1.35 Arial,sans-serif;color:${C.red}">${i + 1}</td>
       <td valign="top"><a href="${link(s)}" style="font:16px/1.35 Georgia,serif;color:#1b2733;text-decoration:none">${esc(s.headline)}</a></td></tr></table></td></tr>`));
   }
-  parts.push(`<tr><td style="padding:44px 0 0"><table width="100%" cellpadding="0" cellspacing="0" style="background:${C.sky}"><tr><td style="padding:26px 28px">
+  parts.push(`<tr><td style="padding:44px 0 20px"><table width="100%" cellpadding="0" cellspacing="0" style="background:${C.sky}"><tr><td style="padding:26px 28px">
       <div style="font:400 22px Georgia,serif;color:${C.navy};margin-bottom:8px">Your voice</div>
       <div style="font:15px/1.5 Georgia,serif;color:#1b2733">Have something to say? Post it on the <a href="${base}/section/opinion" style="color:#1d4f73;font-weight:700">1st Amendment Page</a>, or follow the <a href="${base}/section/i-am-jane-doe" style="color:#1d4f73;font-weight:700">I Am Jane Doe</a> coverage.</div>
     </td></tr></table></td></tr>`);
   const unsub = `${base}/unsubscribe?token=${encodeURIComponent(sub.token)}&list=${kind}`;
-  parts.push(`<tr><td style="padding:40px 0 0"><div style="text-align:center;padding:34px 16px 20px;border-top:1px solid ${C.gold}">
-      <div style="font:400 25px/1.25 Georgia,serif;color:${C.navy}">${esc(ed.forwarded)}</div>
-      <div style="font:14px Arial,sans-serif;color:#4a5663;margin:10px 0 20px">${esc(ed.pitch)}</div>
-      <a href="${base}/newsletters" style="display:inline-block;background:${C.navy};color:#ffffff;font:700 14px Arial,sans-serif;text-decoration:none;padding:13px 28px">Subscribe free</a></div></td></tr>`);
 
-  // Footer: warm ivory, full width, closing with the nameplate as the header opens with it.
-  const fl = (href, text) => `<a href="${href}" style="font:13px Arial,sans-serif;color:${C.navy};text-decoration:none;white-space:nowrap;display:inline-block;padding:0 11px">${text}</a>`;
-  const footer = `<table class="wrap" width="600" cellpadding="0" cellspacing="0" style="background:${C.sky};border-top:3px solid ${C.gold};max-width:600px">
-    <tr><td style="text-align:center;padding:40px 24px 26px">
-      <div style="font:400 36px/1.1 Georgia,serif;letter-spacing:-.02em">${page('/', site.name, `color:${C.navy};text-decoration:none`)}</div>
-      <div style="font:italic 15px/1.5 Georgia,serif;color:#4a5663;margin-top:10px">Edited by ${esc(site.editorName)}</div>
-      <div style="font:15px/1.6 Georgia,serif;color:${C.ink};margin-top:18px">Have a tip or a correction? Write to <a href="mailto:${esc(site.editorEmail)}" style="color:${C.navy};text-decoration:underline">${esc(site.editorEmail)}</a></div></td></tr>
-    <tr><td style="padding:0 24px"><div style="border-top:1px solid #ddd6c8;border-bottom:1px solid #ddd6c8;text-align:center;padding:16px 0;line-height:2.1">
-      ${[fl(`${base}/?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign=${kind}`, 'Read online'), fl(`${base}/editor`, 'About the editor'), fl(`${base}/standards`, 'Our standards'), fl(`${base}/contact`, 'Contact us')].join(' ')}<br>
-      ${[fl(`${base}/newsletters`, 'Manage newsletters'), fl(`${base}/privacy`, 'Privacy Policy'), fl(`${base}/terms`, 'Terms')].join(' ')}</div></td></tr>
-    <tr><td style="text-align:center;padding:22px 24px 38px;font:12px/1.7 Arial,sans-serif;color:#5b6672">This email was sent${sub.email ? ` to ${esc(sub.email)}` : ''} because you signed up for ${esc(ed.name)} at ${esc(base.replace(/^https?:\/\//, ''))}.
-      <br><a href="${unsub}" style="color:${C.navy};text-decoration:underline">Unsubscribe</a>${site.mailingAddress ? `<br>${esc(site.name)}, ${esc(site.mailingAddress)}` : ''}
-      <br>Copyright © ${now.getUTCFullYear()} ${esc(site.name)}, ${esc(site.tagline || 'a GetServices.ai publication')}.</td></tr>
+  // Footer: navy, laid out like the footer on BusinessBuy.site: sign-up and social links on top, then the name and
+  // columns of links, small print, and the GetServices.ai badge. Column titles are white with a gold rule (no gold text).
+  const fl = (href, text) => `<div style="padding:6px 0"><a href="${href}" style="font:14px Arial,sans-serif;color:#e6ebf0;text-decoration:none">${text}</a></div>`;
+  const col = (title, links) => `<td class="foot-col" width="33%" valign="top" style="padding:0 12px 24px 0"><div style="font:700 14px Arial,sans-serif;color:#ffffff;margin-bottom:10px"><span style="border-bottom:2px solid ${C.gold};padding-bottom:5px">${title}</span></div>${links.join('')}</td>`;
+  const social = SOCIAL_LINKS.map(([href, text]) => `<a href="${href}" style="display:inline-block;border:1px solid #4d6376;border-radius:18px;color:#ffffff;font:13px Arial,sans-serif;text-decoration:none;padding:8px 14px;margin:0 5px 8px 0">${text}</a>`).join(' ');
+  const band = `border-top:1px solid #2c4559`;
+  const footer = `<table class="wrap" width="600" cellpadding="0" cellspacing="0" bgcolor="${C.navy}" style="background:${C.navy};border-top:3px solid ${C.gold};max-width:600px">
+    <tr><td style="padding:34px 24px 24px">
+      <div style="font:400 23px/1.3 Georgia,serif;color:#ffffff">${esc(ed.forwarded)}</div>
+      <div style="font:14px/1.5 Arial,sans-serif;color:#c8d3dd;margin:8px 0 18px">${esc(ed.pitch)}</div>
+      <a href="${base}/newsletters" style="display:inline-block;background:#ffffff;color:${C.navy};font:700 14px Arial,sans-serif;text-decoration:none;padding:13px 28px;border-radius:6px">Subscribe</a>
+      <div style="margin-top:26px">${social}</div></td></tr>
+    <tr><td style="padding:0 24px"><div style="${band};padding:28px 0 26px">
+      <div style="font:700 28px/1.1 Georgia,serif">${page('/', site.name, 'color:#ffffff;text-decoration:none')}</div>
+      <div style="font:15px/1.6 Arial,sans-serif;color:#c8d3dd;margin-top:12px">Boston and Massachusetts news, guides and events. ${esc(site.tagline || 'A GetServices.ai publication')}.</div>
+      <div style="margin-top:12px"><a href="mailto:${esc(site.editorEmail)}" style="font:14px Arial,sans-serif;color:#ffffff;text-decoration:underline">${esc(site.editorEmail)}</a></div></div>
+      <table width="100%" cellpadding="0" cellspacing="0"><tr>
+      ${col('Read', [fl(`${base}/?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign=${kind}`, 'Read online'), fl(`${base}/section/local`, 'Local news'), fl(`${base}/section/boston-events`, 'Boston events'), fl(`${base}/editions`, 'Past editions')])}
+      ${col('Company', [fl(`${base}/editor`, 'About the editor'), fl(`${base}/contact`, 'Contact us'), fl(`${base}/newsletters`, 'Manage newsletters'), fl(`${base}/advertise`, 'Advertise')])}
+      ${col('Legal', [fl(`${base}/privacy`, 'Privacy Policy'), fl(`${base}/terms`, 'Terms'), fl(`${base}/standards`, 'Our standards')])}
+    </tr></table></td></tr>
+    <tr><td style="padding:0 24px 34px"><div style="${band};padding-top:20px;font:12px/1.7 Arial,sans-serif;color:#b4c2ce">This email was sent${sub.email ? ` to ${esc(sub.email)}` : ''} because you signed up for ${esc(ed.name)} at ${esc(base.replace(/^https?:\/\//, ''))}.
+      <a href="${unsub}" style="color:#ffffff;text-decoration:underline">Unsubscribe</a>${site.mailingAddress ? `<br>${esc(site.name)}, ${esc(site.mailingAddress)}` : ''}
+      <br>Copyright © ${now.getUTCFullYear()} ${esc(site.name)}</div>
+      <div style="text-align:center;margin-top:24px"><a href="https://getservices.ai/" style="display:inline-block;background:#ffffff;color:${C.navy};font:15px Arial,sans-serif;text-decoration:none;padding:11px 20px;border-radius:8px">Powered by <strong>GetServices.ai</strong></a></div></td></tr>
   </table>`;
 
   const subject = `${ed.name}: ${lead ? subjectHeadline(short(lead)) : ed.fallback}`;
