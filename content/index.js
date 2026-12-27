@@ -184,6 +184,7 @@ import d20261226superseded from './2026-12-26-superseded.sql';
 import d20261226firstnightschedule from './2026-12-26-first-night-schedule.sql';
 import d20261227masspikeevening from './2026-12-27-mass-pike-evening-photo.sql';
 import d20261227masspikenodup from './2026-12-27-mass-pike-no-duplicate-photo.sql';
+import d20261227masspikelive from './2026-12-27-mass-pike-live-photos.sql';
 import d20261227deadphotos from './2026-12-27-dead-product-photos.sql';
 import d20261227 from './2026-12-27.sql';
 import d20261227local from './2026-12-27-local.sql';
@@ -371,6 +372,7 @@ export const CONTENT_PACKAGES = [
   ['2026-12-26-first-night-schedule', d20261226firstnightschedule],
   ['2026-12-27-mass-pike-evening-photo', d20261227masspikeevening],
   ['2026-12-27-mass-pike-no-duplicate-photo', d20261227masspikenodup],
+  ['2026-12-27-mass-pike-live-photos', d20261227masspikelive],
   ['2026-12-27-dead-product-photos', d20261227deadphotos],
   ['2026-12-27', d20261227],
   ['2026-12-27-local', d20261227local],
