@@ -189,6 +189,7 @@ import d20261227deadphotos from './2026-12-27-dead-product-photos.sql';
 import d20261227 from './2026-12-27.sql';
 import d20261227local from './2026-12-27-local.sql';
 import d20261227rejectcannabis from './2026-12-27-reject-cannabis.sql';
+import d20261227hopkintonisgm from './2026-12-27-hopkinton-isgm.sql';
 
 export const CONTENT_PACKAGES = [
   ['2026-10-17', d20261017],
@@ -378,4 +379,5 @@ export const CONTENT_PACKAGES = [
   ['2026-12-27', d20261227],
   ['2026-12-27-local', d20261227local],
   ['2026-12-27-reject-cannabis', d20261227rejectcannabis],
+  ['2026-12-27-hopkinton-isgm', d20261227hopkintonisgm],
 ];
