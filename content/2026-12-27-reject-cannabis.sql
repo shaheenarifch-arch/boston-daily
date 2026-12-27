@@ -1,0 +1,4 @@
+-- Shaheen asked on Sunday, Dec. 27, 2026, to reject the cannabis drive-thru guide drafted that morning. Loads once.
+-- Only acts while the draft is still in review (or approved/scheduled); a live story is left untouched.
+INSERT OR IGNORE INTO story_events (id, story_id, from_status, to_status, actor, note, created_at) SELECT 'bd-20261227-ma-cannabis-drive-thru-guide-rejected', id, status, 'REJECTED', 'newsroom-assistant', 'Rejected at the editor''s request on Dec. 27, 2026.', '2026-12-27T15:00:00.000Z' FROM stories WHERE id = 'bd-20261227-ma-cannabis-drive-thru-guide' AND status IN ('EDITORIAL_REVIEW','APPROVED','SCHEDULED');
+UPDATE stories SET status = 'REJECTED', approved_by = NULL, approved_at = NULL, scheduled_at = NULL, updated_at = '2026-12-27T15:00:00.000Z' WHERE id = 'bd-20261227-ma-cannabis-drive-thru-guide' AND status IN ('EDITORIAL_REVIEW','APPROVED','SCHEDULED');
