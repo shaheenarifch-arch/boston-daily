@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pickWeekly, weeklyEmailHtml, weeklyVideo, subjectHeadline } from '../src/newsletter.js';
+import { pickWeekly, pickDaily, editionEmailHtml, weeklyEmailHtml, weeklyVideo, subjectHeadline } from '../src/newsletter.js';
 
 // Shaped like the Dec 20, 2026 weekly that went out with four overlapping "What's on" guides.
 const s = (slug, headline, section_slug, parent_slug, extra = {}) => ({
@@ -87,4 +87,35 @@ test('subject drops the section name and stays short', () => {
   assert.equal(subjectHeadline('Short headline'), 'Short headline');
   const cut = subjectHeadline('City Watchdog Says Bidding Mistakes Added $1.16 Million to a Boston Schools Food Contract. Wu Disputes It');
   assert.ok(cut.endsWith('…') && cut.length <= 61, cut);
+});
+
+const SITE = { name: 'Boston Daily', url: 'https://bostondaily.us', tz: 'America/New_York', editorName: 'Shaheen Arif', editorEmail: 'editor@bostondaily.us', mailingAddress: '' };
+const NOW = new Date('2026-12-20T09:50:00Z');
+const fresh = (slug, section, parent, extra = {}) => s(slug, `Headline ${slug}`, section, parent, { published_at: '2026-12-19T14:00:00Z', ...extra });
+
+test('daily: last 24 hours only, local lead, events guide and popular from the week', () => {
+  const d = pickDaily([...ROWS, fresh('new-local', 'local', null, { hero_image_url: 'https://img/n.jpg', hero_image_rights: 'licensed' }), fresh('new-us', 'policy', 'us-politics', { priority: 9 })], NOW);
+  assert.equal(d.lead.slug, 'new-local');
+  assert.deepEqual(d.local, []);
+  assert.deepEqual(d.beyond.map((x) => x.slug), ['new-us']);
+  assert.equal(d.events.slug, 'wo-17');
+  assert.ok(d.popular.some((x) => x.slug === 'heat'));
+  assert.ok(!d.popular.some((x) => x.slug === 'new-local'));
+});
+
+test('daily: a national story leads when nothing local is new, and is not called a Boston story', () => {
+  const d = pickDaily([...ROWS, fresh('new-us', 'policy', 'us-politics')], NOW);
+  assert.equal(d.lead.slug, 'new-us');
+  assert.deepEqual(d.beyond, []);
+  assert.match(editionEmailHtml(SITE, 'daily', d, { token: 't' }, NOW).html, /Today’s top story: /);
+  assert.equal(pickDaily(ROWS, NOW).lead, null, 'no new story: nothing to send');
+});
+
+test('daily email uses the approved layout with its own name, links and unsubscribe, and no address line', () => {
+  const d = pickDaily([...ROWS, fresh('new-local', 'local', null, { hero_image_url: 'https://img/n.jpg', hero_image_rights: 'licensed' })], NOW);
+  const m = editionEmailHtml(SITE, 'daily', d, { token: 'tok', email: 'reader@example.com' }, NOW);
+  assert.equal(m.subject, 'Boston Daily: Headline new-local');
+  assert.match(m.unsub, /list=daily$/);
+  for (const h of ['The Morning Edition', 'https://img/n.jpg', 'utm_campaign=daily', 'signed up for Boston Daily at', 'Sunday, December 20, 2026']) assert.ok(m.html.includes(h), h);
+  for (const h of ['Boston Week', 'list=weekly', 'utm_campaign=weekly', 'Special Pick', 'Constitution Ct']) assert.ok(!m.html.includes(h), h);
 });

@@ -15,7 +15,7 @@ import { checkProductLinks, checkBusinessHealth, checkStoryImages } from './main
 import { pageContext, selectOffers, cachedCandidates, clearOfferCache } from './offers.js';
 import { guestAdmin, guestLiveSweep } from './guest-posts.js';
 import { cornerAdmin } from './corner.js';
-import { weeklyContent, weeklyEmailHtml, sendWeeklyTest } from './newsletter.js';
+import { editionContent, editionEmailHtml, sendEditionTest } from './newsletter.js';
 import { SITE } from './reader/components.js';
 
 const EDITABLE = ['headline', 'dek', 'body', 'section_slug', 'type', 'byline', 'credited_reviewer', 'hero_image_url', 'hero_image_credit',
@@ -56,14 +56,16 @@ export async function handleAdmin(request, env, url, editor) {
       const { results: sends } = await db.prepare('SELECT kind, send_date, recipients, status, note FROM newsletter_sends ORDER BY created_at DESC LIMIT 20').all();
       return json({ ok: true, counts, sends, email_configured: !!(env.RESEND_API_KEY && env.NEWSLETTER_FROM) });
     }
-    // The Boston Week: preview the next weekly email, or send one test copy to an address.
-    if (path === '/newsletter/weekly-preview' && method === 'GET') {
-      const m = weeklyEmailHtml(SITE(env), await weeklyContent(db), { token: 'preview' });
+    // Preview the next daily or weekly email, or send one test copy to an address.
+    const nl = path.match(/^\/newsletter\/(daily|weekly)-(preview|test)$/);
+    if (nl?.[2] === 'preview' && method === 'GET') {
+      const site = SITE(env);
+      const m = editionEmailHtml(site, nl[1], await editionContent(db, nl[1], site.tz), { token: 'preview' });
       return new Response(m.html, { headers: { 'content-type': 'text/html; charset=utf-8', 'x-subject': encodeURIComponent(m.subject) } });
     }
-    if (path === '/newsletter/weekly-test' && method === 'POST') {
+    if (nl?.[2] === 'test' && method === 'POST') {
       const body = await readJson(request);
-      return json(await sendWeeklyTest(env, String(body.to || '').trim()));
+      return json(await sendEditionTest(env, nl[1], String(body.to || '').trim()));
     }
     if (path === '/subscribers.csv' && method === 'GET') {
       const { results } = await db.prepare('SELECT email, daily, weekly, status, created_at FROM subscribers ORDER BY created_at').all();

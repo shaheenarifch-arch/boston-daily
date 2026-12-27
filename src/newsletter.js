@@ -9,6 +9,7 @@ import { SITE } from './reader/components.js';
 import { SECTION_PICKS, sectionPicksProducts } from './section-picks.js';
 import { caseVideos } from './reader/case-tv.js';
 import { publicCredit } from './reader/credit.js';
+import { frontContext, currentForFront } from './front-page.js';
 
 export const DAILY_NAME = 'Boston Daily';
 export const WEEKLY_NAME = 'The Boston Week';
@@ -82,22 +83,13 @@ export async function newslettersPage(env, url) {
 
 // ── Sending ──
 
-function emailHtml(site, kind, stories, sub) {
-  const title = kind === 'daily' ? `${DAILY_NAME}: ${formatDateLong(new Date().toISOString(), site.tz)}` : `${WEEKLY_NAME}: the week’s top stories`;
-  const base = site.url || 'https://bostondaily.us';
-  const items = stories.map((s) => `<tr><td style="padding:12px 0;border-bottom:1px solid #dfe3e7">
-      <div style="font:600 12px Arial,sans-serif;color:#a8432e">${esc(s.section_name || '')}</div>
-      <a href="${base}/story/${esc(s.slug)}" style="font:700 19px Georgia,serif;color:#1b2733;text-decoration:none">${esc(s.headline)}</a>
-      ${s.dek ? `<div style="font:15px/1.45 Georgia,serif;color:#4a5663;margin-top:4px">${esc(s.dek)}</div>` : ''}</td></tr>`).join('');
-  const unsub = `${base}/unsubscribe?token=${encodeURIComponent(sub.token)}&list=${kind}`;
-  return { subject: title, unsub, html: `<!doctype html><html><body style="margin:0;background:#f3f5f6">
-    <table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center"><table width="600" cellpadding="0" cellspacing="0" style="background:#fff;padding:24px">
-    <tr><td style="text-align:center;border-bottom:3px double #1b2733;padding-bottom:12px"><div style="font:700 34px Georgia,serif;color:#1b2733">${esc(kind === 'daily' ? DAILY_NAME : WEEKLY_NAME)}</div>
-    <div style="font:12px Arial,sans-serif;color:#6b7480">${esc(title)}</div></td></tr>
-    ${items}
-    <tr><td style="padding-top:18px;font:12px Arial,sans-serif;color:#6b7480">You’re receiving this because you subscribed at ${esc(base.replace(/^https?:\/\//, ''))}.
-      <a href="${unsub}" style="color:#1d4f73">Unsubscribe</a>${site.mailingAddress ? `<br>${esc(site.name)}, ${esc(site.mailingAddress)}` : ''}</td></tr></table></td></tr></table></body></html>` };
-}
+/** What differs between the two emails; both share one layout (editionEmailHtml). */
+const EDITIONS = {
+  daily: { name: DAILY_NAME, masthead: 'The Morning Edition', tagline: 'Boston and Massachusetts news, every morning', top: 'Today’s top Boston story', topOther: 'Today’s top story', fallback: 'today’s top stories',
+    forwarded: 'Forwarded this? Get the morning edition free', pitch: 'Boston and Massachusetts news in your inbox every morning. Unsubscribe anytime.' },
+  weekly: { name: WEEKLY_NAME, masthead: WEEKLY_NAME, tagline: 'The week’s best Boston and Massachusetts stories, every Sunday', top: 'This week’s top Boston story', topOther: 'This week’s top story', fallback: 'the week’s top stories',
+    forwarded: 'Forwarded this? Get The Boston Week free', pitch: 'Boston’s week in one email, every Sunday. Unsubscribe anytime.' },
+};
 
 // ── The Boston Week (weekly) ──
 // One lead story, one "This week in Boston" guide, 4–5 Boston & MA stories, at most 2 from beyond Boston,
@@ -171,11 +163,41 @@ export async function weeklyContent(db) {
 }
 
 /**
+ * The morning edition's line-up: the last 24 hours, picked like the weekly (local first, at most 2 from beyond
+ * Boston). Stories whose day has passed are left out, as on the front page. With no new local story, the top
+ * story from beyond Boston leads. The events guide and "Also popular" come from the past week.
+ */
+export function pickDaily(rows, now = new Date(), tz = 'America/New_York') {
+  const current = currentForFront(rows, frontContext(rows), localDate(now, tz));
+  const since = new Date(now.getTime() - 86400000).toISOString();
+  const day = pickWeekly(current.filter((s) => s.published_at >= since));
+  const week = pickWeekly(current);
+  let { lead, beyond } = day;
+  if (!lead && beyond.length) {
+    lead = beyond.find(hasImage) || beyond[0];
+    beyond = beyond.filter((s) => s !== lead);
+  }
+  const shown = new Set([lead, ...day.local, ...beyond].filter(Boolean).map((s) => s.slug));
+  const popular = current.filter((s) => isLocal(s) && !isEvents(s) && !NOT_IN_WEEKLY.has(s.section_slug) && s.view_count > 0 && !shown.has(s.slug))
+    .sort((a, b) => b.view_count - a.view_count).slice(0, WEEKLY_POPULAR_MAX);
+  return { lead, events: week.events, local: day.local, beyond, popular: popular.length > 1 ? popular : [] };
+}
+
+/** The daily has no Special Pick. Its video changes each day, working through the newest seven clips. */
+export async function dailyContent(db, tz, now = new Date()) {
+  const dayNumber = Math.floor(Date.parse(localDate(now, tz)) / 86400000);
+  return { ...pickDaily(await weeklyStories(db), now, tz), pick: null, video: await weeklyVideo(db, fetch, dayNumber) };
+}
+
+export const editionContent = (db, kind, tz) => (kind === 'daily' ? dailyContent(db, tz) : weeklyContent(db));
+
+/**
  * The newest curated clip from I Am Jane Doe TV (case_videos). Email apps cannot play video, so the
  * email shows YouTube's still for the clip and links to the TV on our page. Returns null if there is none.
  */
-export async function weeklyVideo(db, fetcher = fetch) {
-  const [v] = await caseVideos(db, 'i-am-jane-doe', 1);
+export async function weeklyVideo(db, fetcher = fetch, turn = 0) {
+  const clips = await caseVideos(db, 'i-am-jane-doe', turn ? 7 : 1);
+  const v = clips[turn % (clips.length || 1)];
   if (!v) return null;
   const still = (name) => `https://i.ytimg.com/vi/${encodeURIComponent(v.video_id)}/${name}.jpg`;
   let image = still('mqdefault'); // 16:9 and always there, but small
@@ -197,7 +219,11 @@ export function subjectHeadline(headline, max = 60) {
 
 const abs = (base, u) => (/^https?:\/\//i.test(u || '') ? u : `${base}${u && u.startsWith('/') ? '' : '/'}${u || ''}`);
 
-export function weeklyEmailHtml(site, content, sub, now = new Date()) {
+export const weeklyEmailHtml = (site, content, sub, now) => editionEmailHtml(site, 'weekly', content, sub, now);
+
+/** The email itself, for either edition: kind is 'daily' or 'weekly'. */
+export function editionEmailHtml(site, kind, content, sub, now = new Date()) {
+  const ed = EDITIONS[kind];
   const base = site.url || 'https://bostondaily.us';
   const { lead, events, local, beyond, pick, video, popular = [] } = content;
   const date = formatDateLong(now.toISOString(), site.tz);
@@ -207,7 +233,7 @@ export function weeklyEmailHtml(site, content, sub, now = new Date()) {
     usedImages.add(s.hero_image_url);
     return `<img ${cls ? `class="${cls}" ` : ''}src="${esc(abs(base, s.hero_image_url))}" alt="${esc(s.headline)}" width="${w}" ${h ? `height="${h}"` : ''} style="display:block;width:${w}px;max-width:100%;${h ? `height:${h}px;object-fit:cover;` : 'height:auto;'}border:0">`;
   };
-  const link = (s) => `${base}/story/${esc(s.slug)}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign=weekly`;
+  const link = (s) => `${base}/story/${esc(s.slug)}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign=${kind}`;
   const kicker = (t, color = '#a8432e') => `<div style="font:700 11px Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:${color};margin-bottom:6px">${esc(t)}</div>`;
   // Colour palette: Boston red, harbour teal, navy, warm paper.
   const C = { red: '#c8102e', teal: '#00777a', navy: '#1d3557', paper: '#f4efe6', sky: '#e8f1f8', ink: '#1b2733' };
@@ -224,16 +250,16 @@ export function weeklyEmailHtml(site, content, sub, now = new Date()) {
   const short = (s) => { const h = String(s.headline || ''); const p = `${s.section_name || ''}:`; return p.length > 1 && h.startsWith(p) ? h.slice(p.length).trim() : h; };
   const alsoInside = local.slice(0, 2).map(short);
   const note = lead
-    ? `This week’s top Boston story: ${short(lead)}.${alsoInside.length ? ` Also inside: ${alsoInside.join('; ')}.` : ''}${events ? ' Plus one guide to everything worth doing in Boston this week.' : ''}`
-    : 'Here are this week’s Boston and Massachusetts stories.';
+    ? `${isLocal(lead) ? ed.top : ed.topOther}: ${short(lead)}.${alsoInside.length ? ` Also inside: ${alsoInside.join('; ')}.` : ''}${events ? ' Plus one guide to everything worth doing in Boston this week.' : ''}`
+    : 'Here are the latest Boston and Massachusetts stories.';
 
   const parts = [];
   parts.push(`<tr><td><table width="100%" cellpadding="0" cellspacing="0"><tr>
       <td><div style="display:inline-block;background:${C.red};color:#ffffff;font:700 15px/1.1 Georgia,serif;padding:9px 12px">${esc(site.name)}</div></td>
       <td align="right" style="font:700 13px Arial,sans-serif;color:${C.ink}">${esc(date)}</td></tr></table></td></tr>`);
   parts.push(`<tr><td style="padding-top:14px"><div style="background:${C.paper};text-align:center;padding:22px 12px;border-bottom:4px solid ${C.red}">
-      <div style="font:700 34px Georgia,serif;color:${C.ink}">${esc(WEEKLY_NAME)}</div>
-      <div style="font:13px Arial,sans-serif;color:#4a5663;margin-top:6px">The week’s best Boston and Massachusetts stories, every Sunday</div></div></td></tr>`);
+      <div style="font:700 34px Georgia,serif;color:${C.ink}">${esc(ed.masthead)}</div>
+      <div style="font:13px Arial,sans-serif;color:#4a5663;margin-top:6px">${esc(ed.tagline)}</div></div></td></tr>`);
   parts.push(`<tr><td style="padding:20px 0 6px"><table cellpadding="0" cellspacing="0"><tr>
       <td width="56" valign="top"><img src="${esc(abs(base, '/img/shaheen-arif.jpg'))}" alt="${esc(site.editorName)}" width="48" height="48" style="display:block;width:48px;height:48px;border-radius:24px;object-fit:cover;border:0"></td>
       <td valign="middle"><div style="font:700 14px Arial,sans-serif;color:${C.ink}">${esc(site.editorName)}</div><div style="font:13px Arial,sans-serif;color:${C.teal}">Editor, ${esc(site.name)}</div></td></tr></table>
@@ -259,7 +285,7 @@ export function weeklyEmailHtml(site, content, sub, now = new Date()) {
   if (local.length) { parts.push(heading('Boston & Massachusetts')); local.forEach((s) => parts.push(row(s))); }
   if (beyond.length) { parts.push(heading('Beyond Boston')); beyond.forEach((s) => parts.push(row(s))); }
   if (video) {
-    const vh = `${base}${video.href}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign=weekly_video`;
+    const vh = `${base}${video.href}?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign=${kind}_video`;
     parts.push(heading('Video'));
     parts.push(`<tr><td style="padding:12px 0 0"><a href="${vh}"><img src="${esc(video.image)}" alt="Video: ${esc(video.title)}" width="552" style="display:block;width:552px;max-width:100%;height:auto;border:0"></a>
       <div style="margin-top:12px">${kicker(video.label, C.red)}</div>
@@ -277,10 +303,10 @@ export function weeklyEmailHtml(site, content, sub, now = new Date()) {
       ${kicker('Your voice', C.navy)}
       <div style="font:15px/1.5 Georgia,serif;color:#1b2733">Have something to say? Post it on the <a href="${base}/section/opinion" style="color:#1d4f73;font-weight:700">1st Amendment Page</a>, or follow the <a href="${base}/section/i-am-jane-doe" style="color:#1d4f73;font-weight:700">I Am Jane Doe</a> coverage.</div>
     </td></tr></table></td></tr>`);
-  const unsub = `${base}/unsubscribe?token=${encodeURIComponent(sub.token)}&list=weekly`;
+  const unsub = `${base}/unsubscribe?token=${encodeURIComponent(sub.token)}&list=${kind}`;
   parts.push(`<tr><td style="padding:24px 0 0"><div style="background:${C.navy};text-align:center;padding:24px 16px">
-      <div style="font:700 21px Georgia,serif;color:#ffffff">Forwarded this? Get The Boston Week free</div>
-      <div style="font:14px Arial,sans-serif;color:#d6e2ee;margin:6px 0 14px">Boston’s week in one email, every Sunday. Unsubscribe anytime.</div>
+      <div style="font:700 21px Georgia,serif;color:#ffffff">${esc(ed.forwarded)}</div>
+      <div style="font:14px Arial,sans-serif;color:#d6e2ee;margin:6px 0 14px">${esc(ed.pitch)}</div>
       <a href="${base}/newsletters" style="display:inline-block;background:#ffffff;color:${C.navy};font:700 14px Arial,sans-serif;text-decoration:none;padding:10px 22px;border-radius:20px">Subscribe free</a></div></td></tr>`);
   parts.push(`<tr><td style="padding:20px 0 4px;text-align:center;font:14px/1.5 Georgia,serif;color:#4a5663">Got a Boston tip or a correction? Email <a href="mailto:${esc(site.editorEmail)}" style="color:#1d4f73">${esc(site.editorEmail)}</a>.</td></tr>`);
 
@@ -291,11 +317,11 @@ export function weeklyEmailHtml(site, content, sub, now = new Date()) {
     <tr><td style="padding:24px 24px 18px;text-align:center">
       <div style="font:700 22px Georgia,serif;color:#ffffff">${esc(site.name)}</div>
       <div style="font:13px Arial,sans-serif;color:#c9d1d9;margin-top:4px">Boston and Massachusetts news, every morning and every Sunday</div>
-      <div style="font:14px Arial,sans-serif;margin-top:14px">${fl(`${base}/?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign=weekly`, 'Read online')} &nbsp;·&nbsp; ${fl(`${base}/newsletters`, 'Manage newsletters')}</div></td></tr>
+      <div style="font:14px Arial,sans-serif;margin-top:14px">${fl(`${base}/?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign=${kind}`, 'Read online')} &nbsp;·&nbsp; ${fl(`${base}/newsletters`, 'Manage newsletters')}</div></td></tr>
     ${rule}
     <tr><td style="padding:18px 24px;text-align:center;font:14px/1.6 Arial,sans-serif;color:#ffffff">
       ${fl(unsub, 'Unsubscribe')} &nbsp;&nbsp; ${fl(`${base}/contact`, 'Contact us')} &nbsp;&nbsp; ${fl(`${base}/newsletters`, 'Update your details')}
-      <div style="font:13px/1.5 Arial,sans-serif;color:#c9d1d9;margin-top:10px">This email was sent${sub.email ? ` to ${esc(sub.email)}` : ''} because you signed up for ${esc(WEEKLY_NAME)} at ${esc(base.replace(/^https?:\/\//, ''))}.</div></td></tr>
+      <div style="font:13px/1.5 Arial,sans-serif;color:#c9d1d9;margin-top:10px">This email was sent${sub.email ? ` to ${esc(sub.email)}` : ''} because you signed up for ${esc(ed.name)} at ${esc(base.replace(/^https?:\/\//, ''))}.</div></td></tr>
     ${rule}
     <tr><td style="padding:18px 24px 26px;text-align:center;font:13px/1.6 Arial,sans-serif;color:#c9d1d9">
       ${site.mailingAddress ? `<div>${esc(site.name)}, ${esc(site.mailingAddress)}</div>` : ''}
@@ -303,7 +329,7 @@ export function weeklyEmailHtml(site, content, sub, now = new Date()) {
       <div>Copyright © ${now.getUTCFullYear()} ${esc(site.name)}, ${esc(site.tagline || 'a GetServices.ai publication')}. All rights reserved.</div></td></tr>
   </table>`;
 
-  const subject = lead ? `${WEEKLY_NAME}: ${subjectHeadline(short(lead))}` : `${WEEKLY_NAME}: the week’s top stories`;
+  const subject = `${ed.name}: ${lead ? subjectHeadline(short(lead)) : ed.fallback}`;
   return { subject, unsub, html: `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>@media (max-width:620px){.wrap{width:100%!important}.thumb-cell{width:120px!important}.thumb{width:120px!important;height:84px!important}}</style></head><body style="margin:0;background:#f3f5f6">
     <table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center"><table class="wrap" width="600" cellpadding="0" cellspacing="0" style="background:#fff;padding:24px;max-width:600px">
     ${parts.join('\n')}
@@ -312,25 +338,17 @@ export function weeklyEmailHtml(site, content, sub, now = new Date()) {
     </td></tr></table></body></html>` };
 }
 
-/** Sends one weekly email to a single address (editor test). Nothing is recorded as a send. */
-export async function sendWeeklyTest(env, to) {
+/** Sends one copy of either email to a single address (editor test). Nothing is recorded as a send. */
+export async function sendEditionTest(env, kind, to) {
   if (!EMAIL_RE.test(to || '')) return { ok: false, error: 'Enter a valid email address.' };
-  const content = await weeklyContent(env.DB);
-  const m = weeklyEmailHtml(SITE(env), content, { token: 'test' });
+  const site = SITE(env);
+  const m = editionEmailHtml(site, kind, await editionContent(env.DB, kind, site.tz), { token: 'test' });
   if (!env.RESEND_API_KEY || !env.NEWSLETTER_FROM) return { ok: false, error: 'Email is not configured (RESEND_API_KEY / NEWSLETTER_FROM).' };
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST', headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, 'content-type': 'application/json' },
     body: JSON.stringify({ from: env.NEWSLETTER_FROM, to: [to], subject: `[TEST] ${m.subject}`, html: m.html }),
   });
   return res.ok ? { ok: true, to, subject: m.subject } : { ok: false, error: `Resend ${res.status}: ${(await res.text()).slice(0, 200)}` };
-}
-
-async function storiesFor(db, kind) {
-  const since = new Date(Date.now() - (kind === 'daily' ? 1 : 7) * 86400000).toISOString();
-  const order = kind === 'daily' ? 's.is_lead_candidate DESC, s.priority DESC, s.published_at DESC' : 's.view_count DESC, s.priority DESC, s.published_at DESC';
-  const { results } = await db.prepare(`SELECT s.slug, s.headline, s.dek, sec.name AS section_name FROM stories s JOIN sections sec ON sec.slug = s.section_slug
-    WHERE s.lane = 'newsroom' AND s.status IN ${PUBLIC} AND s.published_at >= ? ORDER BY ${order} LIMIT ?`).bind(since, kind === 'daily' ? 12 : 15).all();
-  return results;
 }
 
 /** Send one newsletter kind once per day. Returns a short status string. */
@@ -340,8 +358,9 @@ export async function sendNewsletter(env, kind) {
   const today = localDate(new Date(), site.tz);
   const already = await db.prepare('SELECT id FROM newsletter_sends WHERE kind = ? AND send_date = ?').bind(kind, today).first();
   if (already) return `${kind}: already sent today`;
-  const weekly = kind === 'weekly' ? await weeklyContent(db) : null;
-  const stories = weekly ? [weekly.lead, weekly.events, ...weekly.local, ...weekly.beyond].filter(Boolean) : await storiesFor(db, kind);
+  const content = await editionContent(db, kind, site.tz);
+  // The daily needs a new story to go out: last week's events guide alone is not a reason to send.
+  const stories = [content.lead, kind === 'weekly' && content.events, ...content.local, ...content.beyond].filter(Boolean);
   const { results: subs } = await db.prepare(`SELECT email, token FROM subscribers WHERE status = 'active' AND ${kind} = 1`).all();
   const record = (status, n, note) => db.prepare('INSERT OR IGNORE INTO newsletter_sends (id, kind, send_date, recipients, status, note, created_at) VALUES (?,?,?,?,?,?,?)')
     .bind(uid(), kind, today, n, status, note, nowIso()).run();
@@ -350,7 +369,7 @@ export async function sendNewsletter(env, kind) {
   let sent = 0;
   for (let i = 0; i < subs.length; i += 100) {
     const batch = subs.slice(i, i + 100).map((sub) => {
-      const m = weekly ? weeklyEmailHtml(site, weekly, sub) : emailHtml(site, kind, stories, sub);
+      const m = editionEmailHtml(site, kind, content, sub);
       return { from: env.NEWSLETTER_FROM, to: [sub.email], subject: m.subject, html: m.html,
         headers: { 'List-Unsubscribe': `<${m.unsub}>`, 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } };
     });
