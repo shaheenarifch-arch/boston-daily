@@ -192,6 +192,7 @@ import d20261227rejectcannabis from './2026-12-27-reject-cannabis.sql';
 import d20261227hopkintonisgm from './2026-12-27-hopkinton-isgm.sql';
 import d20261228 from './2026-12-28.sql';
 import d20261228local from './2026-12-28-local.sql';
+import d20261228superseded from './2026-12-28-superseded.sql';
 
 export const CONTENT_PACKAGES = [
   ['2026-10-17', d20261017],
@@ -384,4 +385,5 @@ export const CONTENT_PACKAGES = [
   ['2026-12-27-hopkinton-isgm', d20261227hopkintonisgm],
   ['2026-12-28', d20261228],
   ['2026-12-28-local', d20261228local],
+  ['2026-12-28-superseded', d20261228superseded],
 ];

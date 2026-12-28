@@ -17,6 +17,10 @@ export const MOVED = {
   'celtics-host-heat-christmas-day-december-25-2026-td-garden-tatum-giannis-10-game-win-streak': '/section/nba',
   'boston-weather-christmas-day-storm-ends-river-flooding-next-storm-monday-december-28-2026': story('boston-weather-noreaster-monday-december-28-2026-flood-watch-high-wind-watch-gusts-60-mph'),
   'whats-on-in-boston-december-25-to-31-2026-first-night-50th-new-years-eve-fireworks-snowport-celtics': story('whats-on-in-boston-december-26-2026-to-january-1-2027-bruins-shen-yun-celtics-first-night'),
+  'massachusetts-marijuana-drive-thru-rules-cannabis-control-commission-what-retailers-must-do-age-checks-2026': '/section/local',
+  'boston-weather-high-wind-warning-monday-december-28-2026-gusts-65-mph-coastal-flood-watch-rain-2-to-3-inches': story('boston-weather-monday-december-28-2026-high-wind-warning-coastal-flood-warning-heavy-rain-forecast-new-years'),
+  'patriots-at-jets-december-27-2026-preview-devito-questionable-maye-henderson-out-kickoff-1-pm-cbs': story('patriots-lose-to-jets-34-0-metlife-stadium-december-27-2026-devito-klubnik-worst-loss-since-1993'),
+  'whats-on-in-boston-december-27-2026-to-january-2-2027-frog-pond-first-night-skating-l-street-plunge-disney-on-ice-pbr': story('whats-on-in-boston-december-28-2026-to-january-3-2027-celtics-cavaliers-bruins-oilers-first-night-patriots-broncos'),
 };
 export const EVENTS_HOME = '/section/boston-events';
 
