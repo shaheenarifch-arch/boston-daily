@@ -1,0 +1,7 @@
+-- AI column: swap the 2023 AI Safety Summit sign photo for a timeless server-room photo (editor's request, 2026-12-29:
+-- the old sign showed the 2023 UK conference). Licence read on the Wikimedia Commons file page on 2026-12-29.
+-- File:CERN Server 03.jpg, Florian Hirzinger, CC BY-SA 3.0 (or GFDL); not used on any other story.
+-- Only changes the story if it still has the old photo.
+INSERT OR IGNORE INTO story_events (id, story_id, from_status, to_status, actor, note, created_at) SELECT 'bd-20261229-op-ai-menace-photo2', id, status, status, 'newsroom-assistant', 'Photo replaced: CERN server room, Florian Hirzinger, CC BY-SA 3.0.', '2026-12-29T18:05:00.000Z' FROM stories WHERE id = 'bd-20261229-op-ai-menace' AND hero_image_url LIKE '%53302263013%';
+UPDATE story_sources SET title = 'File:CERN Server 03.jpg', url = 'https://commons.wikimedia.org/wiki/File:CERN_Server_03.jpg', publisher = 'Wikimedia Commons (Florian Hirzinger)', notes = 'Hero photo licence: CC BY-SA 3.0 (or GFDL 1.2). Checked 2026-12-29.' WHERE id = 'bd-20261229-op-ai-menace-src2' AND url LIKE '%53302263013%';
+UPDATE stories SET hero_image_url = 'https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/CERN_Server_03.jpg/1280px-CERN_Server_03.jpg', hero_image_credit = 'Rows of computer servers in the CERN data centre in Switzerland (file photo). Photo: Florian Hirzinger / Wikimedia Commons, CC BY-SA 3.0', hero_image_rights = 'licensed', image_checked_at = NULL, updated_at = '2026-12-29T18:05:00.000Z' WHERE id = 'bd-20261229-op-ai-menace' AND hero_image_url LIKE '%53302263013%';
