@@ -33,7 +33,7 @@ The Singapore case is separate from U.S. investigations and is not based on Amer
 
 On Dec. 8, the Justice Department unsealed a superseding indictment in federal court in Manhattan charging three men with conspiring to violate U.S. export controls, smuggle goods and defraud the United States. Prosecutors allege that one of them, Chinese businessman Shuwei "Sam" Shao, financed server purchases for Megaspeed and its customers and arranged for them to be shipped to China. Megaspeed itself is not a defendant in that case. Shao has not been arrested, and the department says an indictment is only an accusation and that every defendant is presumed innocent unless proven guilty.
 
-TechCrunch reported that the U.S. Commerce Department has since added Megaspeed to its trade blacklist. Nvidia chief executive Jensen Huang told the Senate Banking Committee on Dec. 3 that Nvidia chips had reached China through other buyers, and that to his knowledge Megaspeed had not sent them there. Congress passed a bill this month, with no opposition, to tighten controls on advanced chips and require companies to track them.
+TechCrunch reported that the U.S. Commerce Department has since added Megaspeed to its trade blacklist. Nvidia chief executive Jensen Huang told the Senate Banking Committee on Dec. 3 that Nvidia chips had reached China through other buyers, and that to his knowledge Megaspeed had not sent them there. Congress passed a bill in December, with no opposition, to tighten controls on advanced chips and require companies to track them.
 
 Boston Daily will follow the case when it returns to court in February.
 
