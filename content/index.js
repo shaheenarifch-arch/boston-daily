@@ -196,6 +196,7 @@ import d20261228superseded from './2026-12-28-superseded.sql';
 import d20261228megaspeed from './2026-12-28-megaspeed-charges.sql';
 import d20261229question1 from './2026-12-29-question-1-records.sql';
 import d20261229aimenace from './2026-12-29-ai-menace-column.sql';
+import d20261229aimenacephoto from './2026-12-29-ai-menace-photo.sql';
 
 export const CONTENT_PACKAGES = [
   ['2026-10-17', d20261017],
@@ -392,4 +393,5 @@ export const CONTENT_PACKAGES = [
   ['2026-12-28-megaspeed-charges', d20261228megaspeed],
   ['2026-12-29-question-1-records', d20261229question1],
   ['2026-12-29-ai-menace-column', d20261229aimenace],
+  ['2026-12-29-ai-menace-photo', d20261229aimenacephoto],
 ];
