@@ -1474,6 +1474,24 @@ button[aria-busy="true"] { opacity: .7; cursor: progress; }
 .wx-links ul { list-style: none; padding: 0; margin: 0; font: 400 .9rem/1.4 var(--sans); }
 .wx-links li + li { margin-top: .45rem; }
 
+/* ── Snow day odds (/weather#snow-day) ── */
+.sd-jump { margin: 0 0 1.2rem; font: 600 .95rem/1.4 var(--sans); }
+.sd-wrap { overflow-x: auto; margin: .6rem 0 .8rem; }
+.sd-table { width: 100%; border-collapse: collapse; font: 400 .88rem/1.4 var(--sans); }
+.sd-table th, .sd-table td { text-align: left; padding: .55rem .6rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.sd-table thead th { font-weight: 700; border-bottom: 2px solid var(--ink); white-space: nowrap; }
+.sd-table tbody th { font-weight: 600; white-space: nowrap; }
+.sd-cell strong { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+.sd-label { font-weight: 600; }
+.sd-note { display: block; font-size: .78rem; color: var(--ink-soft); }
+.sd-low strong, .sd-low .sd-label { color: var(--granite); }
+.sd-mid strong, .sd-mid .sd-label { color: var(--link); }
+.sd-high { background: #fbeeea; }
+.sd-high strong, .sd-high .sd-label { color: var(--brick); }
+.sd-none { color: var(--granite); }
+.sd-how { font: 400 .85rem/1.5 var(--sans); color: var(--ink-soft); }
+.sd-how summary { cursor: pointer; color: var(--link); font-weight: 600; }
+
 /* ── Free ATLAS scan box (/advertise) ── */
 .scan-box { max-width: 30rem; padding: 1.1rem; border: 1px solid var(--rule); border-top: 3px solid var(--harbor); border-radius: 5px; background: var(--wash); font-family: var(--sans); }
 .scan-box label { display: block; margin-bottom: .4rem; font: 600 .88rem var(--sans); }
