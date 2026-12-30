@@ -10,6 +10,7 @@ import { checkProductLinks, checkBusinessHealth, checkStoryImages, requeueStoryI
 import { ensureDatabase } from './bootstrap.js';
 import { refreshWeather } from './weather.js';
 import { refreshSnowDay } from './snow-day.js';
+import { refreshActivities } from './activities.js';
 import { weatherPage } from './reader/weather.js';
 import { verificationFile } from './gsc.js';
 import { recordVisit, isReaderClick, loginLocked, recordLoginFailure } from './analytics.js';
@@ -233,6 +234,8 @@ const worker = {
       ctx.waitUntil(refreshWeather(env.DB).catch((err) => console.error('weather refresh', err)));
       // Snow day odds (MetroWest schools): a few districts per run, each about every 30 minutes, November to April.
       ctx.waitUntil(refreshSnowDay(env.DB).catch((err) => console.error('snow day refresh', err)));
+      // Game day weather (MetroWest, Wachusett, Foxborough hourly forecasts): one place per run, each about every 30 minutes.
+      ctx.waitUntil(refreshActivities(env.DB).catch((err) => console.error('activities refresh', err)));
       return;
     }
     // Daily: build and publish today's edition, then routine link and health checks.

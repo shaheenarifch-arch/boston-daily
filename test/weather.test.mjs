@@ -22,6 +22,8 @@ const ALERTS = { features: [
   alert('Test Message', 'Suffolk', ['MAZ015'], { status: 'Test' }),
   alert('Old Warning', 'Suffolk', ['MAZ015'], { ends: '2020-01-01T00:00:00Z' }),
 ] };
+const hourP = (h, t, wind, pop, short) => ({ startTime: future(h), endTime: future(h + 1), isDaytime: true, temperature: t, temperatureUnit: 'F', probabilityOfPrecipitation: { value: pop }, windSpeed: wind, windDirection: 'NW', shortForecast: short });
+const HOURLY = { properties: { periods: [hourP(0, 31, '10 mph', 20, 'Cloudy'), hourP(1, 30, '10 to 15 mph', 40, 'Chance Light Snow'), hourP(2, 29, '12 mph', 60, 'Light Snow')] } };
 const AFD = `\n000\nFXUS61 KBOX 220004\nAFDBOX\n\nArea Forecast Discussion\nNational Weather Service Boston/Norton MA\n704 PM EST Mon Dec 21 2026\n\n.WHAT HAS CHANGED...\n\nFlood Watch issued for all of Rhode Island and eastern Massachusetts \nstarting predawn Thursday through Christmas morning.\n\n  \n\n.KEY MESSAGES...\n\n- A rather quiet stretch of weather through Wednesday with\n  seasonable temperatures. Gusty northwest winds and a few lake\n  effect snow showers across northwestern MA this afternoon and\n  evening.\n\n- Growing confidence that southern New England could see heavy\n  rain, strong winds, and possibly river and coastal flooding\n  impacts from a storm moving through the Great Lakes around\n  Christmas Day.\n\n- Becoming drier and cooler Christmas Day, but gusty winds  \n  linger in the wake of the cold front.\n\n&&\n\n.DISCUSSION...\nLong technical text.\n`;
 
 test('observation converts to Fahrenheit, mph and a compass direction', () => {
@@ -63,17 +65,20 @@ test('fetchWeather uses the NWS endpoints and keeps the last good copy when a ca
     if (url === BOSTON.observation) return OBS;
     if (url === BOSTON.alerts) return ALERTS;
     if (url === BOSTON.discussions) return { '@graph': [{ '@id': 'https://api.weather.gov/products/abc', issuanceTime: '2026-12-22T00:04:00+00:00' }] };
+    if (url === BOSTON.hourly) return HOURLY;
     if (url.endsWith('/products/abc')) return { productText: AFD, issuanceTime: '2026-12-22T00:04:00+00:00' };
     throw new Error(url);
   };
   const w = await fetchWeather(null, ok);
-  assert.equal(calls.length, 5);
+  assert.equal(calls.length, 6);
+  assert.equal(w.hourly.length, 3);
+  assert.deepEqual([w.hourly[1].tempF, w.hourly[1].windMph, w.hourly[1].pop], [30, 15, 40]);
   assert.equal(w.current.tempF, 41);
   assert.equal(w.alerts.length, 3);
   assert.equal(w.discussion.keyMessages.length, 3);
   const down = async () => { throw new Error('NWS down'); };
   const kept = await fetchWeather(w, down);
-  assert.deepEqual([kept.current.tempF, kept.forecast.periods.length, kept.alerts.length, kept.discussion.keyMessages.length], [41, 8, 3, 3]);
+  assert.deepEqual([kept.current.tempF, kept.forecast.periods.length, kept.alerts.length, kept.discussion.keyMessages.length, kept.hourly.length], [41, 8, 3, 3, 3]);
 });
 
 test('refreshWeather stores once and skips a fresh cache', async () => {
