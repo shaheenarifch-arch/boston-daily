@@ -9,6 +9,7 @@ const USER_AGENT = 'BostonDaily/1.0 (bostondaily.us; editor@bostondaily.us)';
 // Boston (42.3601, -71.0589) is NWS Boston/Norton grid BOX 71,101; Logan Airport (KBOS) is the nearest station.
 export const BOSTON = {
   forecast: `${API}/gridpoints/BOX/71,101/forecast`,
+  hourly: `${API}/gridpoints/BOX/71,101/forecast/hourly`,
   observation: `${API}/stations/KBOS/observations/latest`,
   alerts: `${API}/alerts/active?area=MA`,
   discussions: `${API}/products/types/AFD/locations/BOX`,
@@ -79,6 +80,27 @@ export function normalizeForecast(json) {
       detail: p.detailedForecast || '',
     })),
   };
+}
+
+/** "10 mph" or "10 to 15 mph" → the higher number (15). */
+export const windMph = (text) => {
+  const n = String(text || '').match(/\d+/g);
+  return n ? Math.max(...n.map(Number)) : null;
+};
+
+/** The hour-by-hour forecast (next 48 hours), in °F. */
+export function normalizeHourly(json) {
+  const periods = json?.properties?.periods;
+  if (!Array.isArray(periods) || !periods.length) return null;
+  return periods.slice(0, 48).map((p) => ({
+    start: p.startTime,
+    isDaytime: !!p.isDaytime,
+    tempF: p.temperatureUnit === 'C' ? cToF(p.temperature) : p.temperature,
+    pop: p.probabilityOfPrecipitation?.value ?? 0,
+    windMph: windMph(p.windSpeed),
+    windDir: p.windDirection || '',
+    short: p.shortForecast || '',
+  }));
 }
 
 const SEVERITY = { Extreme: 4, Severe: 3, Moderate: 2, Minor: 1, Unknown: 0 };
@@ -173,8 +195,8 @@ export function parseDiscussion(text, issued = null) {
 
 /** Fetches everything; each part falls back to the previous copy if its NWS call fails. */
 export async function fetchWeather(previous = null, fetcher = getJson) {
-  const [fc, obs, al, afdList] = await Promise.allSettled([
-    fetcher(BOSTON.forecast), fetcher(BOSTON.observation), fetcher(BOSTON.alerts), fetcher(BOSTON.discussions),
+  const [fc, obs, al, afdList, hr] = await Promise.allSettled([
+    fetcher(BOSTON.forecast), fetcher(BOSTON.observation), fetcher(BOSTON.alerts), fetcher(BOSTON.discussions), fetcher(BOSTON.hourly),
   ]);
   let discussion = previous?.discussion || null;
   if (afdList.status === 'fulfilled') {
@@ -188,9 +210,11 @@ export async function fetchWeather(previous = null, fetcher = getJson) {
   }
   const forecast = fc.status === 'fulfilled' ? normalizeForecast(fc.value) : null;
   const current = obs.status === 'fulfilled' ? normalizeObservation(obs.value) : null;
+  const hourly = hr.status === 'fulfilled' ? normalizeHourly(hr.value) : null;
   return {
     fetchedAt: new Date().toISOString(),
     forecast: forecast || previous?.forecast || null,
+    hourly: hourly || previous?.hourly || null,
     current: current || previous?.current || null,
     alerts: al.status === 'fulfilled' ? normalizeAlerts(al.value) : (previous?.alerts || []),
     alertsOk: al.status === 'fulfilled' || !!previous?.alertsOk,

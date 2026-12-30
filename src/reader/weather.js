@@ -4,6 +4,7 @@ import { subscribeBox } from '../newsletter.js';
 import { esc, html, formatDateTime, formatClock } from '../util.js';
 import { LINKS, bostonAlerts, getWeather, groupAlerts, nextPrecip } from '../weather.js';
 import { getSnowDay, inSeason, oddsLabel } from '../snow-day.js';
+import { PHOTOS, gameDay, getActivityForecasts } from '../activities.js';
 import { layout, loadChrome } from './layout.js';
 import { SITE, storyCard, emptyState } from './components.js';
 import { isDaylight, weatherIcon } from './weather-icons.js';
@@ -181,17 +182,151 @@ export function snowDaySection(sd, tz) {
     return `<section class="wx-sec sd" id="snow-day" aria-labelledby="sd-h">${head}
       <p class="wx-none">Snow day odds are being worked out from the latest forecast. Check back in about 30 minutes.</p>${help}</section>`;
   }
+  const first = sd.rows.map((r) => ({ name: r.name, m: r.mornings[0] })).filter((r) => r.m && r.m.complete).slice(0, 6);
+  const tiles = first.length ? `<ul class="sd-tiles" aria-label="Highest odds for ${esc(dayLabel(sd.days[0], { weekday: 'long' }))}">${first.map((r) => `<li class="sd-tile ${oddsClass(r.m.odds)}">
+      <span class="sd-tname">${esc(r.name)}</span><span class="sd-todds">${esc(r.m.odds)}%</span><span class="sd-tlabel">${esc(oddsLabel(r.m.odds))} · ${esc(inches(r.m.snow))}</span></li>`).join('')}</ul>` : '';
   return `<section class="wx-sec sd" id="snow-day" aria-labelledby="sd-h">${head}
-    <p class="wx-help">Chance of a school closing or delay, from the National Weather Service snow, ice and cold forecast. <strong>Not an official notice:</strong> districts announce closings themselves.${sd.newest ? ` Updated ${esc(formatClock(sd.newest, tz))}.` : ''}</p>
+    <p class="wx-help">Chance of a school closing or delay on ${esc(dayLabel(sd.days[0], { weekday: 'long', month: 'short', day: 'numeric' }))}, from the National Weather Service snow, ice and cold forecast. <strong>Not an official notice:</strong> districts announce closings themselves.${sd.newest ? ` Updated ${esc(formatClock(sd.newest, tz))}.` : ''}</p>
+    ${tiles}
+    <details class="sd-all"${tiles ? '' : ' open'}><summary>All ${esc(sd.rows.length)} districts${sd.days.length > 1 ? ` and ${esc(dayLabel(sd.days[1], { weekday: 'long' }))}` : ''}</summary>
     <div class="sd-wrap" tabindex="0"><table class="sd-table">
       <thead><tr><th scope="col">District</th>${sd.days.map((d) => `<th scope="col">${esc(dayLabel(d))}</th>`).join('')}</tr></thead>
       <tbody>${sd.rows.map((r) => `<tr><th scope="row">${esc(r.name)}</th>${r.mornings.map((m) => oddsCell(m, tz)).join('')}</tr>`).join('')}</tbody>
-    </table></div>
+    </table></div></details>
     ${help}
   </section>`;
 }
 
-/** /weather: alerts, weather systems, 7-day forecast, radar and weather news. */
+// ── The /weather page (redesign, Dec. 30, 2026): photo hero, hour-by-hour strip, snow day tiles,
+// 7-day tiles, game day sports scores, radar, alerts and forecasters' notes as cards, weather news. ──
+
+const HERO_NIGHT = { src: '/img/weather/zakim-bridge-night.jpg', alt: 'Boston skyline from the Zakim Bridge at night', credit: 'Shaheen Arif, Boston Daily', width: 1800, height: 1014 };
+const firstSentence = (t = '') => (String(t).match(/^[^.]+\./) || [String(t)])[0].trim();
+const dayName = (iso, tz) => new Intl.DateTimeFormat('en-US', { timeZone: tz, weekday: 'short' }).format(new Date(iso));
+const hourName = (iso, tz) => new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: 'numeric' }).format(new Date(iso));
+const SCORE_CLASS = { Great: 'gd-great', Good: 'gd-good', Fair: 'gd-fair', Poor: 'gd-poor' };
+
+/** The big top panel: temperature now over a real photo, Boston alerts as pills and four quick facts. */
+export function heroSection(w, tz, { snowTop = 0 } = {}) {
+  const c = w?.current;
+  const periods = w?.forecast?.periods || [];
+  const p0 = periods[0];
+  const snowNow = /snow|flurr/i.test(`${c?.text || ''} ${p0?.short || ''}`);
+  // Snowy weather shows Boston Common in the snow; any other weather, the city at night.
+  const photo = snowNow
+    ? { ...PHOTOS.skating, src: PHOTOS.skating.src.replace('/960px-', '/1280px-'), credit: `${PHOTOS.skating.credit}, Wikimedia Commons (${PHOTOS.skating.license})`, width: 1280, height: 960 }
+    : HERO_NIGHT;
+  const high = periods.find((p) => p.isDaytime)?.tempF;
+  const low = periods.find((p) => !p.isDaytime)?.tempF;
+  const next = nextPrecip(w?.forecast);
+  const facts = [
+    c && c.feelsF !== null ? ['Feels like', deg(c.feelsF)] : null,
+    c && c.windMph !== null ? ['Wind', c.windMph ? `${c.windDir} ${c.windMph} mph` : 'Calm'] : null,
+    high !== undefined || low !== undefined ? ['High / low', `${deg(high)} / ${deg(low)}`] : null,
+    next ? ['Rain or snow', `${next.pop}% ${next.name}`] : ['Rain or snow', 'None in sight'],
+  ].filter(Boolean);
+  const alerts = bostonAlerts(w?.alerts || []).slice(0, 2);
+  return `<section class="wxr-hero" aria-labelledby="wxr-now">
+    <img class="wxr-hero-img" src="${esc(photo.src)}" alt="${esc(photo.alt)}" width="${esc(photo.width)}" height="${esc(photo.height)}" fetchpriority="high">
+    <div class="wxr-hero-in">
+      <div class="wxr-hero-main">
+        ${alerts.map((a) => `<a class="wxr-pill wxr-pill-${esc(a.kind)}" href="#alerts">${esc(a.event)} · ${esc(alertWindow(a, tz))}</a>`).join('')}
+        ${snowTop >= 30 ? `<a class="wxr-pill wxr-pill-snow" href="#snow-day">Snow day odds up to ${esc(snowTop)}%</a>` : ''}
+        <h2 class="sr" id="wxr-now">Boston weather now</h2>
+        ${c ? `<p class="wxr-temp">${esc(deg(c.tempF))}<span class="sr"> Fahrenheit</span></p>
+        <p class="wxr-cond">${weatherIcon(c.text, isDaylight())}${esc(c.text || 'Now')}</p>` : `<p class="wxr-cond">${esc(p0?.short || 'Forecast')}</p>`}
+        ${p0 ? `<p class="wxr-sum"><strong>${esc(p0.name)}:</strong> ${esc(firstSentence(p0.detail || p0.short))}</p>` : ''}
+      </div>
+      ${facts.length ? `<dl class="wxr-facts">${facts.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}
+    </div>
+    <p class="wxr-credit">Photo: ${esc(photo.credit)}${photo.page ? ` · <a href="${esc(photo.page)}" target="_blank" rel="noopener">source</a>` : ''} · Now at Logan Airport${w?.fetchedAt ? `, updated ${esc(formatClock(w.fetchedAt, tz))}` : ''}</p>
+  </section>`;
+}
+
+/** The next 12 hours as a swipeable strip. */
+export function hourlySection(w, tz, now = Date.now()) {
+  const hours = (w?.hourly || []).filter((h) => Date.parse(h.start) + 3600000 > now).slice(0, 12);
+  if (!hours.length) return '';
+  return `<section class="wxr-card" aria-labelledby="wxr-hr-h">
+    <h2 class="wxr-h" id="wxr-hr-h">Next 12 hours</h2>
+    <ol class="wxr-hours" tabindex="0" aria-label="Hour by hour">${hours.map((h, i) => `<li${i === 0 ? ' class="wxr-hnow"' : ''}>
+      <span class="wxr-hname">${i === 0 ? 'Now' : esc(hourName(h.start, tz))}</span>
+      ${weatherIcon(h.short, h.isDaytime)}
+      <span class="wxr-htemp">${esc(deg(h.tempF))}</span>
+      <span class="wxr-hpop">${h.pop >= 10 ? `${esc(h.pop)}%<span class="sr"> chance of rain or snow</span>` : '<span class="sr">dry</span>'}</span>
+      <span class="sr">${esc(h.short)}</span>
+    </li>`).join('')}</ol>
+  </section>`;
+}
+
+/** The week as tiles: each day's high with the night's low, icon and chance of rain or snow. */
+export function weekSection(w, tz) {
+  const periods = w?.forecast?.periods || [];
+  if (!periods.length) return '';
+  const tiles = [];
+  periods.forEach((p, i) => {
+    if (p.isDaytime) tiles.push({ name: i === 0 ? 'Today' : dayName(p.start, tz), short: p.short, hi: p.tempF, lo: periods[i + 1] && !periods[i + 1].isDaytime ? periods[i + 1].tempF : null, pop: Math.max(p.pop || 0, periods[i + 1]?.pop || 0), day: true, detail: p.detail });
+    else if (i === 0) tiles.push({ name: 'Tonight', short: p.short, hi: null, lo: p.tempF, pop: p.pop || 0, day: false, detail: p.detail });
+  });
+  return `<section class="wxr-card" aria-labelledby="wxr-wk-h">
+    <h2 class="wxr-h" id="wxr-wk-h">7 days</h2>
+    <ol class="wxr-week" tabindex="0">${tiles.slice(0, 7).map((t) => `<li title="${esc(t.detail || t.short)}">
+      <span class="wxr-dname">${esc(t.name)}</span>
+      ${weatherIcon(t.short, t.day)}
+      <span class="wxr-dshort">${esc(t.short)}</span>
+      <span class="wxr-dtemps">${t.hi !== null ? `<strong><span class="sr">High </span>${esc(deg(t.hi))}</strong>` : ''}${t.lo !== null ? ` <span><span class="sr">Low </span>${esc(deg(t.lo))}</span>` : ''}</span>
+      <span class="wxr-hpop">${t.pop >= 10 ? `${esc(t.pop)}%<span class="sr"> chance of rain or snow</span>` : ''}</span>
+    </li>`).join('')}</ol>
+    <p class="wxr-note">Bold is the high, then the low. The percent is the chance of rain or snow. <a href="${esc(LINKS.forecast)}" target="_blank" rel="noopener">Full NWS forecast</a></p>
+  </section>`;
+}
+
+/** Game day weather: a card per sport with a real photo, a score out of 10 and the best two hours. */
+export function gameDaySection(cards) {
+  if (!cards?.length) return '';
+  const credits = cards.map((c) => c.photo).filter(Boolean);
+  return `<section class="wxr-game" aria-labelledby="wxr-gd-h">
+    <div class="wxr-game-head"><h2 class="wxr-h wxr-h-big" id="wxr-gd-h">Game day weather</h2>
+      <p>A score out of 10 and the best two hours to go, from the National Weather Service hourly forecast.</p></div>
+    <div class="wxr-gd-grid">${cards.map((c) => {
+      const r = c.result;
+      return `<article class="wxr-gd ${r ? SCORE_CLASS[r.label] : 'gd-none'}">
+        <div class="wxr-gd-photo">${c.photo ? `<img src="${esc(c.photo.src)}" alt="${esc(c.photo.alt)}" width="960" height="640" loading="lazy" decoding="async">` : ''}
+          ${r ? `<p class="wxr-gd-score"><strong>${esc(r.score)}</strong>/10 <span>${esc(r.label)}</span></p>` : ''}</div>
+        <div class="wxr-gd-body">
+          <h3>${esc(c.name)}</h3>
+          <p class="wxr-gd-where">${esc(c.where)}</p>
+          ${r ? `<p class="wxr-gd-best">${r.score >= 4 ? `Best: ${esc(r.best)} ${esc(r.when.toLowerCase())}` : `${esc(r.when)}: not a good day for it`}</p>
+          <p class="wxr-gd-stats">${esc(deg(r.tempF))}${r.feelsF !== r.tempF ? `, feels ${esc(deg(r.feelsF))}` : ''} · Wind ${esc(r.windMph ?? '–')} mph · ${esc(r.pop || 0)}% rain or snow</p>`
+            : '<p class="wxr-gd-stats">Forecast loading. Check back in a few minutes.</p>'}
+        </div>
+      </article>`;
+    }).join('')}</div>
+    <details class="wxr-how"><summary>How the scores work, and photo credits</summary>
+      <p>Each hour gets a score out of 10 for that sport: temperature, wind, wind chill and the chance of rain or snow all count, weighted for what matters most (wind for golf and cycling, slush for skiing, cold for fans in the stands). The card shows the best two hours in that sport's usual hours. Courses, slopes and rinks set their own opening times, so check with them before you go.</p>
+      <p>Photos: ${credits.map((p) => `<a href="${esc(p.page)}" target="_blank" rel="noopener">${esc(p.credit)}</a> (<a href="${esc(p.licenseUrl)}" target="_blank" rel="noopener license">${esc(p.license)}</a>)`).join(', ')}, via Wikimedia Commons, resized.</p>
+    </details>
+  </section>`;
+}
+
+/** Forecasters' notes as one card: the first key message, the rest folded away. */
+function forecastersCard(d, tz) {
+  if (!d) return '';
+  const first = d.keyMessages[0] || d.changed || d.synopsis;
+  const rest = d.keyMessages.slice(1);
+  return `<section class="wxr-card wxr-notes" aria-labelledby="wx-sys-h">
+    <p class="wxr-kicker">Forecasters are watching</p>
+    <h2 class="wxr-h" id="wx-sys-h">Weather systems</h2>
+    <p>${esc(first)}</p>
+    ${rest.length || (d.changed && d.keyMessages.length) ? `<details><summary>More from the forecasters</summary>
+      ${d.changed && d.keyMessages.length ? `<p><strong>What has changed:</strong> ${esc(d.changed)}</p>` : ''}
+      ${rest.length ? `<ul>${rest.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>` : ''}
+    </details>` : ''}
+    <p class="wxr-note">NWS Boston/Norton${d.issued ? `, ${esc(formatDateTime(d.issued, tz))}` : ''}. <a href="${esc(LINKS.discussion)}" target="_blank" rel="noopener">Full discussion</a></p>
+  </section>`;
+}
+
+/** /weather: the redesigned page. */
 export async function weatherPage(env, ctx = null) {
   const db = env.DB;
   const site = SITE(env);
@@ -207,77 +342,58 @@ export async function weatherPage(env, ctx = null) {
     // Snow day odds show from November through April.
     inSeason() ? getSnowDay(env).catch((err) => { console.error('snow day', err); return null; }) : null,
   ]);
+  const activityHourly = await getActivityForecasts(env, w?.hourly).catch((err) => { console.error('activities', err); return { boston: w?.hourly || null }; });
   const sdTop = Math.max(0, ...(snowDay?.rows || []).flatMap((r) => r.mornings.map((m) => (m?.complete ? m.odds : 0))));
   const seenImages = new Set();
   const alerts = w?.alerts || [];
-  const periods = w?.forecast?.periods || [];
-  const d = w?.discussion;
-  const c = w?.current;
 
   const body = `
-  <div class="page-head"><h1>Boston Weather</h1>
-    <p class="page-sub">Alerts, the week's forecast and weather news for Boston and Massachusetts, from the National Weather Service office in Norton, Mass.${w?.fetchedAt ? ` Updated ${esc(formatDateTime(w.fetchedAt, tz))}; refreshed about every 15 minutes.` : ''}</p></div>
-  ${alertStrip(w, tz, { link: false })}
-  ${sdTop >= 30 ? `<p class="sd-jump"><a href="#snow-day">Snow day odds for MetroWest schools: up to ${esc(sdTop)}% →</a></p>` : ''}
-  ${radarSection(w, tz)}
-  <div class="wx-page">
-    <div class="wx-main">
-      <section class="wx-sec" id="alerts" aria-labelledby="wx-alerts-h">
-        <h2 class="row-title" id="wx-alerts-h">Weather alerts in Massachusetts</h2>
-        <p class="wx-help">A <strong>warning</strong> means dangerous weather is happening or about to: act now. A <strong>watch</strong> means it could happen: get ready. An <strong>advisory</strong> means weather that is a nuisance but can still be risky. <a href="https://www.weather.gov/safety/" target="_blank" rel="noopener">NWS safety tips</a></p>
-        ${!w ? emptyState('Weather alerts could not be loaded just now. Check the National Weather Service directly.', `<p><a class="button" href="${esc(LINKS.alerts)}" target="_blank" rel="noopener">Massachusetts alerts at weather.gov</a></p>`)
-          : alerts.length ? groupAlerts(alerts).map((g) => alertCard(g, tz)).join('')
-          : `<p class="wx-none">No weather alerts are in effect for Massachusetts right now.</p>`}
-      </section>
-
-      ${snowDaySection(snowDay, tz)}
-
-      ${d ? `<section class="wx-sec" aria-labelledby="wx-sys-h">
-        <h2 class="row-title" id="wx-sys-h">Weather systems: what forecasters are watching</h2>
-        ${d.changed ? `<p class="wx-changed"><strong>What has changed:</strong> ${esc(d.changed)}</p>` : ''}
-        ${d.keyMessages.length ? `<ul class="wx-key">${d.keyMessages.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>` : ''}
-        ${d.synopsis ? `<p>${esc(d.synopsis)}</p>` : ''}
-        <p class="wx-help">From the NWS Boston/Norton forecasters' discussion${d.issued ? `, issued ${esc(formatDateTime(d.issued, tz))}` : ''}. <a href="${esc(LINKS.discussion)}" target="_blank" rel="noopener">Read the full forecast discussion</a></p>
-      </section>` : ''}
-
-      <section class="wx-sec" aria-labelledby="wx-fc-h">
-        <h2 class="row-title" id="wx-fc-h">7-day forecast for Boston</h2>
-        ${c ? `<p class="wx-nowline"><strong>Now at Logan Airport:</strong> ${esc(deg(c.tempF))}F, ${esc(c.text || '')}${c.feelsF !== null && c.feelsF !== c.tempF ? `, feels like ${esc(deg(c.feelsF))}` : ''}${c.windMph !== null ? `. Wind ${esc(c.windDir)} ${esc(c.windMph)} mph${c.gustMph ? `, gusts ${esc(c.gustMph)} mph` : ''}` : ''}${c.humidity !== null ? `. Humidity ${esc(c.humidity)}%` : ''}.</p>` : ''}
-        ${periods.length ? `<ol class="wx-week">${periods.map((p) => `<li class="${p.isDaytime ? 'wx-day' : 'wx-night'}">
-          <p class="wx-pname">${esc(p.name)}</p>
-          <p class="wx-ptemp">${p.isDaytime ? 'High' : 'Low'} ${esc(deg(p.tempF))}${p.pop ? ` · ${esc(p.pop)}% chance of rain or snow` : ''}</p>
-          <p>${esc(p.detail || p.short)}</p>
-        </li>`).join('')}</ol>`
-          : emptyState('The forecast could not be loaded just now.', `<p><a class="button" href="${esc(LINKS.forecast)}" target="_blank" rel="noopener">Boston forecast at weather.gov</a></p>`)}
-      </section>
-
-      <section class="wx-sec" aria-labelledby="wx-news-h">
-        <h2 class="row-title" id="wx-news-h">Weather news</h2>
-        ${news.length ? `<div class="row-cards">${news.map((s) => storyCard(s, { size: 'm', tz, seenImages, showSection: false })).join('')}</div>`
-          : '<p class="wx-none">Weather stories from Boston Daily will appear here, newest first.</p>'}
-      </section>
-    </div>
-
-    <aside class="wx-rail">
-      ${subscribeBox({ local: true })}
-      <section class="wx-sec wx-links" aria-labelledby="wx-links-h">
-        <h2 class="col-label" id="wx-links-h">Helpful links</h2>
-        <ul>
-          <li><a href="${esc(LINKS.office)}" target="_blank" rel="noopener">NWS Boston/Norton office</a></li>
-          <li><a href="${esc(LINKS.forecast)}" target="_blank" rel="noopener">Hour-by-hour Boston forecast</a></li>
-          <li><a href="${esc(LINKS.alerts)}" target="_blank" rel="noopener">All Massachusetts alerts</a></li>
-          <li><a href="${esc(LINKS.roads)}" target="_blank" rel="noopener">Mass511 road conditions</a></li>
-          <li><a href="https://www.mbta.com/alerts" target="_blank" rel="noopener">MBTA service alerts</a></li>
-          <li><a href="${esc(LINKS.mema)}" target="_blank" rel="noopener">Massachusetts Emergency Management Agency</a></li>
-        </ul>
-        <p class="wx-help">In an emergency, call 911. To report a power outage, contact your electric company (Eversource or National Grid).</p>
-      </section>
-    </aside>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&amp;display=swap">
+  <div class="wxr">
+  <div class="wxr-top"><h1>Boston Weather</h1>
+    <p>Alerts, the hour-by-hour and 7-day forecast, snow day odds, game day scores, radar and weather news, from the National Weather Service office in Norton, Mass.</p></div>
+  ${w ? heroSection(w, tz, { snowTop: sdTop }) : emptyState('The weather could not be loaded just now. Check the National Weather Service directly.', `<p><a class="button" href="${esc(LINKS.forecast)}" target="_blank" rel="noopener">Boston forecast at weather.gov</a></p>`)}
+  ${hourlySection(w, tz)}
+  ${snowDay ? `<div class="wxr-card wxr-dark">${snowDaySection(snowDay, tz)}</div>` : ''}
+  ${weekSection(w, tz)}
+  ${gameDaySection(gameDay(activityHourly))}
+  <div class="wxr-card">${radarSection(w, tz)}</div>
+  <div class="wxr-duo">
+    <section class="wxr-card wxr-alerts" id="alerts" aria-labelledby="wx-alerts-h">
+      <p class="wxr-kicker">Massachusetts</p>
+      <h2 class="wxr-h" id="wx-alerts-h">Weather alerts</h2>
+      ${!w ? `<p class="wx-none"><a href="${esc(LINKS.alerts)}" target="_blank" rel="noopener">Massachusetts alerts at weather.gov</a></p>`
+        : alerts.length ? groupAlerts(alerts).map((g) => alertCard(g, tz)).join('')
+        : '<p class="wxr-ok">No weather alerts are in effect for Massachusetts right now.</p>'}
+      <details class="wxr-how"><summary>Warning, watch or advisory?</summary><p>A <strong>warning</strong> means dangerous weather is happening or about to: act now. A <strong>watch</strong> means it could happen: get ready. An <strong>advisory</strong> means weather that is a nuisance but can still be risky. <a href="https://www.weather.gov/safety/" target="_blank" rel="noopener">NWS safety tips</a></p></details>
+    </section>
+    ${forecastersCard(w?.discussion, tz)}
+  </div>
+  <section class="wxr-news" aria-labelledby="wx-news-h">
+    <h2 class="wxr-h wxr-h-big" id="wx-news-h">Weather news</h2>
+    ${news.length ? `<div class="row-cards">${news.map((s) => storyCard(s, { size: 'm', tz, seenImages, showSection: false })).join('')}</div>`
+      : '<p class="wx-none">Weather stories from Boston Daily will appear here, newest first.</p>'}
+  </section>
+  <div class="wxr-duo">
+    <section class="wxr-card wx-links" aria-labelledby="wx-links-h">
+      <h2 class="wxr-h" id="wx-links-h">Helpful links</h2>
+      <ul>
+        <li><a href="${esc(LINKS.office)}" target="_blank" rel="noopener">NWS Boston/Norton office</a></li>
+        <li><a href="${esc(LINKS.forecast)}" target="_blank" rel="noopener">Hour-by-hour Boston forecast</a></li>
+        <li><a href="${esc(LINKS.alerts)}" target="_blank" rel="noopener">All Massachusetts alerts</a></li>
+        <li><a href="${esc(LINKS.roads)}" target="_blank" rel="noopener">Mass511 road conditions</a></li>
+        <li><a href="https://www.mbta.com/alerts" target="_blank" rel="noopener">MBTA service alerts</a></li>
+        <li><a href="${esc(LINKS.mema)}" target="_blank" rel="noopener">Massachusetts Emergency Management Agency</a></li>
+      </ul>
+      <p class="wx-help">In an emergency, call 911. To report a power outage, contact your electric company (Eversource or National Grid).</p>
+    </section>
+    <div class="wxr-card">${subscribeBox({ local: true })}</div>
+  </div>
   </div>`;
 
   return html(layout(env, chrome, {
     title: 'Boston Weather: Alerts, Forecast and Weather News',
-    description: 'Boston weather today: National Weather Service alerts for Massachusetts, the 7-day Boston forecast, radar, snow day odds for MetroWest schools and weather news from Boston Daily.',
+    description: 'Boston weather today: National Weather Service alerts for Massachusetts, hour-by-hour and 7-day forecasts, snow day odds, game day scores, radar and weather news.',
     canonical: '/weather',
     active: 'weather',
     body,

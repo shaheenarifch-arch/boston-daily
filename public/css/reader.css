@@ -1492,6 +1492,113 @@ button[aria-busy="true"] { opacity: .7; cursor: progress; }
 .sd-how { font: 400 .85rem/1.5 var(--sans); color: var(--ink-soft); }
 .sd-how summary { cursor: pointer; color: var(--link); font-weight: 600; }
 
+/* ── Weather page redesign (/weather, Dec. 30, 2026): sporty cards ── */
+.wxr { --wx-navy: #0B1B2B; --wx-blue: #1557E0; --wx-red: #C8372C; --wx-green: #0B7A5E; --wx-violet: #5038D6; --wx-bg: #EEF2F7; --wx-cond: 'Barlow Condensed', 'Arial Narrow', var(--sans);
+  display: flex; flex-direction: column; gap: 1.25rem; margin: 0 -1rem 2rem; padding: 1rem; background: var(--wx-bg); font-family: var(--sans); }
+@media (min-width: 720px) { .wxr { margin: 0 0 2rem; padding: 1.5rem; border-radius: 18px; gap: 1.5rem; } }
+.wxr-top h1 { margin: 0; font: 800 clamp(2.2rem, 6vw, 3.2rem)/1 var(--wx-cond); letter-spacing: .02em; text-transform: uppercase; color: var(--wx-navy); }
+.wxr-top p { margin: .4rem 0 0; font-size: .92rem; color: var(--ink-soft); max-width: 46rem; }
+.wxr-h { margin: 0 0 .8rem; font: 700 1.5rem/1.1 var(--wx-cond); text-transform: uppercase; letter-spacing: .02em; color: var(--wx-navy); }
+.wxr-h-big { font-size: clamp(1.8rem, 5vw, 2.4rem); font-weight: 800; }
+.wxr-kicker { margin: 0 0 .2rem; font-size: .75rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--wx-violet); }
+.wxr-note { margin: .7rem 0 0; font-size: .82rem; color: var(--ink-soft); }
+.wxr-card { background: #fff; border-radius: 18px; padding: 1.1rem 1.2rem; box-shadow: 0 1px 2px rgba(11, 27, 43, .06); }
+.wxr-card .row-title { font: 700 1.5rem/1.1 var(--wx-cond); text-transform: uppercase; border: 0; padding: 0; margin: 0 0 .8rem; color: var(--wx-navy); }
+.wxr-duo { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
+@media (min-width: 900px) { .wxr-duo { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Hero */
+.wxr-hero { position: relative; overflow: hidden; border-radius: 22px; background: var(--wx-navy); color: #fff; min-height: 380px; display: flex; flex-direction: column; justify-content: flex-end; }
+.wxr-hero-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.wxr-hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6, 18, 32, .35) 0%, rgba(6, 18, 32, .78) 70%); }
+.wxr-hero-in { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1.25rem; padding: 1.4rem 1.3rem .6rem; }
+@media (min-width: 720px) { .wxr-hero-in { padding: 2.2rem 2.2rem .8rem; } }
+.wxr-hero-main { display: flex; flex-direction: column; align-items: flex-start; gap: .35rem; max-width: 34rem; }
+.wxr-pill { display: inline-block; padding: .45rem .9rem; border-radius: 999px; font-size: .85rem; font-weight: 700; color: #fff; text-decoration: none; background: var(--wx-blue); }
+.wxr-pill:hover { color: #fff; text-decoration: underline; }
+.wxr-pill-warning { background: var(--wx-red); }
+.wxr-pill-watch { background: #B4471B; }
+.wxr-pill-snow { background: var(--wx-violet); }
+.wxr-temp { margin: .2rem 0 0; font: 800 clamp(5.5rem, 18vw, 9.5rem)/.85 var(--wx-cond); letter-spacing: -.01em; }
+.wxr-cond { display: flex; align-items: center; gap: .5rem; margin: 0; font-size: 1.5rem; font-weight: 600; }
+.wxr-cond .wi { width: 2.4rem; height: 2.4rem; }
+.wxr-hero .wi-cloud, .wxr-hero .wi-moon { fill: #E2E8F0; stroke: #E2E8F0; }
+.wxr-sum { margin: .2rem 0 0; font-size: 1rem; line-height: 1.45; color: #E2E8F0; }
+.wxr-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; margin: 0; flex: 1 1 280px; max-width: 360px; }
+.wxr-facts div { background: rgba(255, 255, 255, .14); border: 1px solid rgba(255, 255, 255, .28); border-radius: 14px; padding: .65rem .8rem; }
+.wxr-facts dt { font-size: .78rem; color: #DCE6EF; }
+.wxr-facts dd { margin: .15rem 0 0; font: 700 1.35rem/1.1 var(--wx-cond); }
+.wxr-credit { position: relative; z-index: 1; margin: 0; padding: .3rem 1.3rem .8rem; font-size: .72rem; color: #CBD5E1; }
+.wxr-credit a { color: #fff; }
+
+/* Hour by hour and 7 days */
+.wxr-hours, .wxr-week { list-style: none; margin: 0; padding: 0 0 .3rem; display: grid; grid-auto-flow: column; gap: .5rem; overflow-x: auto; scrollbar-width: thin; }
+.wxr-hours { grid-auto-columns: 4.6rem; }
+.wxr-week { grid-auto-columns: minmax(7.2rem, 1fr); }
+.wxr-hours li, .wxr-week li { display: flex; flex-direction: column; align-items: center; gap: .2rem; padding: .7rem .3rem; border-radius: 14px; background: var(--wx-bg); text-align: center; }
+.wxr-hours .wxr-hnow { background: #DCE8FF; }
+.wxr-hours .wi, .wxr-week .wi { width: 2.1rem; height: 2.1rem; }
+.wxr-hname, .wxr-dname { font-size: .82rem; font-weight: 700; color: #334155; }
+.wxr-htemp { font: 700 1.45rem/1 var(--wx-cond); color: var(--wx-navy); }
+.wxr-hpop { min-height: 1.1em; font-size: .78rem; font-weight: 700; color: var(--wx-blue); }
+.wxr-dshort { flex: 1; font-size: .76rem; line-height: 1.3; color: #475569; }
+.wxr-dtemps { font: 600 1.25rem/1 var(--wx-cond); color: #64748B; }
+.wxr-dtemps strong { font-size: 1.5rem; color: var(--wx-navy); }
+
+/* Snow day odds as a dark card with colored tiles */
+.wxr-dark { background: var(--wx-navy); color: #fff; }
+.wxr-dark .row-title { color: #fff; }
+.wxr-dark .wx-help, .wxr-dark .sd-how, .wxr-dark .wx-none { color: #CBD5E1; }
+.wxr-dark a, .wxr-dark summary { color: #9CC2FF; }
+.sd-tiles { list-style: none; margin: .8rem 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 9.5rem), 1fr)); gap: .6rem; }
+.sd-tile { display: flex; flex-direction: column; gap: .1rem; padding: .8rem .9rem; border-radius: 14px; background: #334B63; }
+.sd-tile.sd-mid { background: var(--wx-blue); }
+.sd-tile.sd-high { background: var(--wx-red); }
+.sd-tname { font-size: .9rem; font-weight: 600; }
+.sd-todds { font: 800 2.6rem/1 var(--wx-cond); }
+.sd-tlabel { font-size: .76rem; color: #E2E8F0; }
+.wxr-dark .sd-all { margin: .4rem 0 .6rem; }
+.wxr-dark .sd-wrap { background: #fff; color: var(--ink); border-radius: 12px; padding: .3rem .6rem; margin-top: .6rem; }
+.wxr-dark .sd-table a { color: var(--link); }
+
+/* Game day */
+.wxr-game-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .3rem 1rem; margin-bottom: .9rem; }
+.wxr-game-head .wxr-h { margin: 0; }
+.wxr-game-head p { margin: 0; font-size: .88rem; color: var(--ink-soft); }
+.wxr-gd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr)); gap: 1rem; }
+.wxr-gd { display: flex; flex-direction: column; overflow: hidden; border-radius: 18px; background: #fff; box-shadow: 0 1px 2px rgba(11, 27, 43, .06); border-top: 5px solid #94A3B8; }
+.wxr-gd.gd-great { border-top-color: var(--wx-green); }
+.wxr-gd.gd-good { border-top-color: var(--wx-blue); }
+.wxr-gd.gd-fair { border-top-color: #B4471B; }
+.wxr-gd.gd-poor { border-top-color: var(--wx-red); }
+.wxr-gd-photo { position: relative; aspect-ratio: 16 / 9; background: #DCE4EC; }
+.wxr-gd-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wxr-gd-score { position: absolute; top: .6rem; right: .6rem; margin: 0; padding: .3rem .7rem; border-radius: 999px; font: 600 1rem/1.1 var(--wx-cond); color: #fff; background: #475569; }
+.wxr-gd-score strong { font-size: 1.6rem; font-weight: 800; }
+.wxr-gd-score span { font-family: var(--sans); font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; margin-left: .2rem; }
+.gd-great .wxr-gd-score { background: var(--wx-green); }
+.gd-good .wxr-gd-score { background: var(--wx-blue); }
+.gd-fair .wxr-gd-score { background: #B4471B; }
+.gd-poor .wxr-gd-score { background: var(--wx-red); }
+.wxr-gd-body { padding: .9rem 1rem 1rem; display: flex; flex-direction: column; gap: .25rem; }
+.wxr-gd-body h3 { margin: 0; font: 700 1.6rem/1 var(--wx-cond); text-transform: uppercase; color: var(--wx-navy); }
+.wxr-gd-where { margin: 0; font-size: .85rem; color: #475569; }
+.wxr-gd-best { margin: .3rem 0 0; font-size: .95rem; font-weight: 700; color: var(--wx-navy); }
+.wxr-gd-stats { margin: 0; font-size: .85rem; color: #334155; }
+.wxr-how { margin-top: .9rem; font-size: .85rem; color: var(--ink-soft); }
+.wxr-how summary { cursor: pointer; color: var(--link); font-weight: 600; }
+
+/* Alerts and forecasters */
+.wxr-alerts .wx-alert { border-radius: 12px; }
+.wxr-ok { margin: 0; padding: .8rem 1rem; border-radius: 12px; background: #E3F4EE; color: #0B5E48; font-weight: 600; }
+.wxr-notes { border-top: 5px solid var(--wx-violet); }
+.wxr-notes p { line-height: 1.5; }
+.wxr-notes details { font-size: .9rem; }
+.wxr-notes summary { cursor: pointer; color: var(--link); font-weight: 600; }
+.wxr-alerts { border-top: 5px solid var(--wx-red); }
+.wxr-alerts .wxr-kicker { color: var(--wx-red); }
+.wxr-news .row-cards { margin-top: .2rem; }
+
 /* ── Free ATLAS scan box (/advertise) ── */
 .scan-box { max-width: 30rem; padding: 1.1rem; border: 1px solid var(--rule); border-top: 3px solid var(--harbor); border-radius: 5px; background: var(--wash); font-family: var(--sans); }
 .scan-box label { display: block; margin-bottom: .4rem; font: 600 .88rem var(--sans); }
