@@ -1494,7 +1494,7 @@ button[aria-busy="true"] { opacity: .7; cursor: progress; }
 
 /* ── Weather page redesign (/weather, Dec. 30, 2026): sporty cards ── */
 .wxr { --wx-navy: #0B1B2B; --wx-blue: #1557E0; --wx-red: #C8372C; --wx-green: #0B7A5E; --wx-violet: #5038D6; --wx-bg: #EEF2F7; --wx-cond: 'Barlow Condensed', 'Arial Narrow', var(--sans);
-  display: flex; flex-direction: column; gap: 1.25rem; margin: 0 -1rem 2rem; padding: 1rem; background: var(--wx-bg); font-family: var(--sans); }
+  display: flex; flex-direction: column; gap: 1.25rem; margin: 0 -1rem 2rem; padding: 1rem; background: var(--wx-bg); font-family: var(--sans); overflow-x: clip; }
 @media (min-width: 720px) { .wxr { margin: 0 0 2rem; padding: 1.5rem; border-radius: 18px; gap: 1.5rem; } }
 .wxr-top h1 { margin: 0; font: 800 clamp(2.2rem, 6vw, 3.2rem)/1 var(--wx-cond); letter-spacing: .02em; text-transform: uppercase; color: var(--wx-navy); }
 .wxr-top p { margin: .4rem 0 0; font-size: .92rem; color: var(--ink-soft); max-width: 46rem; }
@@ -1535,7 +1535,7 @@ button[aria-busy="true"] { opacity: .7; cursor: progress; }
 .wxr-hours, .wxr-week { list-style: none; margin: 0; padding: 0 0 .3rem; display: grid; grid-auto-flow: column; gap: .5rem; overflow-x: auto; scrollbar-width: thin; }
 .wxr-hours { grid-auto-columns: 4.6rem; }
 .wxr-week { grid-auto-columns: minmax(7.2rem, 1fr); }
-.wxr-hours li, .wxr-week li { display: flex; flex-direction: column; align-items: center; gap: .2rem; padding: .7rem .3rem; border-radius: 14px; background: var(--wx-bg); text-align: center; }
+.wxr-hours li, .wxr-week li { position: relative; display: flex; flex-direction: column; align-items: center; gap: .2rem; padding: .7rem .3rem; border-radius: 14px; background: var(--wx-bg); text-align: center; }
 .wxr-hours .wxr-hnow { background: #DCE8FF; }
 .wxr-hours .wi, .wxr-week .wi { width: 2.1rem; height: 2.1rem; }
 .wxr-hname, .wxr-dname { font-size: .82rem; font-weight: 700; color: #334155; }
