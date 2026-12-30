@@ -1558,6 +1558,9 @@ button[aria-busy="true"] { opacity: .7; cursor: progress; }
 .sd-todds { font: 800 2.6rem/1 var(--wx-cond); }
 .sd-tlabel { font-size: .76rem; color: #E2E8F0; }
 .wxr-dark .sd-all { margin: .4rem 0 .6rem; }
+.wxr-dark .sd-all > summary { display: inline-block; padding: .55rem 1.1rem; border-radius: 999px; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .35); color: #fff; font-weight: 700; font-size: .92rem; cursor: pointer; list-style: none; }
+.wxr-dark .sd-all > summary::-webkit-details-marker { display: none; }
+.wxr-dark .sd-all[open] > summary { background: rgba(255, 255, 255, .2); }
 .wxr-dark .sd-wrap { background: #fff; color: var(--ink); border-radius: 12px; padding: .3rem .6rem; margin-top: .6rem; }
 .wxr-dark .sd-table a { color: var(--link); }
 

@@ -165,7 +165,14 @@ function oddsCell(m, tz) {
   return `<td class="sd-cell ${oddsClass(m.odds)}"><strong>${esc(m.odds)}%</strong> <span class="sd-label">${esc(oddsLabel(m.odds))}</span><span class="sd-note">${esc(notes.join(', '))}</span></td>`;
 }
 
-/** Snow day odds for MetroWest districts: a table of the next one or two school mornings. */
+// Districts shown before the "Show more" button when no odds are in yet; the rest wait behind it.
+const SD_PREVIEW = 6;
+const sdTable = (rows, days, tz) => `<div class="sd-wrap" tabindex="0"><table class="sd-table">
+      <thead><tr><th scope="col">District</th>${days.map((d) => `<th scope="col">${esc(dayLabel(d))}</th>`).join('')}</tr></thead>
+      <tbody>${rows.map((r) => `<tr><th scope="row">${esc(r.name)}</th>${r.mornings.map((m) => oddsCell(m, tz)).join('')}</tr>`).join('')}</tbody>
+    </table></div>`;
+
+/** Snow day odds for MetroWest districts: top 6 as tiles (or a 6-row table before odds are in), the rest behind a button. */
 export function snowDaySection(sd, tz) {
   if (!sd) return '';
   const help = `<details class="sd-how"><summary>How we work out the odds</summary>
@@ -188,11 +195,9 @@ export function snowDaySection(sd, tz) {
   return `<section class="wx-sec sd" id="snow-day" aria-labelledby="sd-h">${head}
     <p class="wx-help">Chance of a school closing or delay on ${esc(dayLabel(sd.days[0], { weekday: 'long', month: 'short', day: 'numeric' }))}, from the National Weather Service snow, ice and cold forecast. <strong>Not an official notice:</strong> districts announce closings themselves.${sd.newest ? ` Updated ${esc(formatClock(sd.newest, tz))}.` : ''}</p>
     ${tiles}
-    <details class="sd-all"${tiles ? '' : ' open'}><summary>All ${esc(sd.rows.length)} districts${sd.days.length > 1 ? ` and ${esc(dayLabel(sd.days[1], { weekday: 'long' }))}` : ''}</summary>
-    <div class="sd-wrap" tabindex="0"><table class="sd-table">
-      <thead><tr><th scope="col">District</th>${sd.days.map((d) => `<th scope="col">${esc(dayLabel(d))}</th>`).join('')}</tr></thead>
-      <tbody>${sd.rows.map((r) => `<tr><th scope="row">${esc(r.name)}</th>${r.mornings.map((m) => oddsCell(m, tz)).join('')}</tr>`).join('')}</tbody>
-    </table></div></details>
+    ${tiles ? '' : sdTable(sd.rows.slice(0, SD_PREVIEW), sd.days, tz)}
+    ${tiles || sd.rows.length > SD_PREVIEW ? `<details class="sd-all"><summary>${tiles ? `Show all ${esc(sd.rows.length)} districts${sd.days.length > 1 ? ` and ${esc(dayLabel(sd.days[1], { weekday: 'long' }))}` : ''}` : `Show ${esc(sd.rows.length - SD_PREVIEW)} more districts`}</summary>
+    ${sdTable(tiles ? sd.rows : sd.rows.slice(SD_PREVIEW), sd.days, tz)}</details>` : ''}
     ${help}
   </section>`;
 }
