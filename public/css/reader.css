@@ -1571,8 +1571,8 @@ button[aria-busy="true"] { opacity: .7; cursor: progress; }
 .wxr-gd.gd-good { border-top-color: var(--wx-blue); }
 .wxr-gd.gd-fair { border-top-color: #B4471B; }
 .wxr-gd.gd-poor { border-top-color: var(--wx-red); }
-.wxr-gd-photo { position: relative; aspect-ratio: 16 / 9; background: #DCE4EC; }
-.wxr-gd-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.wxr-gd-photo { position: relative; aspect-ratio: 16 / 9; background: #DCE4EC; overflow: hidden; }
+.wxr-gd-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .wxr-gd-score { position: absolute; top: .6rem; right: .6rem; margin: 0; padding: .3rem .7rem; border-radius: 999px; font: 600 1rem/1.1 var(--wx-cond); color: #fff; background: #475569; }
 .wxr-gd-score strong { font-size: 1.6rem; font-weight: 800; }
 .wxr-gd-score span { font-family: var(--sans); font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; margin-left: .2rem; }
