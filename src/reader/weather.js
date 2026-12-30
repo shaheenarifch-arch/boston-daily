@@ -3,6 +3,7 @@
 import { subscribeBox } from '../newsletter.js';
 import { esc, html, formatDateTime, formatClock } from '../util.js';
 import { LINKS, bostonAlerts, getWeather, groupAlerts, nextPrecip } from '../weather.js';
+import { getSnowDay, inSeason, oddsLabel } from '../snow-day.js';
 import { layout, loadChrome } from './layout.js';
 import { SITE, storyCard, emptyState } from './components.js';
 import { isDaylight, weatherIcon } from './weather-icons.js';
@@ -146,20 +147,67 @@ export function radarSection(w, tz) {
   </section>`;
 }
 
+// ── Snow day odds (src/snow-day.js) ──
+
+const SCHOOL_CLOSINGS = 'https://www.cbsnews.com/boston/tag/school-closings/';
+const dayLabel = (day, opts = { weekday: 'short', month: 'short', day: 'numeric' }) => new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', ...opts }).format(new Date(`${day}T12:00:00Z`));
+const oddsClass = (o) => (o >= 50 ? 'sd-high' : o >= 30 ? 'sd-mid' : 'sd-low');
+const inches = (n) => (n >= 0.5 ? `${n >= 10 ? Math.round(n) : n} in. of snow` : n > 0 ? 'A coating of snow' : 'No snow');
+
+function oddsCell(m, tz) {
+  if (!m) return '<td class="sd-cell sd-none">–<span class="sr"> not available yet</span></td>';
+  if (!m.complete) return '<td class="sd-cell sd-none">Too early<span class="sd-note">The snow forecast does not reach this morning yet</span></td>';
+  const notes = [inches(m.snow)];
+  if (m.snow >= 0.5 && m.snowFrom && m.snowTo) notes.push(`${formatClock(m.snowFrom, tz)} to ${formatClock(m.snowTo, tz)}`);
+  if (m.ice >= 0.02) notes.push(`ice ${m.ice} in.`);
+  if (m.windChillF !== null && m.windChillF <= -15) notes.push(`wind chill ${m.windChillF}°`);
+  return `<td class="sd-cell ${oddsClass(m.odds)}"><strong>${esc(m.odds)}%</strong> <span class="sd-label">${esc(oddsLabel(m.odds))}</span><span class="sd-note">${esc(notes.join(', '))}</span></td>`;
+}
+
+/** Snow day odds for MetroWest districts: a table of the next one or two school mornings. */
+export function snowDaySection(sd, tz) {
+  if (!sd) return '';
+  const help = `<details class="sd-how"><summary>How we work out the odds</summary>
+    <p>For each district we read the National Weather Service hourly forecast for its town center and look at the snow expected from 3 PM the day before to 9 AM, snow still falling during the 4 to 9 AM drive, freezing rain and ice, and wind chills of 15 below or colder. Snow that stops by 8 PM counts for less, since plows have the night to clear roads.</p>
+    <p>The odds cover a closing or a delayed opening. They are an estimate from the weather alone, refreshed about every 30 minutes, and they do not know about a district's buses, hills or past decisions yet. Mornings during the usual Massachusetts school vacations are skipped; check your district's own calendar.</p>
+    <p><a href="${esc(LINKS.forecast)}" target="_blank" rel="noopener">NWS forecast</a> · <a href="${esc(SCHOOL_CLOSINGS)}" target="_blank" rel="noopener">Official closings and delays as districts announce them</a> · <a href="${esc(LINKS.roads)}" target="_blank" rel="noopener">Mass511 road conditions</a></p>
+  </details>`;
+  const head = `<h2 class="row-title" id="sd-h">Snow day odds: MetroWest schools</h2>`;
+  if (!sd.days.length) {
+    return `<section class="wx-sec sd" id="snow-day" aria-labelledby="sd-h">${head}
+      <p class="wx-none">No school mornings in the next five days. Odds for the next school day, ${esc(dayLabel(sd.nextSchoolDay, { weekday: 'long', month: 'long', day: 'numeric' }))}, show here from five days before.</p>${help}</section>`;
+  }
+  if (!sd.ready) {
+    return `<section class="wx-sec sd" id="snow-day" aria-labelledby="sd-h">${head}
+      <p class="wx-none">Snow day odds are being worked out from the latest forecast. Check back in about 30 minutes.</p>${help}</section>`;
+  }
+  return `<section class="wx-sec sd" id="snow-day" aria-labelledby="sd-h">${head}
+    <p class="wx-help">Chance of a school closing or delay, from the National Weather Service snow, ice and cold forecast. <strong>Not an official notice:</strong> districts announce closings themselves.${sd.newest ? ` Updated ${esc(formatClock(sd.newest, tz))}.` : ''}</p>
+    <div class="sd-wrap" tabindex="0"><table class="sd-table">
+      <thead><tr><th scope="col">District</th>${sd.days.map((d) => `<th scope="col">${esc(dayLabel(d))}</th>`).join('')}</tr></thead>
+      <tbody>${sd.rows.map((r) => `<tr><th scope="row">${esc(r.name)}</th>${r.mornings.map((m) => oddsCell(m, tz)).join('')}</tr>`).join('')}</tbody>
+    </table></div>
+    ${help}
+  </section>`;
+}
+
 /** /weather: alerts, weather systems, 7-day forecast, radar and weather news. */
 export async function weatherPage(env, ctx = null) {
   const db = env.DB;
   const site = SITE(env);
   const tz = site.tz;
   const chrome = await loadChrome(env);
-  const [w, { results: news }] = await Promise.all([
+  const [w, { results: news }, snowDay] = await Promise.all([
     getWeather(env, ctx),
     db.prepare(`SELECT s.id, s.slug, s.lane, s.type, s.section_slug, s.headline, s.dek, substr(s.body, 1, 600) AS body, s.hero_image_url, s.hero_image_rights,
         s.disclosure_label, s.published_at, s.last_updated_at, s.corrected_at, sec.name AS section_name
       FROM stories s JOIN sections sec ON sec.slug = s.section_slug
       WHERE s.lane = 'newsroom' AND s.status IN ${PUBLIC} AND s.section_slug = 'weather'
       ORDER BY COALESCE(s.corrected_at, s.last_updated_at, s.published_at) DESC LIMIT 12`).all(),
+    // Snow day odds show from November through April.
+    inSeason() ? getSnowDay(env).catch((err) => { console.error('snow day', err); return null; }) : null,
   ]);
+  const sdTop = Math.max(0, ...(snowDay?.rows || []).flatMap((r) => r.mornings.map((m) => (m?.complete ? m.odds : 0))));
   const seenImages = new Set();
   const alerts = w?.alerts || [];
   const periods = w?.forecast?.periods || [];
@@ -170,6 +218,7 @@ export async function weatherPage(env, ctx = null) {
   <div class="page-head"><h1>Boston Weather</h1>
     <p class="page-sub">Alerts, the week's forecast and weather news for Boston and Massachusetts, from the National Weather Service office in Norton, Mass.${w?.fetchedAt ? ` Updated ${esc(formatDateTime(w.fetchedAt, tz))}; refreshed about every 15 minutes.` : ''}</p></div>
   ${alertStrip(w, tz, { link: false })}
+  ${sdTop >= 30 ? `<p class="sd-jump"><a href="#snow-day">Snow day odds for MetroWest schools: up to ${esc(sdTop)}% →</a></p>` : ''}
   ${radarSection(w, tz)}
   <div class="wx-page">
     <div class="wx-main">
@@ -180,6 +229,8 @@ export async function weatherPage(env, ctx = null) {
           : alerts.length ? groupAlerts(alerts).map((g) => alertCard(g, tz)).join('')
           : `<p class="wx-none">No weather alerts are in effect for Massachusetts right now.</p>`}
       </section>
+
+      ${snowDaySection(snowDay, tz)}
 
       ${d ? `<section class="wx-sec" aria-labelledby="wx-sys-h">
         <h2 class="row-title" id="wx-sys-h">Weather systems: what forecasters are watching</h2>
@@ -226,7 +277,7 @@ export async function weatherPage(env, ctx = null) {
 
   return html(layout(env, chrome, {
     title: 'Boston Weather: Alerts, Forecast and Weather News',
-    description: 'Boston weather today: National Weather Service alerts for Massachusetts, the 7-day Boston forecast, radar and weather news from Boston Daily.',
+    description: 'Boston weather today: National Weather Service alerts for Massachusetts, the 7-day Boston forecast, radar, snow day odds for MetroWest schools and weather news from Boston Daily.',
     canonical: '/weather',
     active: 'weather',
     body,

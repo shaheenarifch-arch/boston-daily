@@ -9,6 +9,7 @@ import { buildEdition } from './editions.js';
 import { checkProductLinks, checkBusinessHealth, checkStoryImages, requeueStoryImageChecks } from './maintenance.js';
 import { ensureDatabase } from './bootstrap.js';
 import { refreshWeather } from './weather.js';
+import { refreshSnowDay } from './snow-day.js';
 import { weatherPage } from './reader/weather.js';
 import { verificationFile } from './gsc.js';
 import { recordVisit, isReaderClick, loginLocked, recordLoginFailure } from './analytics.js';
@@ -230,6 +231,8 @@ const worker = {
       ctx.waitUntil(publishDueScheduled(env.DB).then(() => guestLiveSweep(env)).then(() => checkStoryImages(env.DB, 12)));
       // Boston weather (National Weather Service): refreshed when the cached copy is 15+ minutes old.
       ctx.waitUntil(refreshWeather(env.DB).catch((err) => console.error('weather refresh', err)));
+      // Snow day odds (MetroWest schools): a few districts per run, each about every 30 minutes, November to April.
+      ctx.waitUntil(refreshSnowDay(env.DB).catch((err) => console.error('snow day refresh', err)));
       return;
     }
     // Daily: build and publish today's edition, then routine link and health checks.
