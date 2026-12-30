@@ -198,6 +198,7 @@ import d20261229question1 from './2026-12-29-question-1-records.sql';
 import d20261229aimenace from './2026-12-29-ai-menace-column.sql';
 import d20261229aimenacephoto from './2026-12-29-ai-menace-photo.sql';
 import d20261229aihacking from './2026-12-29-ai-hacking-column.sql';
+import d20261230aihackingexpand from './2026-12-30-ai-hacking-expand.sql';
 import d20261229 from './2026-12-29.sql';
 import d20261229local from './2026-12-29-local.sql';
 import d20261230editorpicks from './2026-12-30-editor-picks.sql';
@@ -399,6 +400,7 @@ export const CONTENT_PACKAGES = [
   ['2026-12-29-ai-menace-column', d20261229aimenace],
   ['2026-12-29-ai-menace-photo', d20261229aimenacephoto],
   ['2026-12-29-ai-hacking-column', d20261229aihacking],
+  ['2026-12-30-ai-hacking-expand', d20261230aihackingexpand],
   ['2026-12-29', d20261229],
   ['2026-12-29-local', d20261229local],
   ['2026-12-30-editor-picks', d20261230editorpicks],
