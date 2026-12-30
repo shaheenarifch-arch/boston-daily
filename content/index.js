@@ -195,6 +195,7 @@ import d20261228local from './2026-12-28-local.sql';
 import d20261228superseded from './2026-12-28-superseded.sql';
 import d20261228megaspeed from './2026-12-28-megaspeed-charges.sql';
 import d20261229question1 from './2026-12-29-question-1-records.sql';
+import d20261230question1votes from './2026-12-30-question-1-votes-update.sql';
 import d20261229aimenace from './2026-12-29-ai-menace-column.sql';
 import d20261229aimenacephoto from './2026-12-29-ai-menace-photo.sql';
 import d20261229aihacking from './2026-12-29-ai-hacking-column.sql';
@@ -402,4 +403,5 @@ export const CONTENT_PACKAGES = [
   ['2026-12-29', d20261229],
   ['2026-12-29-local', d20261229local],
   ['2026-12-30-editor-picks', d20261230editorpicks],
+  ['2026-12-30-question-1-votes-update', d20261230question1votes],
 ];
