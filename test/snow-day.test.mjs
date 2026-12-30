@@ -168,3 +168,13 @@ test('section messages: winter break, waiting for data, and no section without d
   assert.match(snowDaySection(waiting, TZ), /being worked out/);
   assert.equal(snowDaySection(null, TZ), '');
 });
+
+test('before any odds are in, 6 districts show and the rest wait behind a button', () => {
+  const rows = DISTRICTS.map((d) => ({ slug: d.slug, name: d.name, mornings: [null] }));
+  const html = snowDaySection({ days: ['2027-01-04'], nextSchoolDay: '2027-01-04', ready: true, newest: null, rows }, TZ);
+  const [before, after] = html.split('<details class="sd-all">');
+  assert.equal((before.match(/<th scope="row">/g) || []).length, 6);
+  assert.match(after, /<summary>Show 14 more districts<\/summary>/);
+  assert.equal((after.match(/<th scope="row">/g) || []).length, 14);
+  assert.ok(!/<details class="sd-all" open/.test(html));
+});
