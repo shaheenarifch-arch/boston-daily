@@ -207,6 +207,7 @@ import d20261230recordscleanup from './2026-12-30-records-cleanup.sql';
 import d20261230 from './2026-12-30.sql';
 import d20261230local from './2026-12-30-local.sql';
 import d20261230apostrophes from './2026-12-30-apostrophe-fix.sql';
+import d20261231trends from './2026-12-31-trends.sql';
 
 export const CONTENT_PACKAGES = [
   ['2026-10-17', d20261017],
@@ -414,4 +415,5 @@ export const CONTENT_PACKAGES = [
   ['2026-12-30', d20261230],
   ['2026-12-30-local', d20261230local],
   ['2026-12-30-apostrophe-fix', d20261230apostrophes],
+  ['2026-12-31-trends', d20261231trends],
 ];
