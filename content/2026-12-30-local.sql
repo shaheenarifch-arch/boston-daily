@@ -1,0 +1,40 @@
+-- Local sub-section drafts for 2026-12-30 (Wednesday): Boston Events (daily). The Wednesday MA Laws slot is skipped:
+--   bd-20261230-jan-1-laws (content/2026-12-30-editor-picks.sql) already explains the Jan. 1 changes, and no other new law was found.
+-- Loaded once into EDITORIAL_REVIEW; nothing here publishes on its own.
+-- bd-20261230-boston-events-dec-30-jan-5 replaces bd-20261229-boston-events-dec-29-jan-4.
+-- NO PHOTO: Commons and loc.gov could not be opened from this run; set a licence-checked photo in /admin before publishing.
+-- This package adds no product images or ads.
+
+INSERT OR IGNORE INTO stories (id, slug, lane, type, section_slug, status, sensitive, headline, dek, body, byline, hero_image_url, hero_image_credit, hero_image_rights, source_system, source_ref, priority, is_lead_candidate, created_by, created_at, updated_at) VALUES ('bd-20261230-boston-events-dec-30-jan-5', 'whats-on-in-boston-december-30-2026-to-january-5-2027-l-street-plunge-first-day-skate-disney-on-ice-patriots-broncos', 'newsroom', 'feature', 'boston-events', 'EDITORIAL_REVIEW', 0, 'Whats on in Boston, Wednesday, Dec. 30 to Tuesday, Jan. 5: The L Street Plunge, a First Day Skate, Disney On Ice and Patriots-Broncos', 'New in this list: the L Street Brownies New Years Day swim, a free Sunday skate at 401 Park, a Castle Island bird walk, a Roxbury winter market and the last weekend of "Oh, Mary!"', 'Times and prices change, so confirm with each organizer before you go. Temperatures are expected to fall into the 20s by midnight on New Year''''s Eve; see [bostondaily.us/weather](https://bostondaily.us/weather).
+
+New in this list: the L Street Brownies'''' New Year''''s Day plunge, a First Day Skate, a Castle Island bird walk, the Winter Souk in Roxbury, free Sunday skating at 401 Park, Disney On Ice and the Patriots'''' last regular-season home game. For First Night Boston, see our First Night guide in [Boston Events](https://bostondaily.us/section/boston-events).
+
+## Free and low-cost
+
+- **L Street Brownies New Year''''s Day plunge,** L Street Tavern, L and 8th streets, South Boston. Friday, Jan. 1: doors 8 a.m., march to M Street Beach around 9 a.m. Free to watch; the commemorative shirt is $25, according to Caught in Southie.
+- **First Day Skate,** DCR''''s Murphy Rink, South Boston. Friday, Jan. 1, 10 a.m. to 3:50 p.m., according to Caught in Southie, which did not list a price.
+- **Guided bird walk with Nature Man Mike,** Castle Island, South Boston. Saturday, Jan. 2, 8:30 a.m. and 2 p.m. Registration required, according to Caught in Southie.
+- **IceFlow,** The Rink at 401 Park, 401 Park Drive, Fenway. Sunday, Jan. 3, 10 a.m. Free; skate rental extra, according to Boston Magazine.
+- **Snowport curling lanes,** 111 Harbor Way, Seaport. Free to visit, with lanes by reservation, through Feb. 28, according to Boston Magazine.
+
+## Neighborhood
+
+- **Winter Souk,** 58 Circuit St., Roxbury. Saturday, Jan. 2, 5 to 9:30 p.m., according to Boston Newsroom.
+
+## Ticketed
+
+- **Chris Tabb,** Laugh Boston, 425 Summer St. Friday, Jan. 1, 7 p.m. $39.90.
+- **Disney On Ice: Find Your Hero,** Agganis Arena, 925 Commonwealth Ave. Friday, Jan. 1, and Saturday, Jan. 2, at noon and 4 p.m.; Sunday, Jan. 3, at noon. $28 to $417.38.
+- **"Oh, Mary!",** Emerson Colonial Theatre, 106 Boylston St. Saturday, Jan. 2, and Sunday, Jan. 3, the final weekend of the run. From $57.33, according to Boston Newsroom.
+- **Patriots vs. Denver Broncos,** Gillette Stadium, Foxborough. Sunday, Jan. 3, 8:20 p.m.
+- **Trey Daniels,** City Winery, 80 Beverly St. Monday, Jan. 4, 7:30 p.m. $36 to $54.
+- **Bruins vs. Buffalo Sabres,** TD Garden. Tuesday, Jan. 5, 7:30 p.m., according to Boston Newsroom.
+
+## Still running
+
+PBR Unleash the Beast at TD Garden (Saturday, Jan. 2, and Sunday, Jan. 3) and the Wages of Fear screening at Coolidge Corner (Monday, Jan. 4) are in our earlier list.', 'Boston Daily Staff', NULL, NULL, NULL, 'newsroom', 'content/2026-12-30-local.sql', 7, 0, 'newsroom-assistant', '2026-12-31T03:30:00.000Z', '2026-12-31T03:30:00.000Z');
+INSERT OR IGNORE INTO story_sources (id, story_id, title, url, publisher, channel, rights_type, verified, public, retrieved_at, notes, added_by, created_at) VALUES ('bd-20261230-boston-events-dec-30-jan-5-src1', 'bd-20261230-boston-events-dec-30-jan-5', 'Things To Do in Boston This Weekend: January 1-January 3', 'https://bostonnewsroom.com/2026/12/30/things-to-do-in-boston-this-weekend-january-1-january-3/', 'Boston Newsroom', 'web', 'ATTRIBUTED_REPORT', 1, 1, '2026-12-31T03:30:00.000Z', 'Opened and read on 2026-12-30 (ET). Jennifer Eggleston, 7:55 a.m. ET Dec. 30. Chris Tabb, Oh, Mary!, Winter Souk, Trey Daniels, Bruins-Sabres Jan. 5.', 'newsroom-assistant', '2026-12-31T03:30:00.000Z');
+INSERT OR IGNORE INTO story_sources (id, story_id, title, url, publisher, channel, rights_type, verified, public, retrieved_at, notes, added_by, created_at) VALUES ('bd-20261230-boston-events-dec-30-jan-5-src2', 'bd-20261230-boston-events-dec-30-jan-5', 'Weekend Picks: New Years Edition', 'https://caughtinsouthie.com/see-do/weekend-picks-new-years-edition-3', 'Caught in Southie', 'web', 'ATTRIBUTED_REPORT', 1, 1, '2026-12-31T03:30:00.000Z', 'Opened and read on 2026-12-30 (ET). Grace Burke, 7:25 p.m. ET Dec. 30. L Street Brownies, First Day Skate at Murphy Rink, Castle Island bird walk, Patriots-Broncos time.', 'newsroom-assistant', '2026-12-31T03:30:00.000Z');
+INSERT OR IGNORE INTO story_sources (id, story_id, title, url, publisher, channel, rights_type, verified, public, retrieved_at, notes, added_by, created_at) VALUES ('bd-20261230-boston-events-dec-30-jan-5-src3', 'bd-20261230-boston-events-dec-30-jan-5', 'Best Things to Do in Boston This New Years Weekend', 'https://onestowatch.com/live/boston-new-years-weekend-events/', 'Ones To Watch', 'web', 'ATTRIBUTED_REPORT', 1, 1, '2026-12-31T03:30:00.000Z', 'Opened and read on 2026-12-30 (ET). Last updated Dec. 28. Disney On Ice times and prices, Patriots-Broncos at Gillette Stadium.', 'newsroom-assistant', '2026-12-31T03:30:00.000Z');
+INSERT OR IGNORE INTO story_sources (id, story_id, title, url, publisher, channel, rights_type, verified, public, retrieved_at, notes, added_by, created_at) VALUES ('bd-20261230-boston-events-dec-30-jan-5-src4', 'bd-20261230-boston-events-dec-30-jan-5', 'Things to Do This Week in Boston', 'https://www.bostonmagazine.com/things-to-do/weekend/', 'Boston Magazine', 'web', 'ATTRIBUTED_REPORT', 1, 1, '2026-12-31T03:30:00.000Z', 'Opened and read on 2026-12-30 (ET). Dec. 28 update. IceFlow at 401 Park, Snowport curling, Chris Tabb, Trey Daniels and Disney On Ice prices. Part of the page was read only as a summary; items taken only from that part were left out.', 'newsroom-assistant', '2026-12-31T03:30:00.000Z');
+INSERT OR IGNORE INTO story_events (id, story_id, from_status, to_status, actor, note, created_at) VALUES ('bd-20261230-boston-events-dec-30-jan-5-ev1', 'bd-20261230-boston-events-dec-30-jan-5', NULL, 'EDITORIAL_REVIEW', 'newsroom-assistant', 'Daily Boston Events list for Wednesday, Dec. 30 to Tuesday, Jan. 5. Replaces bd-20261229-boston-events-dec-29-jan-4: reject that draft in /admin if not live. Leads with what is new; repeats from the Dec. 29 list are only noted under Still running. Left out: Frog Pond (sources disagree on Jan. 1 hours), No Static at City Winery (start times disagree), Bruins-Blackhawks on Jan. 1 (no source gave the venue), and First Night (covered by bd-20261230-first-night-guide). meetboston.com, thebostoncalendar.com and boston.gov/events could not be opened. NO PHOTO: Wikimedia Commons and loc.gov could not be opened from this run (fetch permission went unanswered), so no licence could be checked and no hero image is set. Set a never-used, licence-checked real photo in /admin before publishing. LIVE-SITE CHECK: bostondaily.us could not be opened from this run (all six section pages refused: fetch permission went unanswered), so the repeat check used every file in content/.', '2026-12-31T03:30:00.000Z');
