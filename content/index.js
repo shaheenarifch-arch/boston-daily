@@ -206,6 +206,7 @@ import d20261230editorpicks from './2026-12-30-editor-picks.sql';
 import d20261230recordscleanup from './2026-12-30-records-cleanup.sql';
 import d20261230 from './2026-12-30.sql';
 import d20261230local from './2026-12-30-local.sql';
+import d20261230apostrophes from './2026-12-30-apostrophe-fix.sql';
 
 export const CONTENT_PACKAGES = [
   ['2026-10-17', d20261017],
@@ -412,4 +413,5 @@ export const CONTENT_PACKAGES = [
   ['2026-12-30-records-cleanup', d20261230recordscleanup],
   ['2026-12-30', d20261230],
   ['2026-12-30-local', d20261230local],
+  ['2026-12-30-apostrophe-fix', d20261230apostrophes],
 ];
