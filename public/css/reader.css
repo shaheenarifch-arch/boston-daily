@@ -1611,3 +1611,14 @@ button[aria-busy="true"] { opacity: .7; cursor: progress; }
 .scan-box p { margin: .7rem 0 0; font: 400 .92rem/1.45 var(--sans); }
 .scan-box .scan-result:empty { display: none; }
 .scan-box .scan-help { color: var(--ink-soft); font-size: .85rem; }
+
+/* Happy New Year flag (Dec. 31, 2026 to Jan. 3, 2027): navy strip with red, white and blue pennants. */
+.ny-flag { background: #0f2740; color: #fff; }
+.ny-bunting { height: 16px; background:
+  conic-gradient(from -26deg at 50% 100%, #c8102e 52deg, transparent 0) 0 0 / 48px 16px,
+  conic-gradient(from -26deg at 50% 100%, #fff 52deg, transparent 0) 16px 0 / 48px 16px,
+  conic-gradient(from -26deg at 50% 100%, #6fa8dc 52deg, transparent 0) 32px 0 / 48px 16px; }
+.ny-flag p { margin: 0 auto; padding-top: .5rem; padding-bottom: .6rem; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: .2rem .9rem; text-align: center; font: 400 .85rem/1.4 var(--sans); }
+.ny-flag strong { font: 650 1.35rem/1.2 var(--serif, Newsreader, Georgia, serif); }
+.ny-flag a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+@media print { .ny-flag { display: none; } }
