@@ -39,6 +39,17 @@ const TRAVELPAYOUTS_DRIVE = "<script nowprocket data-noptimize=\"1\" data-cfasyn
 // itself when no products are approved. Manage products: chambelli.getservices.ai/carousels
 const CHAMBELLI_CAROUSEL = '<div class="chambelli-store wrap" role="region" aria-label="Shop Chambelli picks"><script async src="https://chambelli.getservices.ai/widget.js" data-api="https://chambelli.getservices.ai" data-site="bostondaily" data-placement="article-footer" data-title="Shop Chambelli picks" data-card-width="180" data-card-width-mobile="150"></script></div>';
 
+/**
+ * "Happy New Year" flag across the top of the site, New Year's Eve through Sunday, Jan. 3, 2027 (Eastern).
+ * It takes itself down. Not shown on the I Am Jane Doe page.
+ */
+export function newYearFlag(today, active = '') {
+  if (today < '2026-12-31' || today > '2027-01-03' || active === 'i-am-jane-doe') return '';
+  const guide = today === '2026-12-31'
+    ? '<a href="/story/first-night-boston-2027-copley-square-50th-schedule-fireworks-parade-road-closures-parking-free-mbta">First Night guide: fireworks at 7 p.m. and midnight</a>' : '';
+  return `<div class="ny-flag" role="region" aria-label="New Year greeting"><div class="ny-bunting" aria-hidden="true"></div><p class="wrap"><strong>Happy New Year 2027</strong><span>from all of us at Boston Daily</span>${guide}</p></div>`;
+}
+
 export function layout(env, chrome, { title, description = '', canonical = '', body, jsonLd = null, ogType = 'website', image = '', active = '', noindex = false, drive = false }) {
   const site = SITE(env);
   const today = localDate(new Date(), site.tz);
@@ -82,12 +93,13 @@ ${(() => { const ogImage = image || `${site.url || ''}/og-default.png`; return `
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,650;1,6..72,400&amp;family=Public+Sans:wght@400;500;600&amp;display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,650;1,6..72,400&amp;family=Public+Sans:wght@400;500;600&amp;display=swap"></noscript>
-<link rel="stylesheet" href="/css/reader.css?v=35">
+<link rel="stylesheet" href="/css/reader.css?v=36">
 ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>` : ''}
 ${drive ? TRAVELPAYOUTS_DRIVE : ''}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+${newYearFlag(today, active)}
 <header class="masthead">
   <div class="masthead-top wrap">
     <form class="search" action="/search" method="get" role="search">

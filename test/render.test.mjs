@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { sidePanelProductAds, storyStamp } from '../src/reader/components.js';
-import { mastheadUpdated } from '../src/reader/layout.js';
+import { mastheadUpdated, newYearFlag } from '../src/reader/layout.js';
 import { relativeStamp } from '../src/util.js';
 import { adPartnerProductIds } from '../src/ads.js';
 
@@ -143,4 +143,13 @@ test('Printful rail ad: affiliate link sponsored, real photo, disclosure', async
   assert.match(html, /src="\/img\/printful-30-off-products\.webp"/);
   assert.match(html, /commission/);
   assert.doesNotMatch(html, /yellow|#ff0|#ffff00/i);
+});
+
+test('Happy New Year flag shows Dec. 31 to Jan. 3 only, and never on the Jane Doe page', () => {
+  assert.equal(newYearFlag('2026-12-30'), '');
+  assert.match(newYearFlag('2026-12-31'), /Happy New Year 2027.*First Night guide/);
+  assert.match(newYearFlag('2027-01-03'), /Happy New Year 2027/);
+  assert.ok(!newYearFlag('2027-01-01').includes('First Night'));
+  assert.equal(newYearFlag('2027-01-04'), '');
+  assert.equal(newYearFlag('2027-01-01', 'i-am-jane-doe'), '');
 });
