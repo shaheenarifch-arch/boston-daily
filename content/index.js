@@ -208,6 +208,8 @@ import d20261230 from './2026-12-30.sql';
 import d20261230local from './2026-12-30-local.sql';
 import d20261230apostrophes from './2026-12-30-apostrophe-fix.sql';
 import d20261231trends from './2026-12-31-trends.sql';
+import d20261231missingphotos from './2026-12-31-missing-photos.sql';
+import d20261231food from './2026-12-31-food.sql';
 
 export const CONTENT_PACKAGES = [
   ['2026-10-17', d20261017],
@@ -416,4 +418,6 @@ export const CONTENT_PACKAGES = [
   ['2026-12-30-local', d20261230local],
   ['2026-12-30-apostrophe-fix', d20261230apostrophes],
   ['2026-12-31-trends', d20261231trends],
+  ['2026-12-31-missing-photos', d20261231missingphotos],
+  ['2026-12-31-food', d20261231food],
 ];
