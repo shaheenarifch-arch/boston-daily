@@ -212,6 +212,8 @@ import d20261231missingphotos from './2026-12-31-missing-photos.sql';
 import d20261231food from './2026-12-31-food.sql';
 import d20261231pughupdate from './2026-12-31-pugh-update.sql';
 import d20261231outages from './2026-12-31-outages.sql';
+import d20261231 from './2026-12-31.sql';
+import d20261231local from './2026-12-31-local.sql';
 
 export const CONTENT_PACKAGES = [
   ['2026-10-17', d20261017],
@@ -424,4 +426,6 @@ export const CONTENT_PACKAGES = [
   ['2026-12-31-food', d20261231food],
   ['2026-12-31-pugh-update', d20261231pughupdate],
   ['2026-12-31-outages', d20261231outages],
+  ['2026-12-31', d20261231],
+  ['2026-12-31-local', d20261231local],
 ];
