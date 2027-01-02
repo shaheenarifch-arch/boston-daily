@@ -12,7 +12,7 @@ import { SECTION_PICKS, sectionPicks, sectionPicksProducts } from '../section-pi
 import { flowerCarousel, flowerDeliveryRailAd } from './flower-carousel.js';
 import { getServicesRailAd } from './getservices-rail-ad.js';
 import { amazonPicks } from './amazon-picks.js';
-import { weatherBox } from './weather.js';
+import { hasPic, leadWithPicture, takePictured, quickSubscribe, frontStrip, latestRow, townsBox, voicesRow, desksGrid } from './front.js';
 import { readWeather } from '../weather.js';
 import { movedTo } from '../redirects.js';
 import { loadFrontContext, currentForFront } from '../front-page.js';
@@ -216,51 +216,31 @@ export async function homePage(env, editionDate = null) {
     // Everything else published fills the section rows below the fold (until an edition curates them).
     for (const s of extra) items.push({ ...s, slot: 'section' });
   }
-  const lead = items.find((i) => i.slot === 'lead');
-  const top = items.filter((i) => i.slot === 'top');
+  const { lead, top } = leadWithPicture(items.find((i) => i.slot === 'lead'), items.filter((i) => i.slot === 'top'), isLocal);
   const hasNews = !!lead;
   const selection = items.filter((i) => i.slot === 'editors_selection');
   const rest = items.filter((i) => i.slot === 'section');
-
-  // Section rows: group edition + rest by top-level section.
-  const onFront = new Set([lead?.id, ...top.slice(0, 10).map((t) => t.id)]);
-  const bySection = new Map();
-  for (const s of [...top, ...rest].filter((x) => !onFront.has(x.id))) {
-    const sec = sectionTree(chrome, s.section_slug);
-    const key = sec?.parent?.slug || s.section_slug;
-    if (!bySection.has(key)) bySection.set(key, []);
-    bySection.get(key).push(s);
-  }
 
   const edition = data?.edition;
   const heading = editionDate
     ? `<div class="edition-head"><h1 class="edition-title">Edition ${esc(edition.edition_number)}</h1>
        <p class="edition-sub">${esc(formatDateLong(edition.edition_date, site.tz))}. <a href="/">Go to today’s front page</a></p></div>`
-    : `<h1 class="sr">Boston news today: local Boston and Massachusetts news from ${esc(site.name)}</h1>
-       <nav class="local-strip" aria-label="Boston and Massachusetts">
-         <span class="local-strip-label">Boston &amp; Massachusetts</span>
-         <div class="chips">${chrome.sections.filter((x) => x.parent_slug === 'local').map((x) => `<a href="${esc(sectionPath(x.slug))}">${esc(x.name)}</a>`).join('')}<a href="/section/local">All Local news</a></div>
-       </nav>`;
+    : `<h1 class="sr">Boston news today: local Boston and Massachusetts news from ${esc(site.name)}</h1>`;
 
   const newsSections = chrome.sections.filter((x) => x.in_nav && x.kind === 'news');
-  const nicheSections = chrome.sections.filter((x) => x.in_nav && x.kind === 'niche');
   const fullSections = await db.prepare('SELECT slug, description FROM sections WHERE active = 1').all();
   const descOf = Object.fromEntries(fullSections.results.map((x) => [x.slug, x.description]));
 
-  // The four cards under the lead are picture cards: swap a picture-less story into the Top stories list.
-  const hasPic = (s) => !!(s.hero_image_url && s.hero_image_rights);
-  for (let i = 6; i < Math.min(top.length, 10); i++) {
-    if (hasPic(top[i])) continue;
-    let j = 5;
-    while (j >= 0 && !hasPic(top[j])) j--;
-    if (j >= 0) [top[i], top[j]] = [top[j], top[i]];
-  }
-
-  // Column A: the lead (or the welcome note before the first story).
-  const colA = hasNews
-    ? `${tvModule()}<h2 class="sr">Lead story</h2>${storyCard(lead, { size: 'lead', tz: site.tz, seenImages, showImage: false })}
-       ${top.length > 6 ? `<div class="front-pair">${top.slice(6, 10).map((s) => storyCard(s, { size: 'm', tz: site.tz, seenImages })).join('')}</div>` : ''}`
-    : `<div class="welcome">
+  // Top of the page: the lead with its large photo, and three picture stories beside it.
+  const placed = new Set([lead?.id]);
+  const leadPic = hasPic(lead) ? `<figure class="front-lead-fig"><a href="/story/${esc(lead.slug)}" tabindex="-1" aria-hidden="true"><img src="${esc(lead.hero_image_url)}" alt="${esc(lead.headline)}" width="1280" height="720" fetchpriority="high" decoding="async"></a></figure>` : '';
+  if (leadPic) seenImages.add(lead.hero_image_url);
+  const side = takePictured(top, 3, placed, seenImages);
+  const sideCards = side.map((s) => `<article class="front-side-card">
+        <a href="/story/${esc(s.slug)}" tabindex="-1" aria-hidden="true"><img src="${esc(s.hero_image_url)}" alt="" width="640" height="272" decoding="async"></a>
+        <h3><a href="/story/${esc(s.slug)}">${esc(s.headline)}</a></h3></article>`).join('');
+  side.forEach((s) => seenImages.add(s.hero_image_url));
+  const welcome = hasNews ? '' : `<div class="welcome">
         <p class="welcome-kicker">Welcome to ${esc(site.name)}</p>
         <h2 class="welcome-title">News for Boston and the nation, with a fresh edition every morning.</h2>
         <p class="welcome-dek">We report from primary sources and official records, and an editor reviews every story before it runs. The first stories are on the way.</p>
@@ -272,17 +252,7 @@ export async function homePage(env, editionDate = null) {
         </dl>
       </div>`;
 
-  // Column B: top stories (or a section guide before the first story).
   const sectionIndex = `<ul class="section-index">${newsSections.map((x) => `<li><a href="${esc(sectionPath(x.slug))}"><strong>${esc(x.name)}</strong>${descOf[x.slug] ? `<span>${esc(descOf[x.slug])}</span>` : ''}</a></li>`).join('')}</ul>`;
-  const moreStories = latest.filter((s) => s.id !== lead?.id).slice(0, 6);
-  // Extra headlines under Top stories so that column runs as long as the lead column beside it.
-  const usedIds = new Set([lead?.id, ...top.map((t) => t.id), ...latest.map((s) => s.id)]);
-  const moreHeads = pool.filter((s) => !usedIds.has(s.id)).slice(0, 5);
-  const colB = top.length
-    ? `<h2 class="col-label">Top stories</h2>${top.slice(0, 6).map((s) => storyCard(s, { size: 's', tz: site.tz, seenImages, showDek: false })).join('')}${moreHeads.length ? `<h2 class="col-label col-label-more">More headlines</h2><ul class="more-heads">${moreHeads.map((s) => `<li><a href="/story/${esc(s.slug)}">${esc(s.headline)}</a></li>`).join('')}</ul>` : ''}`
-    : moreStories.length
-      ? `<h2 class="col-label">More stories</h2>${moreStories.map((s) => storyCard(s, { size: 's', tz: site.tz, seenImages, showDek: false })).join('')}`
-      : `<h2 class="col-label">Sections</h2>${sectionIndex}`;
 
   // Commercial budget: ~10% of the content blocks on the page (side panel and premium ads included).
   const contentBlocks = hasNews ? (1 + top.length + rest.length + selection.length + latest.length) : 8;
@@ -307,69 +277,59 @@ export async function homePage(env, editionDate = null) {
   const mainCommercial = picked.filter((m) => isMain(m) && m !== premiumHome).join('');
   const premiumPicked = picked.includes(premiumHome) ? premiumHome : '';
 
-  // Column C: the rail. No story repeats what the lead, Top stories or More headlines already show.
-  const shownIds = new Set([...onFront, ...moreHeads.map((s) => s.id)]);
-  const railLatest = pool.filter((s) => !shownIds.has(s.id)).slice(0, 8);
-  const railIds = new Set(railLatest.map((s) => s.id));
-  const railMostRead = mostRead.filter((s) => !shownIds.has(s.id) && !railIds.has(s.id));
-  const colC = `
-      ${railLatest.length ? `<section class="rail-block"><h2 class="col-label">Latest updates</h2>
-        <ol class="latest">${railLatest.map((s) => `<li><a href="/story/${esc(s.slug)}">${esc(s.headline)}</a> ${storyStamp(s, site.tz)}</li>`).join('')}</ol></section>` : ''}
-      ${railMostRead.length ? `<section class="rail-block"><h2 class="col-label">Most read</h2>
-        <ol class="most-read">${railMostRead.map((s) => `<li><a href="/story/${esc(s.slug)}">${esc(s.headline)}</a></li>`).join('')}</ol></section>` : ''}
-      ${subscribeBox({ compact: true })}
-      ${editionDate ? '' : flowerDeliveryRailAd('front-page')}
-      ${editionDate ? '' : getServicesRailAd('front-page')}`;
-  // Partner and ad modules sit in a packed band under the front grid, so the rail never runs far
-  // past the lead and Top stories columns and leaves blank space beside it.
+  // Everything else, each story once: picture cards for local news, then the newest headlines, then a column per desk.
+  const rows = [...top, ...selection, ...rest].filter((s, i, all) => all.findIndex((x) => x.id === s.id) === i);
+  const voices = takePictured([...rows, ...(editionDate ? [] : pool)].filter((s) => s.section_slug === 'opinion' || sectionTree(chrome, s.section_slug)?.parent?.slug === 'opinion'), 2, placed, seenImages);
+  voices.forEach((s) => seenImages.add(s.hero_image_url));
+  const localCards = takePictured(rows.filter(isLocal), 4, placed, seenImages);
+  // Today's page lists the newest stories; a past edition lists the rest of its own top stories.
+  const latestHeads = (editionDate ? top : pool).filter((s) => !placed.has(s.id)).slice(0, 8);
+  latestHeads.forEach((s) => placed.add(s.id));
+
+  const bySection = new Map();
+  for (const s of rows.filter((x) => !placed.has(x.id))) {
+    const key = sectionTree(chrome, s.section_slug)?.parent?.slug || s.section_slug;
+    if (key === 'opinion' && voices.length) continue; // the 1st Amendment row above covers it
+    if (!bySection.has(key)) bySection.set(key, []);
+    bySection.get(key).push(s);
+  }
+  const deskOrder = ['local', 'us-politics', 'us-sports', 'business', 'technology', 'science', 'us', 'world'];
+  const rank = (slug) => (deskOrder.includes(slug) ? deskOrder.indexOf(slug) : deskOrder.length);
+  const desks = [...bySection.entries()].sort(([a], [b]) => rank(a) - rank(b))
+    .map(([slug, list]) => ({ name: nameOf[slug] || slug, href: sectionPath(slug), stories: list.slice(0, 3) }));
+  const deskIds = new Set(desks.flatMap((d) => d.stories.map((s) => s.id)));
+  const readMost = mostRead.filter((s) => !placed.has(s.id) && !deskIds.has(s.id)).slice(0, 3);
+  if (!editionDate && readMost.length) desks.push({ name: 'Most read', stories: readMost });
   const extras = railCommercial.trim();
 
-  // Sections with 3+ stories get a full row; thinner sections share one multi-column block so no row is half empty.
-  // Local stories (from any Local sub-section) form the first row.
-  const localRow = [];
-  for (const [slug, list] of [...bySection.entries()]) if (isLocalSlug(chrome, slug)) { localRow.push(...list); bySection.delete(slug); }
-  const entries = [...(localRow.length ? [['local', localRow]] : []), ...bySection.entries()];
-  const nameOfSection = (slug) => chrome.sections.find((x) => x.slug === slug)?.name || slug;
-  const fullRows = entries.filter(([, list]) => list.length >= 3).map(([slug, list]) => `<section class="section-row">
-      <h2 class="row-title"><a href="${esc(sectionPath(slug))}">${esc(nameOfSection(slug))}</a></h2>
-      <div class="row-cards">${list.slice(0, 4).map((s) => storyCard(s, { size: 'm', tz: site.tz, seenImages, showSection: false })).join('')}</div>
-    </section>`).join('');
-  const thin = entries.filter(([, list]) => list.length < 3);
-  const sectionRows = fullRows + (thin.length ? `<section class="section-row more-sections">
-      <h2 class="row-title">More from Boston Daily</h2>
-      <div class="more-grid">${thin.map(([slug, list]) => `<div class="more-col">
-        <h3 class="more-title"><a href="${esc(sectionPath(slug))}">${esc(nameOfSection(slug))}</a></h3>
-        ${list.map((s) => storyCard(s, { size: 's', tz: site.tz, seenImages, showSection: false, showDek: false })).join('')}
-      </div>`).join('')}</div>
-    </section>` : '');
-
-  // Boston weather fills the space under the lead and Top stories, beside the rail (today's front page only).
   // Read from the cache only (the five-minute job keeps it fresh), so the front page never waits on the NWS.
-  const weather = editionDate ? '' : weatherBox(await readWeather(db).catch(() => null), site.tz);
+  const weather = editionDate ? null : await readWeather(db).catch(() => null);
+  const guides = editionDate ? [] : await publishedGuides(db, today);
   const body = `
+  ${editionDate ? '' : frontStrip(weather, site.tz)}
   ${heading}
-  <section class="front-grid${weather ? ' has-weather' : ''}">
-    <div class="fg-a">${colA}</div>
-    <div class="fg-b">${colB}</div>
-    ${weather ? `<div class="fg-w">${weather}</div>` : ''}
-    <aside class="fg-c">${colC}</aside>
-  </section>
-  ${editionDate ? '' : guidesBox(await publishedGuides(db, localDate(new Date(), site.tz)))}
-  ${amazonPicks()}
-  ${paidAdvertising(`${extras ? `<section class="front-extras" aria-label="From our partners">${extras}</section>` : ''}${mainCommercial}${premiumPicked}`, { variant: 'wide' })}
-  ${sectionRows}
-  ${selection.length ? `<section class="section-row selection">
-    <h2 class="row-title">Editor’s selection</h2>
-    <div class="row-cards">${selection.map((s) => storyCard(s, { size: 'm', tz: site.tz, seenImages })).join('')}</div>
+  ${hasNews ? `<section class="front-top${side.length ? '' : ' front-top-solo'}" aria-labelledby="lead-h">
+    <h2 class="sr" id="lead-h">Top stories</h2>
+    <article class="front-lead">${leadPic}
+      <h3><a href="/story/${esc(lead.slug)}">${esc(lead.headline)}</a></h3>
+      ${lead.dek || lead.body ? `<p>${esc(lead.dek || excerpt(lead.body, 260))}</p>` : ''}
+      <div class="card-foot">${storyStamp(lead, site.tz)}</div>
+    </article>
+    ${side.length ? `<div class="front-side">${sideCards}</div>` : ''}
+  </section>` : `<section class="front-grid"><div class="fg-a">${welcome}</div><div class="fg-b"><h2 class="col-label">Sections</h2>${sectionIndex}</div></section>`}
+  ${latestRow(latestHeads, site.tz, editionDate ? 'Also in this edition' : 'Latest')}
+  ${editionDate ? '' : `<div class="front-sub-phone">${quickSubscribe('front-email')}</div>`}
+  ${hasNews && !editionDate ? `<div class="front-tv bleed">${tvModule()}</div>` : ''}
+  ${localCards.length > 1 ? `<section class="front-local" aria-labelledby="local-h">
+    <h2 class="front-h" id="local-h"><a href="/section/local">More from Boston and Massachusetts</a></h2>
+    <div class="front-local-cards">${localCards.map((s) => storyCard(s, { size: 'm', tz: site.tz, seenImages })).join('')}</div>
   </section>` : ''}
-  <section class="section-row">
-    <h2 class="row-title">Guides and shopping</h2>
-    <ul class="section-grid">${nicheSections.map((x) => `<li><a href="/section/${esc(x.slug)}">${esc(x.name)}</a></li>`).join('')}
-      <li><a href="/shop">Special Picks</a></li>
-<li><a href="/courses">Skill Center</a></li></ul>
-  </section>
-  ${hasNews ? '<p class="rail-archive"><a href="/editions">Browse past editions</a></p>' : ''}
-  ${editionDate ? '' : printfulCard()}`;
+  ${editionDate ? '' : `<div class="front-guides">${townsBox(chrome.sections, guides)}${guidesBox(guides.filter((g) => g.group !== 'towns'))}</div>`}
+  ${editionDate && !voices.length ? '' : voicesRow(voices, chrome.sections)}
+  ${desksGrid(desks)}
+  ${amazonPicks()}
+  ${paidAdvertising(`${editionDate ? '' : `<section class="front-network" aria-label="From our network">${flowerDeliveryRailAd('front-page')}${getServicesRailAd('front-page')}</section>`}${extras ? `<section class="front-extras" aria-label="From our partners">${extras}</section>` : ''}${mainCommercial}${premiumPicked}${editionDate ? '' : printfulCard()}`, { variant: 'wide' })}
+  ${hasNews ? '<p class="rail-archive"><a href="/editions">Browse past editions</a></p>' : ''}`;
 
   return html(layout(env, chrome, { drive: true,
     title: editionDate ? `Edition ${edition.edition_number}, ${formatDateLong(edition.edition_date, site.tz)}` : '',
