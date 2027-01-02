@@ -105,11 +105,13 @@ test('Boston Daily TV source note sits in the footer, not under the screen', asy
   assert.match(tvFooterNote(), /Live Boston TV plays clips from official news channels on YouTube \(NBC10 Boston,.*Bloomberg Television\)/);
 });
 
-test('Love and Care carousel: one T-shirt, holiday gifts first, real Amazon photos, affiliate tag, no yellow', async () => {
+test('Love and Care carousel: one T-shirt, holiday gifts last, real Amazon photos, affiliate tag, no yellow', async () => {
   const { loveCareCarousel, LOVE_CARE_PRODUCTS } = await import('../src/reader/love-care.js');
   const html = loveCareCarousel();
   assert.equal(LOVE_CARE_PRODUCTS.filter((p) => /t-shirt/i.test(p.name)).length, 1);
-  assert.ok(LOVE_CARE_PRODUCTS[0].holiday);
+  const firstHoliday = LOVE_CARE_PRODUCTS.findIndex((p) => p.holiday);
+  assert.ok(firstHoliday > 0);
+  assert.ok(LOVE_CARE_PRODUCTS.slice(firstHoliday).every((p) => p.holiday));
   assert.ok(LOVE_CARE_PRODUCTS.filter((p) => p.holiday).length >= 10);
   assert.equal(new Set(LOVE_CARE_PRODUCTS.map((p) => p.asin)).size, LOVE_CARE_PRODUCTS.length);
   for (const p of LOVE_CARE_PRODUCTS) {
