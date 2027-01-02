@@ -271,8 +271,11 @@ async function renderQueue() {
   const partner = stories.filter((s) => s.lane === 'partner_commerce');
   const table = (list, empty) => list.length ? storyTable(list) : `<p class="sub">${empty}</p>`;
   const newsroom = [...politics, ...news];
+  const bare = newsroom.filter(noPhoto).length;
   view.innerHTML = `<header class="view-head"><div><h1>Editorial queue</h1><p class="sub">Stories waiting for an editor. Nothing here publishes without approval.</p></div>
       ${newsroom.length ? `<button class="btn btn-primary" id="approve-all">Approve &amp; publish all ready (${newsroom.length})</button>` : ''}</header>
+    ${bare ? `<div class="gate" role="status"><p class="gate-title">${bare} of ${newsroom.length} ${newsroom.length === 1 ? 'story has' : 'stories have'} no photo</p>
+      <p class="sub">Look for the “No photo” tag below. Open the story to add one before you approve it. Without a photo it shows as a headline only.</p></div>` : ''}
     <div id="bulk-result"></div>
     <section class="panel"><h2 class="panel-title">US Politics and health (human approval required)</h2>${table(politics, 'Nothing waiting.')}</section>
     <section class="panel"><h2 class="panel-title">Newsroom</h2>${table(news, 'Nothing waiting.')}</section>
@@ -285,7 +288,8 @@ async function renderQueue() {
 // publish endpoints, so every gate runs per story and the approval is recorded under this editor.
 // Stories that fail a check are skipped and listed with the reason. Partner content is not included.
 async function approveAllReady(list, btn) {
-  if (!confirm(`Approve and publish every newsroom story in the queue that passes all checks (${list.length} waiting)? Stories with problems are skipped.`)) return;
+  const bare = list.filter(noPhoto).length;
+  if (!confirm(`Approve and publish every newsroom story in the queue that passes all checks (${list.length} waiting)? Stories with problems are skipped.${bare ? `\n\n${bare} ${bare === 1 ? 'story has' : 'stories have'} no photo and will be published without one.` : ''}`)) return;
   btn.disabled = true;
   const published = [];
   const skipped = [];
@@ -313,10 +317,14 @@ async function approveAllReady(list, btn) {
   toast(`Published ${published.length}. Skipped ${skipped.length}.`, skipped.length ? 'err' : 'ok');
 }
 
+// A newsroom story with no photo is flagged, not blocked: the editor can still approve it.
+const noPhoto = (s) => s.lane === 'newsroom' && !['REJECTED', 'ARCHIVED'].includes(s.status) && !(s.has_photo ?? s.hero_image_url);
+const noPhotoFlag = (s) => (noPhoto(s) ? ' <span class="flag">No photo</span>' : '');
+
 function storyTable(list) {
   return `<div class="table-wrap"><table class="table"><thead><tr><th>Headline</th><th>Lane</th><th>Section</th><th>Status</th><th>Sources</th><th>Updated</th></tr></thead>
     <tbody>${list.map((s) => `<tr>
-      <td><a href="#/story/${esc(s.id)}">${esc(s.headline)}</a>${s.sensitive ? ' <span class="flag">Sensitive</span>' : ''}</td>
+      <td><a href="#/story/${esc(s.id)}">${esc(s.headline)}</a>${noPhotoFlag(s)}${s.sensitive ? ' <span class="flag">Sensitive</span>' : ''}</td>
       <td>${laneChip(s.lane)}</td><td>${esc(s.section_name)}</td><td>${statusChip(s.status)}</td>
       <td>${s.lane === 'newsroom' ? esc(s.source_count) : '—'}</td><td class="nowrap">${esc(when(s.updated_at))}</td></tr>`).join('')}</tbody></table></div>`;
 }
@@ -404,7 +412,7 @@ async function renderStory(id) {
       <div><p class="crumbs"><a href="#/stories">Story pipeline</a></p>
         <h1 class="story-h">${esc(s.headline)}</h1>
         <p class="sub">${laneChip(s.lane)} ${statusChip(s.status)} <span>${esc(d.section?.name || s.section_slug)}</span>
-          ${d.requires_human ? '<span class="flag">Human approval required</span>' : ''} ${s.sensitive ? '<span class="flag">Sensitive</span>' : ''}
+          ${d.requires_human ? '<span class="flag">Human approval required</span>' : ''} ${s.sensitive ? '<span class="flag">Sensitive</span>' : ''}${noPhotoFlag(s)}
           <span>v${esc(s.version)}</span> ${s.approved_by ? `<span>Approved by ${esc(s.approved_by)}</span>` : ''}</p></div>
       ${isPublic ? `<a class="btn" href="/story/${esc(s.slug)}" target="_blank" rel="noopener">View live</a>` : `<button class="btn" id="preview-btn" type="button">Preview</button>`}
     </header>
@@ -414,6 +422,10 @@ async function renderStory(id) {
         <section class="panel">
           <h2 class="panel-title">Publication controls</h2>
           ${d.problems.length && !locked ? `<div class="gate"><p class="gate-title">Blocking approval and publishing</p><ul class="problems">${d.problems.map((p) => `<li>${esc(p)}</li>`).join('')}</ul></div>` : (!locked ? '<p class="ok-line">All checks pass.</p>' : '')}
+          ${noPhoto(s) ? `<div class="gate"><p class="gate-title">No photo</p>
+            <p class="sub"><span>You can still approve this story, but it will show as a headline only. To add a photo, fill in <strong>Hero image URL</strong>, <strong>Image rights</strong> and <strong>Image credit</strong> below, then save.
+            <a href="https://commons.wikimedia.org/w/index.php?search=${encodeURIComponent(s.headline.split(/\s+/).slice(0, 5).join(' '))}&amp;ns6=1" target="_blank" rel="noopener">Search Wikimedia Commons</a> ·
+            <a href="https://commons.wikimedia.org/wiki/Commons:Reusing_content_outside_Wikimedia" target="_blank" rel="noopener">How to credit a photo</a></span></p></div>` : ''}
           <div class="actions">
             ${d.transitions.filter((t) => t !== 'ARCHIVED').map((t) => `<button class="btn" data-transition="${t}">Move to ${esc(STAGE_LABEL[t] || t)}</button>`).join('')}
             ${canApprove ? '<button class="btn btn-primary" id="approve">Approve</button>' : ''}
