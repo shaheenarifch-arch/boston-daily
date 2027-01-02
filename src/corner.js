@@ -644,7 +644,7 @@ export function cornerApp() {
       </form>
     </dialog>
   </section>
-  <script src="/js/corner.js?v=3" defer></script>`;
+  <script src="/js/corner.js?v=4" defer></script>`;
 }
 
 /** Side box: the next few gatherings, filled in by /js/corner.js. */

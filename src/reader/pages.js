@@ -237,7 +237,7 @@ export async function homePage(env, editionDate = null) {
   if (leadPic) seenImages.add(lead.hero_image_url);
   const side = takePictured(top, 3, placed, seenImages);
   const sideCards = side.map((s) => `<article class="front-side-card">
-        <a href="/story/${esc(s.slug)}" tabindex="-1" aria-hidden="true"><img src="${esc(s.hero_image_url)}" alt="" width="640" height="272" decoding="async"></a>
+        <a href="/story/${esc(s.slug)}" tabindex="-1" aria-hidden="true"><img src="${esc(s.hero_image_url)}" alt="${esc(s.headline)}" width="640" height="272" decoding="async"></a>
         <h3><a href="/story/${esc(s.slug)}">${esc(s.headline)}</a></h3></article>`).join('');
   side.forEach((s) => seenImages.add(s.hero_image_url));
   const welcome = hasNews ? '' : `<div class="welcome">
