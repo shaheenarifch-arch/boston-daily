@@ -1,0 +1,4 @@
+-- Two wording fixes to Jan. 1 drafts found in a post-merge check (editor request, 2027-01-01). Loads once.
+-- Only changes a story while it is still in EDITORIAL_REVIEW and still has the old wording, so edits made in /admin are kept.
+UPDATE stories SET body = replace(body, 'on the first full weekend of the month, according to BostonCentral', 'on the first weekend of each month, according to BostonCentral'), updated_at = '2027-01-02T04:00:00.000Z' WHERE id = 'bd-20270101-boston-events-jan-2-jan-8' AND status = 'EDITORIAL_REVIEW' AND instr(body, 'on the first full weekend of the month, according to BostonCentral') > 0;
+UPDATE stories SET dek = replace(dek, 'highs near 50 by Wednesday, Jan. 6, and Thursday, Jan. 7', 'highs in the upper 40s on Wednesday, Jan. 6, and Thursday, Jan. 7'), updated_at = '2027-01-02T04:00:00.000Z' WHERE id = 'bd-20270101-weather-clipper-dry-week' AND status = 'EDITORIAL_REVIEW' AND instr(dek, 'highs near 50 by Wednesday') > 0;

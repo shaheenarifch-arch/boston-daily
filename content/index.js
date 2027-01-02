@@ -219,6 +219,7 @@ import missingPhotos20270101 from './2027-01-01-missing-photos.sql';
 import d20270101 from './2027-01-01.sql';
 import d20270101local from './2027-01-01-local.sql';
 import d20270101towns from './2027-01-01-towns.sql';
+import d20270101fixes from './2027-01-01-draft-fixes.sql';
 
 export const CONTENT_PACKAGES = [
   ['2026-10-17', d20261017],
@@ -438,4 +439,5 @@ export const CONTENT_PACKAGES = [
   ['2027-01-01', d20270101],
   ['2027-01-01-local', d20270101local],
   ['2027-01-01-towns', d20270101towns],
+  ['2027-01-01-draft-fixes', d20270101fixes],
 ];
