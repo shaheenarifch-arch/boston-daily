@@ -376,6 +376,7 @@ async function listStories(db, params) {
   const limit = Math.min(Number(params.get('limit')) || 100, 300);
   const { results } = await db.prepare(`SELECT s.id, s.slug, s.lane, s.type, s.section_slug, sec.name AS section_name, sec.always_human, s.status, s.sensitive,
       s.headline, s.priority, s.source_system, s.updated_at, s.published_at, s.scheduled_at, s.approved_by,
+      (s.hero_image_url IS NOT NULL AND s.hero_image_url <> '') AS has_photo,
       (SELECT COUNT(*) FROM story_sources ss WHERE ss.story_id = s.id) AS source_count
     FROM stories s JOIN sections sec ON sec.slug = s.section_slug
     ${where.length ? `WHERE ${where.join(' AND ')}` : ''} ORDER BY s.updated_at DESC LIMIT ?`).bind(...binds, limit).all();
