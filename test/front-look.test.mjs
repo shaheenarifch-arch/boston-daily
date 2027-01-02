@@ -7,7 +7,7 @@ const plain = (id, extra = {}) => ({ id, slug: id, headline: `Story ${id}`, sect
 const isLocal = (s) => s.section_slug === 'local';
 const sections = [
   { slug: 'hopkinton', name: 'Hopkinton', parent_slug: 'local' }, { slug: 'millis', name: 'Millis', parent_slug: 'local' },
-  { slug: 'opinion', name: '1st Amendment Page' }, { slug: 'i-am-jane-doe', name: 'I Am Jane Doe' },
+  { slug: 'opinion', name: 'Opinions' }, { slug: 'i-am-jane-doe', name: 'I Am Jane Doe' },
 ];
 
 test('a lead without a picture gives way to the first Local story with one; nothing is lost', () => {
