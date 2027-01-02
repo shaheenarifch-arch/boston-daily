@@ -19,6 +19,7 @@ import { autofillEndpoint, copyEndpoint, checkEndpoint } from './advertise.js';
 import { atlasScan } from './atlas-scan.js';
 import { siteSubscribe, siteUnsubscribe } from './site-subscribe.js';
 import { submitClassInquiry, submitListingRequest } from './class-inquiry.js';
+import { submitDesiBooking } from './desi-booking.js';
 import { recordShopClick } from './shop-clicks.js';
 import { cornerFeed, cornerPost, cornerStand, cornerReplies, cornerReply, cornerReport, cornerDelete, cornerAudio } from './corner.js';
 import { eventsList, eventCreate, eventEdit, eventDelete, eventGoing, eventReport, eventIcs } from './corner-events.js';
@@ -138,6 +139,7 @@ const worker = {
       if (pathname === '/api/subscribe' && method === 'POST') return await siteSubscribe(env, request);
       if (pathname === '/api/class-inquiry' && method === 'POST') return await submitClassInquiry(env, request, ctx);
       if (pathname === '/api/listing-request' && method === 'POST') return await submitListingRequest(env, request, ctx);
+      if (pathname === '/api/desi-booking' && method === 'POST') return await submitDesiBooking(env, request, ctx);
       if (pathname === '/api/unsubscribe' && method === 'GET') return await siteUnsubscribe(env, url);
       let cm;
       if ((cm = pathname.match(/^\/story\/([a-z0-9-]+)\/comment$/)) && method === 'POST') return await submitComment(env, request, cm[1]);
