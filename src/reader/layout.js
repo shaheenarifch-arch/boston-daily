@@ -3,6 +3,10 @@ import { SITE } from './components.js';
 import { PACKAGES, NO_AD_SECTIONS } from '../advertise.js';
 import { tvFooterNote } from './tv.js';
 import { loveCareCarousel } from './love-care.js';
+import { TOWN_SLUGS } from './front.js';
+
+// The single menu row: [section, label]. "Towns" is added after Weather; everything else sits under "More".
+const MAIN_MENU = [['local', 'Local'], ['weather', 'Weather'], ['us-politics', 'Politics'], ['business', 'Business'], ['us-sports', 'Sports'], ['opinion', '1st Amendment'], ['i-am-jane-doe', 'I Am Jane Doe']];
 
 /** When a live newsroom story was last updated with new developments (the masthead's "Updated" time). */
 export async function latestUpdateAt(db) {
@@ -69,6 +73,19 @@ export function layout(env, chrome, { title, description = '', canonical = '', b
     : s.slug === 'local'
     ? `<a href="/"${active === 'home' || active === 'local' ? ' aria-current="page"' : ''}>${esc(s.name)}</a>`
     : `<a href="/section/${esc(s.slug)}"${active === s.slug ? ' aria-current="page"' : ''}>${esc(s.name)}</a>`;
+  // One menu row (Jan. 2027): the main sections, then "More" with every other section, so no link is lost.
+  const find = (slug) => chrome.sections.find((s) => s.slug === slug);
+  const current = (on) => (on ? ' aria-current="page"' : '');
+  const main = MAIN_MENU.filter(([slug]) => find(slug)).map(([slug, label]) => navLink({ slug, name: label }));
+  const towns = TOWN_SLUGS.map(find).filter(Boolean);
+  if (towns.length) main.splice(Math.min(2, main.length), 0, `<a href="/#towns"${current(TOWN_SLUGS.includes(active))}>Towns</a>`);
+  const inMain = new Set([...MAIN_MENU.map(([slug]) => slug), ...TOWN_SLUGS]);
+  const moreGroups = [
+    ['Boston & Massachusetts', [...chrome.sections.filter((s) => s.parent_slug === 'local' && !inMain.has(s.slug)).map(navLink), `<a href="/section/local">All Local news</a>`, ...towns.map(navLink)]
+      .filter((x, i, all) => all.indexOf(x) === i)],
+    ['News', news.filter((s) => !inMain.has(s.slug)).map(navLink)],
+    ['Life and shopping', [...niche.map(navLink), `<a href="/shop"${current(active === 'shop')}>Special Picks</a>`, `<a href="/courses"${current(active === 'courses')}>Skill Center</a>`]],
+  ].filter(([, links]) => links.length);
   const canon = canonical && site.url ? `${site.url}${canonical}` : '';
 
   return `<!doctype html>
@@ -93,7 +110,7 @@ ${(() => { const ogImage = image || `${site.url || ''}/og-default.png`; return `
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,650;1,6..72,400&amp;family=Public+Sans:wght@400;500;600&amp;display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,650;1,6..72,400&amp;family=Public+Sans:wght@400;500;600&amp;display=swap"></noscript>
-<link rel="stylesheet" href="/css/reader.css?v=36">
+<link rel="stylesheet" href="/css/reader.css?v=37">
 ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>` : ''}
 ${drive ? TRAVELPAYOUTS_DRIVE : ''}
 </head>
@@ -101,25 +118,22 @@ ${drive ? TRAVELPAYOUTS_DRIVE : ''}
 <a class="skip" href="#main">Skip to content</a>
 ${newYearFlag(today, active)}
 <header class="masthead">
-  <div class="masthead-top wrap">
-    <form class="search" action="/search" method="get" role="search">
-      <label class="sr" for="q">Search</label>
-      <input id="q" name="q" type="search" placeholder="Search" autocomplete="off">
-    </form>
-    <p class="masthead-util"><a href="/advertise">Advertise</a></p>
-  </div>
-  <div class="wrap masthead-brand">
+  <div class="wrap masthead-row">
     <p class="masthead-date">${esc(formatDateLong(today, site.tz))}<br><a href="/editions">${esc(editionLine === 'Past editions' ? "Today\u2019s edition" : editionLine)}</a>${chrome.updatedAt ? `<br><span class="masthead-updated" data-tz="${esc(site.tz)}">Updated <time datetime="${esc(chrome.updatedAt)}">${esc(mastheadUpdated(chrome.updatedAt, site.tz))}</time></span>` : ''}</p>
-    <a class="brand" href="/" aria-label="${esc(site.name)} home">${esc(site.name)}</a>
-    <p class="masthead-tag">${esc(site.tagline)}</p>
+    <div class="masthead-brand"><a class="brand" href="/" aria-label="${esc(site.name)} home">${esc(site.name)}</a>
+      <p class="masthead-tag">${esc(site.tagline)}</p></div>
+    <p class="masthead-util"><a class="masthead-search" href="/search" aria-label="Search"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg></a><a class="masthead-adv" href="/advertise">Advertise</a></p>
   </div>
-  <nav class="nav nav-news" aria-label="News sections"><div class="wrap nav-scroll">
-    ${news.map(navLink).join('')}
-  </div></nav>
-  <nav class="nav nav-niche" aria-label="More sections"><div class="wrap nav-scroll">
-    ${niche.map(navLink).join('')}
-    <a href="/shop"${active === 'shop' ? ' aria-current="page"' : ''}>Special Picks</a>
-    <a href="/courses"${active === 'courses' ? ' aria-current="page"' : ''}>Skill Center</a>
+  <nav class="nav" aria-label="Sections"><div class="wrap nav-row">
+    ${main.join('')}
+    <details class="nav-more" id="nav-more">
+      <summary aria-label="More sections"><span class="nav-more-label">More</span><svg class="nav-burger" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></summary>
+      <div class="nav-panel"><div class="wrap nav-groups">
+        <div class="nav-group nav-group-main"><p class="nav-group-h">Main</p><div>${main.join('')}</div></div>
+        ${moreGroups.map(([name, links]) => `<div class="nav-group"><p class="nav-group-h">${esc(name)}</p><div>${links.join('')}</div></div>`).join('')}
+        <p class="nav-group-adv"><a href="/advertise">Advertise with us</a></p>
+      </div></div>
+    </details>
   </div></nav>
 </header>
 <main id="main" class="wrap">
@@ -215,6 +229,10 @@ ${drive ? loveCareCarousel() + CHAMBELLI_CAROUSEL + '<script src="/js/marquee.js
 </script>
 <script>
 (() => {
+  // The More menu closes on Escape, on a click outside it and after choosing a link.
+  const more = document.getElementById('nav-more');
+  document.addEventListener('click', (e) => { if (more.open && (!more.contains(e.target) || e.target.closest('.nav-panel a'))) more.open = false; });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && more.open) { more.open = false; more.querySelector('summary').focus(); } });
   // Every form shows it is working the moment it is submitted.
   document.addEventListener('submit', (e) => {
     const f = e.target;

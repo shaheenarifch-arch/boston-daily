@@ -20,6 +20,13 @@ export const FRONT_UNTIL = {
   'boston-weather-christmas-eve-storm-timing-wind-advisory-flood-watch-december-24-25-2026-next-storm-december-28': '2026-12-25',
   // Health Connector sign-up deadline for Jan. 1 coverage.
   'massachusetts-health-connector-deadline-december-23-2026-coverage-january-1-2027': '2026-12-23',
+  // New Year's Eve and Day: the ball drop, First Night, the Winter Classic, brunch hours and the storm outages.
+  'times-square-ball-drop-2027-how-to-watch-from-boston-tv-channels-free-stream-start-times': '2026-12-31',
+  'first-night-boston-2027-copley-square-50th-schedule-fireworks-parade-road-closures-parking-free-mbta': '2026-12-31',
+  'nhl-winter-classic-2027-avalanche-mammoth-start-time-tv-how-to-watch-december-31': '2026-12-31',
+  'new-years-day-brunch-boston-2027-restaurants-open-january-1-hours': '2027-01-01',
+  'massachusetts-power-outages-after-noreaster-december-30-2026-national-grid-timeline-north-shore-warming-centers': '2026-12-30',
+  'massachusetts-power-outages-new-years-eve-december-31-2026-boxford-andover-north-andover-national-grid': '2027-01-01',
 };
 
 const WEATHER_PREFIX = 'boston-weather-';

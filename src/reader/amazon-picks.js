@@ -32,7 +32,7 @@ export function amazonPicks(items = AMAZON_PICKS) {
     <header class="az-head">
       <div>
         <p class="az-kicker"><span class="az-ad">Advertisement</span> Amazon best sellers</p>
-        <h2 class="az-title" id="az-h">Shop Amazon: today’s hot picks</h2>
+        <h2 class="az-title" id="az-h">Special Picks</h2>
       </div>
       <a class="az-all" href="${esc(AMAZON_BEST_SELLERS)}" target="_blank" rel="sponsored nofollow noopener">See all best sellers <span aria-hidden="true">→</span></a>
     </header>
