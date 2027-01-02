@@ -285,6 +285,7 @@ export async function homePage(env, editionDate = null) {
   // Today's page lists the newest stories; a past edition lists the rest of its own top stories.
   const latestHeads = (editionDate ? top : pool).filter((s) => !placed.has(s.id)).slice(0, 8);
   latestHeads.forEach((s) => placed.add(s.id));
+  const latestHtml = latestRow(latestHeads, site.tz, editionDate ? 'Also in this edition' : 'Latest', new Set([...seenImages, ...localCards.map((s) => s.hero_image_url)]));
 
   const bySection = new Map();
   for (const s of rows.filter((x) => !placed.has(x.id))) {
@@ -317,7 +318,7 @@ export async function homePage(env, editionDate = null) {
     </article>
     ${side.length ? `<div class="front-side">${sideCards}</div>` : ''}
   </section>` : `<section class="front-grid"><div class="fg-a">${welcome}</div><div class="fg-b"><h2 class="col-label">Sections</h2>${sectionIndex}</div></section>`}
-  ${latestRow(latestHeads, site.tz, editionDate ? 'Also in this edition' : 'Latest')}
+  ${latestHtml}
   ${editionDate ? '' : `<div class="front-sub-phone">${quickSubscribe('front-email')}</div>`}
   ${hasNews && !editionDate ? `<div class="front-tv bleed">${tvModule()}</div>` : ''}
   ${localCards.length > 1 ? `<section class="front-local" aria-labelledby="local-h">
