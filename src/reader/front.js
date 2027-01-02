@@ -60,12 +60,17 @@ export function frontStrip(w, tz) {
   </div>`;
 }
 
-/** Headlines without pictures, newest first. */
-export function latestRow(stories, tz, title = 'Latest') {
+/** The newest stories, each with its picture when it has one that is not on the page yet. */
+export function latestRow(stories, tz, title = 'Latest', seenImages = new Set()) {
   if (!stories.length) return '';
+  const thumb = (s) => {
+    if (!hasPic(s) || seenImages.has(s.hero_image_url)) return '';
+    seenImages.add(s.hero_image_url);
+    return `<a class="latest-pic" href="/story/${esc(s.slug)}" tabindex="-1" aria-hidden="true"><img src="${esc(s.hero_image_url)}" alt="${esc(s.headline)}" width="480" height="270" loading="lazy" decoding="async"></a>`;
+  };
   return `<section class="front-latest" aria-labelledby="latest-h">
     <h2 class="front-small-h" id="latest-h">${esc(title)}</h2>
-    <ul>${stories.map((s) => `<li><a href="/story/${esc(s.slug)}">${esc(s.headline)}</a> ${storyStamp(s, tz)}</li>`).join('')}</ul>
+    <ul>${stories.map((s) => `<li>${thumb(s)}<div><a href="/story/${esc(s.slug)}">${esc(s.headline)}</a> ${storyStamp(s, tz)}</div></li>`).join('')}</ul>
   </section>`;
 }
 

@@ -55,3 +55,9 @@ test('pictures on the front page always carry alt text', () => {
   assert.match(html, /alt="Story o"/);
   assert.ok(!/alt=""/.test(html));
 });
+test('Latest shows each story picture once and skips a photo already on the page', () => {
+  const html = latestRow([pic('a'), pic('b'), plain('c'), pic('d', { hero_image_url: 'https://img.example/a.jpg' })], 'UTC', 'Latest', new Set(['https://img.example/b.jpg']));
+  assert.equal((html.match(/<img /g) || []).length, 1);
+  assert.match(html, /alt="Story a"/);
+  assert.equal((html.match(/<li>/g) || []).length, 4);
+});
