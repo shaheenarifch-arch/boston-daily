@@ -214,6 +214,7 @@ import d20261231pughupdate from './2026-12-31-pugh-update.sql';
 import d20261231outages from './2026-12-31-outages.sql';
 import d20261231 from './2026-12-31.sql';
 import d20261231local from './2026-12-31-local.sql';
+import opinionsName20270101 from './2027-01-01-opinions-name.sql';
 
 export const CONTENT_PACKAGES = [
   ['2026-10-17', d20261017],
@@ -428,4 +429,5 @@ export const CONTENT_PACKAGES = [
   ['2026-12-31-outages', d20261231outages],
   ['2026-12-31', d20261231],
   ['2026-12-31-local', d20261231local],
+  ['2027-01-01-opinions-name', opinionsName20270101],
 ];

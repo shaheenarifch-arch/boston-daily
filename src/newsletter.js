@@ -84,7 +84,7 @@ export async function newslettersPage(env, url) {
 // ── Sending ──
 
 /** Section links under the nameplate. */
-const SECTION_LINKS = [['/section/local', 'Local'], ['/section/boston-events', 'Events'], ['/weather', 'Weather'], ['/section/us-politics', 'Politics'], ['/section/us-sports', 'Sports'], ['/section/opinion', '1st Amendment']];
+const SECTION_LINKS = [['/section/local', 'Local'], ['/section/boston-events', 'Events'], ['/weather', 'Weather'], ['/section/us-politics', 'Politics'], ['/section/us-sports', 'Sports'], ['/section/opinion', 'Opinions']];
 
 /** GetServices.ai's social pages, the same ones linked from its other sites. */
 const SOCIAL_LINKS = [['https://www.linkedin.com/company/www-getservices-ai/', 'LinkedIn'], ['https://www.facebook.com/profile.php?id=61593811161300', 'Facebook'], ['https://x.com/getservicesai', 'X'], ['https://www.instagram.com/getservices.ai/', 'Instagram'], ['https://www.youtube.com/@Agent4Business', 'YouTube']];
@@ -318,7 +318,7 @@ export function editionEmailHtml(site, kind, content, sub, now = new Date()) {
   }
   parts.push(`<tr><td style="padding:44px 0 20px"><table width="100%" cellpadding="0" cellspacing="0" bgcolor="${C.sky}" style="background:${C.sky}"><tr><td style="padding:26px 28px">
       <div style="font:400 22px Georgia,serif;color:${C.navy};margin-bottom:8px">Your voice</div>
-      <div style="font:15px/1.5 Georgia,serif;color:#1b2733">Have something to say? Post it on the <a href="${base}/section/opinion" style="color:#1d4f73;font-weight:700">1st Amendment Page</a>, or follow the <a href="${base}/section/i-am-jane-doe" style="color:#1d4f73;font-weight:700">I Am Jane Doe</a> coverage.</div>
+      <div style="font:15px/1.5 Georgia,serif;color:#1b2733">Have something to say? Post it on the <a href="${base}/section/opinion" style="color:#1d4f73;font-weight:700">Opinions page</a>, or follow the <a href="${base}/section/i-am-jane-doe" style="color:#1d4f73;font-weight:700">I Am Jane Doe</a> coverage.</div>
     </td></tr></table></td></tr>`);
   const unsub = `${base}/unsubscribe?token=${encodeURIComponent(sub.token)}&list=${kind}`;
 
