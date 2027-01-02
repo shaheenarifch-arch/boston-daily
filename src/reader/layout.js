@@ -6,7 +6,7 @@ import { loveCareCarousel } from './love-care.js';
 import { TOWN_SLUGS } from './front.js';
 
 // The single menu row: [section, label]. "Towns" is added after Weather; everything else sits under "More".
-const MAIN_MENU = [['local', 'Local'], ['weather', 'Weather'], ['us-politics', 'Politics'], ['business', 'Business'], ['us-sports', 'Sports'], ['opinion', '1st Amendment'], ['i-am-jane-doe', 'I Am Jane Doe']];
+const MAIN_MENU = [['local', 'Local'], ['weather', 'Weather'], ['us-politics', 'Politics'], ['business', 'Business'], ['us-sports', 'Sports'], ['opinion', 'Opinions'], ['i-am-jane-doe', 'I Am Jane Doe']];
 
 /** When a live newsroom story was last updated with new developments (the masthead's "Updated" time). */
 export async function latestUpdateAt(db) {
