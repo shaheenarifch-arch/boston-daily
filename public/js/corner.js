@@ -301,7 +301,7 @@
     if (post.kind === 'video' && post.youtube_id) {
       const box = h('div', { class: 'sc-yt' });
       const play = h('button', { type: 'button', class: 'sc-yt-play', 'aria-label': 'Play video' },
-        h('img', { src: `https://i.ytimg.com/vi/${post.youtube_id}/hqdefault.jpg`, alt: '', width: 480, height: 360, loading: 'lazy' }),
+        h('img', { src: `https://i.ytimg.com/vi/${post.youtube_id}/hqdefault.jpg`, alt: `Video shared by ${post.name}`, width: 480, height: 360, loading: 'lazy' }),
         h('span', { class: 'sc-yt-btn', 'aria-hidden': 'true' }, '▶'));
       play.addEventListener('click', () => {
         box.replaceChildren(h('iframe', { src: `https://www.youtube-nocookie.com/embed/${post.youtube_id}?autoplay=1&rel=0`, title: 'YouTube video', allow: 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture', allowfullscreen: true, loading: 'lazy' }));
@@ -399,7 +399,7 @@
         h('span', { class: 'sc-avatar sc-avatar-editor', 'aria-hidden': 'true' }, 'BD'),
         h('div', {}, h('p', { class: 'sc-name' }, c.byline, h('span', { class: 'sc-chip sc-chip-editor' }, 'Column')), h('p', { class: 'sc-meta' }, timeEl(c.created_at), ' · Boston Daily'))),
       h('a', { class: 'sc-column-link', href: `/story/${c.slug}` },
-        c.image ? h('img', { src: c.image, alt: '', loading: 'lazy', width: 640, height: 360 }) : null,
+        c.image ? h('img', { src: c.image, alt: c.headline, loading: 'lazy', width: 640, height: 360 }) : null,
         h('strong', {}, c.headline), c.dek ? h('span', {}, c.dek) : null),
       c.image_credit ? h('p', { class: 'sc-credit' }, c.image_credit) : null);
   }

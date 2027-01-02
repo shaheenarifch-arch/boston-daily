@@ -94,7 +94,7 @@ export function voicesRow(stories, sections) {
     ${opinion ? `<div class="front-block-head"><h2 class="front-h" id="voices-h"><a href="/section/opinion">${esc(opinion.name)}</a></h2>
       <a class="button button-brick" href="/section/opinion">Have your say</a></div>` : '<h2 class="sr" id="voices-h">Voices</h2>'}
     <div class="voices-grid">
-      ${stories.map((s) => `<article><a href="/story/${esc(s.slug)}" tabindex="-1" aria-hidden="true"><img src="${esc(s.hero_image_url)}" alt="" width="640" height="360" loading="lazy" decoding="async"></a>
+      ${stories.map((s) => `<article><a href="/story/${esc(s.slug)}" tabindex="-1" aria-hidden="true"><img src="${esc(s.hero_image_url)}" alt="${esc(s.headline)}" width="640" height="360" loading="lazy" decoding="async"></a>
         <h3><a href="/story/${esc(s.slug)}">${esc(s.headline)}</a></h3></article>`).join('')}
       ${jane ? `<article class="jane-box"><div><h3><a href="/section/i-am-jane-doe">${esc(jane.name)}</a></h3>
         <p>News updated every day, Jane Doe TV, and a place to comment and share.</p></div>

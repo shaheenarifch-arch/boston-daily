@@ -50,3 +50,8 @@ test('towns link to their page and guide; empty modules render nothing; headline
   assert.ok(!desksGrid([{ name: 'N', stories: [plain('z', { headline: '<script>x' })] }]).includes('<script>x'));
   assert.match(voicesRow([pic('o')], sections), /I Am Jane Doe/);
 });
+test('pictures on the front page always carry alt text', () => {
+  const html = voicesRow([pic('o')], sections);
+  assert.match(html, /alt="Story o"/);
+  assert.ok(!/alt=""/.test(html));
+});
