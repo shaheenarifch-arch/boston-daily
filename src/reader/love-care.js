@@ -2,7 +2,7 @@
 // carousel above the Chambelli picks on the front page. Real Amazon listing photos; each card
 // opens the listing on Amazon. One T-shirt only, by the editor's choice (the "I Am Jane Doe" tee).
 // Prices are left off on purpose: they change on Amazon, and a stale price here would mislead.
-// Products picked from the live storefront on Nov 24, 2026; holiday gifts first for the season.
+// Products picked from the live storefront on Nov 24, 2026; everyday picks first since Jan. 2, 2027, holiday gifts last.
 import { esc } from '../util.js';
 
 // Amazon Associates tracking ID: if a Love and Care listing is ever unavailable and the reader
@@ -50,10 +50,12 @@ const EVERYDAY = [
 
 const toItem = (holiday) => ([asin, img, name]) => ({ asin, name, holiday, image: `https://m.media-amazon.com/images/I/${img}._AC_SL300_.jpg`, url: `https://www.amazon.com/dp/${asin}?tag=${AMAZON_TAG}` });
 
-// Holiday gifts lead, then the T-shirt and everyday picks; the advent kit counts as a gift.
+// The holidays are over: the T-shirt and everyday picks lead and holiday gifts (the advent kit included) close the row.
+const everyday = EVERYDAY.map((r) => toItem(r[0] === 'B0HSR8DJXH')(r));
 export const LOVE_CARE_PRODUCTS = [
+  ...everyday.filter((p) => !p.holiday),
   ...LOVE_CARE_HOLIDAY.map(toItem(true)),
-  ...EVERYDAY.map((r) => toItem(r[0] === 'B0HSR8DJXH')(r)),
+  ...everyday.filter((p) => p.holiday),
 ];
 
 export function loveCareCarousel(items = LOVE_CARE_PRODUCTS) {

@@ -216,6 +216,7 @@ import d20261231 from './2026-12-31.sql';
 import d20261231local from './2026-12-31-local.sql';
 import opinionsName20270101 from './2027-01-01-opinions-name.sql';
 import missingPhotos20270101 from './2027-01-01-missing-photos.sql';
+import missingPhotos20270102 from './2027-01-02-missing-photos.sql';
 import d20270101 from './2027-01-01.sql';
 import d20270101local from './2027-01-01-local.sql';
 import d20270101towns from './2027-01-01-towns.sql';
@@ -440,4 +441,5 @@ export const CONTENT_PACKAGES = [
   ['2027-01-01-local', d20270101local],
   ['2027-01-01-towns', d20270101towns],
   ['2027-01-01-draft-fixes', d20270101fixes],
+  ['2027-01-02-missing-photos', missingPhotos20270102],
 ];
